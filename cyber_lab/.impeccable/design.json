@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T13:29:00+05:30",
+  "title": "Design System: CyberLab Control Center",
+  "extensions": {
+    "colorMeta": {
+      "ember-accent": {
+        "role": "primary",
+        "displayName": "Ember Accent",
+        "canonical": "#e5852b",
+        "tonalRamp": ["#2d1604", "#4d2708", "#7a3f10", "#a85a1a", "#e5852b", "#f59e0b", "#fbbf24", "#fef3c7"]
+      },
+      "teal-accent": {
+        "role": "secondary",
+        "displayName": "Nordic Teal Accent",
+        "canonical": "#14b8a6",
+        "tonalRamp": ["#042f2e", "#0b4642", "#0f5e58", "#11877b", "#14b8a6", "#2dd4bf", "#5eead4", "#ccfbf1"]
+      },
+      "paper-accent": {
+        "role": "secondary",
+        "displayName": "Paper & Ink Light Accent",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#6b2b06", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fef3c7"]
+      },
+      "running-emerald": {
+        "role": "semantic",
+        "displayName": "Running Emerald",
+        "canonical": "#10b981",
+        "tonalRamp": ["#022c22", "#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+      },
+      "danger-crimson": {
+        "role": "semantic",
+        "displayName": "Danger Crimson",
+        "canonical": "#dc2626",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#0b0d11",
+        "tonalRamp": ["#0b0d11", "#11141b", "#161a23", "#1c212d", "#222837", "#2b3140", "#9d9b94", "#f4f3ef"]
+      },
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "Paper & Ink Canvas",
+        "canonical": "#f4f3ee",
+        "tonalRamp": ["#141518", "#3f3f46", "#52525b", "#a8a499", "#c8c5bc", "#eae8e1", "#f4f3ee", "#ffffff"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "App Title (h1)",
+        "purpose": "Top bar workspace identity."
+      },
+      "headline": {
+        "displayName": "Section Heading (h2)",
+        "purpose": "Catalog section headers and README documentation sub-sections."
+      },
+      "title": {
+        "displayName": "Modal & Card Heading (h3)",
+        "purpose": "Dialog headers, slide-over Inspector headers, and lab titles."
+      },
+      "body": {
+        "displayName": "UI Body & Prose",
+        "purpose": "Lab descriptions, controls, and 72ch capped README documentation."
+      },
+      "mono": {
+        "displayName": "Technical Telemetry & Slugs",
+        "purpose": "Lab identifiers, CVEs, exposed ports, CLI commands, and terminal/log output."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drawer-shadow",
+        "value": "-12px 0 32px rgba(0, 0, 0, 0.48)",
+        "purpose": "Separates the slide-over Inspector Drawer from blurred backdrop."
+      },
+      {
+        "name": "header-blur",
+        "value": "blur(12px)",
+        "purpose": "Translucent sticky top header and bottom live-task drawer surface."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-cubic",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Crisp hover border & surface transitions (180ms)."
+      },
+      {
+        "name": "press-scale",
+        "value": "scale(0.97) 120ms ease-out",
+        "purpose": "Tactile active button press feedback (disabled under prefers-reduced-motion)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button (Shell / Execute)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast primary action trigger for active lab Shell launch, active view toggle, and bulk execution.",
+      "html": "<button class=\"ds-btn-accent\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"4 17 10 11 4 5\"/><line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\"/></svg><span>Shell</span></button>",
+      "css": ".ds-btn-accent { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1px solid transparent; background-color: var(--accent, #e5852b); color: var(--btn-accent-fg, #0b0d11); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, transform 0.12s ease-out; } .ds-btn-accent:hover { background-color: var(--accent-hover, #f59e0b); } .ds-btn-accent:active { transform: scale(0.97); } .ds-btn-accent:focus-visible { outline: 2px solid var(--accent, #e5852b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Action Button (Logs / Pull / Inspect)",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Restrained secondary surface button used on stopped cards, toolbar filters, and drawer utility actions.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg><span>Start</span></button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); background-color: var(--bg-card, #161a23); color: var(--text-secondary, #c9c7bf); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease-out; } .ds-btn-ghost:hover { background-color: var(--bg-hover, #222837); color: var(--text-primary, #f4f3ef); border-color: var(--border-strong, rgba(255,255,255,0.14)); } .ds-btn-ghost:active { transform: scale(0.97); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--accent, #e5852b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Theme Switcher Segmented Control",
+      "kind": "nav",
+      "description": "3-way theme pill toggle switching Obsidian Ember, Nordic Teal, and Paper & Ink Light via data-theme.",
+      "html": "<div class=\"ds-theme-switcher\" role=\"group\" aria-label=\"Theme Switcher\"><button type=\"button\" class=\"ds-theme-pill is-active\"><span class=\"ds-dot-ember\"></span><span>Ember</span></button><button type=\"button\" class=\"ds-theme-pill\"><span class=\"ds-dot-teal\"></span><span>Teal</span></button><button type=\"button\" class=\"ds-theme-pill\"><span class=\"ds-dot-light\"></span><span>Light</span></button></div>",
+      "css": ".ds-theme-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background-color: var(--bg-card, #161a23); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); } .ds-theme-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted, #9d9b94); font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; } .ds-theme-pill:hover { color: var(--text-primary, #f4f3ef); background-color: var(--bg-hover, #222837); } .ds-theme-pill.is-active { background-color: var(--accent-soft, rgba(229,133,43,0.14)); color: var(--accent-text, #fbbf24); font-weight: 600; } .ds-dot-ember { width: 8px; height: 8px; border-radius: 9999px; background: #e5852b; } .ds-dot-teal { width: 8px; height: 8px; border-radius: 9999px; background: #14b8a6; } .ds-dot-light { width: 8px; height: 8px; border-radius: 9999px; background: #f4f3ee; border: 1px solid #9d9b94; }"
+    },
+    {
+      "name": "Lab Catalog Card",
+      "kind": "card",
+      "refersTo": "card-lab",
+      "description": "Catalog lab unit displaying slug, track breadcrumb, description, CVE/port chips, and restrained action footer.",
+      "html": "<div class=\"ds-lab-card\"><div class=\"ds-card-top\"><span class=\"ds-slug\">1panel-cve-2024-39907</span><span class=\"ds-status-pill\">Stopped</span></div><p class=\"ds-desc\">1panel CVE-2024-39907 Vulnerability Target</p><div class=\"ds-meta-row\"><span class=\"ds-cve-chip\">CVE-2024-39907</span><span class=\"ds-port-chip\">8337</span></div></div>",
+      "css": ".ds-lab-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background-color: var(--bg-card, #161a23); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-lab-card:hover { background-color: var(--bg-elevated, #1c212d); border-color: var(--border-strong, rgba(255,255,255,0.14)); } .ds-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-slug { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--text-primary, #f4f3ef); } .ds-status-pill { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 9999px; background-color: var(--bg-elevated, #1c212d); color: var(--text-muted, #9d9b94); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); } .ds-desc { margin: 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #c9c7bf); line-height: 1.5; } .ds-meta-row { display: flex; align-items: center; gap: 6px; } .ds-cve-chip { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background-color: var(--warning-soft, rgba(245,158,11,0.13)); color: var(--warning-text, #fbbf24); border: 1px solid var(--warning-border, rgba(245,158,11,0.34)); } .ds-port-chip { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 6px; background-color: var(--bg-elevated, #1c212d); color: var(--text-muted, #9d9b94); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Catalog Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Toolbar filter field for real-time matching by lab name, CVE, port, or keyword.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"text\" placeholder=\"Search labs by name, CVE (e.g. CVE-2024), port...\" /><kbd class=\"ds-kbd\">Ctrl+K</kbd></div>",
+      "css": ".ds-search-wrap { position: relative; display: flex; align-items: center; } .ds-search-icon { position: absolute; left: 14px; color: var(--text-muted, #9d9b94); pointer-events: none; } .ds-search-input { width: 100%; padding: 8px 68px 8px 40px; border-radius: 10px; background-color: var(--bg-canvas, #0b0d11); color: var(--text-primary, #f4f3ef); caret-color: var(--accent, #e5852b); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; transition: border-color 0.15s ease; } .ds-search-input::placeholder { color: var(--text-muted, #9d9b94); } .ds-search-input:focus { outline: none; border-color: var(--accent, #e5852b); } .ds-kbd { position: absolute; right: 10px; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; background-color: var(--bg-elevated, #1c212d); color: var(--text-muted, #9d9b94); border: 1px solid var(--border-hairline, rgba(255,255,255,0.08)); }"
+    },
+    {
+      "name": "Running Lab & Port Chip",
+      "kind": "chip",
+      "description": "High-visibility semantic pills indicating live container execution and clickable target URLs.",
+      "html": "<div class=\"ds-chip-group\"><span class=\"ds-running-pill\"><span class=\"ds-running-dot\"></span>Running (2)</span><a class=\"ds-port-badge\" href=\"#\"><span>8080</span><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg></a></div>",
+      "css": ".ds-chip-group { display: inline-flex; align-items: center; gap: 8px; } .ds-running-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 9999px; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; background-color: var(--running-soft, rgba(16,185,129,0.12)); color: var(--running, #10b981); border: 1px solid var(--running-border, rgba(16,185,129,0.34)); } .ds-running-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--running, #10b981); } .ds-port-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; background-color: var(--accent-soft, rgba(229,133,43,0.14)); color: var(--accent-text, #fbbf24); border: 1px solid var(--accent-border, rgba(229,133,43,0.34)); transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; } .ds-port-badge:hover { background-color: var(--accent, #e5852b); border-color: var(--accent, #e5852b); color: var(--btn-accent-fg, #0b0d11); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Operator Workbench",
+    "overview": "CyberLab treats container orchestration for 800+ vulnerability labs like a precision hardware workbench rather than decorative cybersecurity theater. Every surface recedes into quiet, cool-neutral slate so that active lab state—running containers, open ports, CVE identifiers, and live pull progress—registers immediately at a glance without visual noise.\n\nDensity and restraint govern the interface. Stopped catalog entries stay quiet and low-chroma; active targets, shell actions, and error banners earn contrast on purpose. All surfaces respond identically across three switchable palettes (**Obsidian Ember** as canonical default, **Nordic Teal** for ocean dark sessions, and **Paper & Ink** for sunlit high-contrast workspaces) driven strictly through semantic CSS variables.",
+    "keyCharacteristics": [
+      "Flat tonal layering across canvas, rail, card, and elevated dark steps separated by subtle translucent hairlines (`hairline-border`), avoiding fake glow halos or two-axis background grids.",
+      "Strict font separation: `IBM Plex Sans` for navigation, descriptions, and UI controls; `JetBrains Mono` strictly for lab slugs, CVE tags, ports, CLI snippets, and logs.",
+      "Concentric border radii stepping proportionally from dialogs down to micro-badges with tabular numerals (`tabular-nums`) on every count, disk metric, and container stat.",
+      "Zero un-tinted neutral grays or hardcoded color classes in dynamic JS markup—all states route through semantic classes."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Catalog Rule",
+        "body": "Stopped labs render with subdued borders and muted ghost actions so the eye snaps straight to running labs (`running-emerald`), busy tasks (`warning-amber`), and active CTAs (`ember-accent`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Surface Rule",
+        "body": "Every component and JS template references semantic CSS classes and variables—never raw Tailwind palette utilities (`slate-*`, `sky-*`, `emerald-*`)—so switching between Ember, Teal, and Light transforms the entire workspace cleanly without contrast failures.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Monospace Rule",
+        "body": "Reserve `JetBrains Mono` for data that operators copy, scan vertically, or compare numerically (`slugs`, `CVE-YYYY-NNNN`, port numbers, CLI commands, container IDs, and terminal/log output); keep button verbs, descriptions, and navigation labels in `IBM Plex Sans`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Apply `tabular-nums` to every counter, range readout, container count, disk capacity, download speed, and `docker stats` cell so live 5-second polling never causes layout jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Grid cards, sidebar rows, Bento blocks, and toolbars remain flat at rest (`box-shadow: none`); state transitions use subtle surface lightening (`obsidian-elevated`) and border strengthening (`strong-border`).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** enforce **The Token-Only Surface Rule**: use CSS custom properties (`--bg-card`, `--text-primary`, `--accent`, `--running`) and semantic helper classes so all 3 themes maintain >= 4.5:1 body contrast.",
+      "**Do** preserve `tabular-nums` on every count badge, range indicator, disk stat, and resource telemetry column.",
+      "**Do** keep one-row header integrity on both desktop (`1440px`) and mobile (`390px`) without truncating the `CyberLab` title or wrapping action buttons.",
+      "**Do** use native browser controls, `:focus-visible` rings, and `prefers-reduced-motion` guards on all spinners and status pulses."
+    ],
+    "donts": [
+      "**Don't** hardcode Tailwind palette utilities (`bg-slate-*`, `text-sky-*`, `bg-[#090d16]`) inside JS string templates or HTML partials.",
+      "**Don't** add decorative HUD background grids, neon outer glow box-shadows (`0 0 12px`), or one-sided colored border bars (`border-l-4`).",
+      "**Don't** display redundant navigation clutter at the root catalog (no root `All Labs` breadcrumb bar, no duplicate header Command Palette button, no static auto-refresh text).",
+      "**Don't** use `JetBrains Mono` for prose paragraphs or non-technical button labels; keep monospace grounded in technical telemetry and code."
+    ]
+  }
+}
