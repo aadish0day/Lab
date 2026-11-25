@@ -27,8 +27,8 @@ This setup provides a fully automated media server that can:
 
 | Service         | Purpose                                              | Web UI Port                       |
 | --------------- | ---------------------------------------------------- | --------------------------------- |
-| **Gluetun**     | VPN client with killswitch protecting torrent & indexer traffic | `8080` (qBit), `9696` (Prowlarr), `8191` (FlareSolverr) |
-| **qBittorrent** | Torrent download client (routed via Gluetun)        | Routed via Gluetun (`8080`)       |
+| **Gluetun**     | VPN client with killswitch protecting indexer & scraping traffic | `9696` (Prowlarr), `8191` (FlareSolverr) |
+| **qBittorrent** | High-speed torrent download client (bridge network) | `8080` (Web UI), `6881` (BitTorrent) |
 | **Prowlarr**    | Indexer manager (routed via Gluetun to bypass ISP blocks) | Routed via Gluetun (`9696`)  |
 | **FlareSolverr**| Cloudflare challenge proxy for indexers like 1337x   | Routed via Gluetun (`8191`)       |
 | **Jellyfin**    | Media server for streaming                           | `8096`                            |

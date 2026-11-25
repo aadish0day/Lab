@@ -30,9 +30,6 @@ services:
     volumes:
       - ./gluetun:/gluetun
     ports:
-      - 8080:8080 # qBittorrent WebUI
-      - 6881:6881 # qBittorrent Torrenting TCP
-      - 6881:6881/udp # qBittorrent Torrenting UDP
       - 9696:9696 # Prowlarr WebUI
       - 8191:8191 # FlareSolverr
     environment:
@@ -44,16 +41,18 @@ services:
       - TZ=Asia/Kolkata
       - FIREWALL_OUTBOUND_SUBNETS=192.168.0.0/16,172.16.0.0/12,10.0.0.0/8
       - BLOCK_MALICIOUS=off
+      - DOT=off
+      - DNS_ADDRESS=1.1.1.1
     restart: unless-stopped
 
   # Download Client
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
-    network_mode: "service:gluetun"
-    depends_on:
-      gluetun:
-        condition: service_healthy
+    ports:
+      - 8080:8080 # qBittorrent WebUI
+      - 6881:6881 # qBittorrent Torrenting TCP
+      - 6881:6881/udp # qBittorrent Torrenting UDP
     environment:
       - PUID=1000
       - PGID=1000
