@@ -13,7 +13,8 @@ QUALITY="720" # Default 720p: Best balance of high quality and smaller file size
 PROXY_URL=""
 ALLOW_PLAYLIST=false
 MAX_DOWNLOADS=""
-MIN_DURATION="${MIN_DURATION:-}" # Minimum duration in seconds or mm:ss (e.g. 180 or 3:00)
+MIN_DURATION="${MIN_DURATION:-}" # Minimum duration in seconds or mm:ss (e.g. 180, 4m, 4 min, 4:00)
+MAX_DURATION="${MAX_DURATION:-}" # Maximum duration in seconds or mm:ss (e.g. 1200, 20m, 20 min, 20:00)
 NO_PROXY=false
 NO_ARIA2C=false
 RETRIES="${YT_DLP_RETRIES:-10}"                   # Whole-URL retries (covers expired m3u8/410 errors)
@@ -51,7 +52,8 @@ usage() {
     echo "  -k, --keep-vpn         Keep VPN connected even if the script started it"
     echo "  -p, --playlist, --all  Download entire channel, playlist, or actor page"
     echo "  -m, --max-downloads N  Stop after downloading N videos"
-    echo "  --min-duration TIME    Skip videos shorter than TIME (e.g., 180, 240, 3m, 4m)"
+    echo "  --min-duration TIME    Skip videos shorter than TIME (e.g., 180, 240, 4m, 4 min)"
+    echo "  --max-duration TIME    Skip videos longer than TIME (e.g., 1200, 20m, 20 min, 1h)"
     echo "  -o, --output DIR       Save directory (default: $DOWNLOAD_DIR)"
     echo "  -h, --help             Show this help message"
     echo ""
@@ -111,6 +113,10 @@ while [[ $# -gt 0 ]]; do
         ;;
     --min-duration)
         MIN_DURATION="$2"
+        shift 2
+        ;;
+    --max-duration)
+        MAX_DURATION="$2"
         shift 2
         ;;
     -o | --output)
@@ -313,16 +319,47 @@ if [[ -n "$PROXY_URL" ]]; then
     YTDLP_ARGS+=(--proxy "$PROXY_URL")
 fi
 
-if [[ -n "$MIN_DURATION" ]]; then
-    # Convert formats like 3m, 4m, 3:00 to seconds if needed, or pass directly
-    MIN_SECS="$MIN_DURATION"
-    if [[ "$MIN_DURATION" =~ ^([0-9]+)m$ ]]; then
-        MIN_SECS=$((${BASH_REMATCH[1]} * 60))
-    elif [[ "$MIN_DURATION" =~ ^([0-9]+):([0-9]+)$ ]]; then
-        MIN_SECS=$((10#${BASH_REMATCH[1]} * 60 + 10#${BASH_REMATCH[2]}))
+parse_duration() {
+    local raw="$1"
+    local val
+    val=$(echo "$raw" | tr "[:upper:]" "[:lower:]" | tr -d " ")
+    if [[ "$val" =~ ^([0-9]+)$ ]]; then
+        echo "$val"
+    elif [[ "$val" =~ ^([0-9]+)(m|min|mins|minute|minutes)$ ]]; then
+        echo $((${BASH_REMATCH[1]} * 60))
+    elif [[ "$val" =~ ^([0-9]+)(h|hr|hrs|hour|hours)$ ]]; then
+        echo $((${BASH_REMATCH[1]} * 3600))
+    elif [[ "$val" =~ ^([0-9]+):([0-9]+)$ ]]; then
+        echo $((10#${BASH_REMATCH[1]} * 60 + 10#${BASH_REMATCH[2]}))
+    elif [[ "$val" =~ ^([0-9]+):([0-9]+):([0-9]+)$ ]]; then
+        echo $((10#${BASH_REMATCH[1]} * 3600 + 10#${BASH_REMATCH[2]} * 60 + 10#${BASH_REMATCH[3]}))
+    else
+        echo "$val"
     fi
-    YTDLP_ARGS+=(--match-filter "duration >=? ${MIN_SECS}")
-    echo -e "${BLUE}[*] Filtering videos: minimum duration ${MIN_SECS}s (skipping shorter clips).${NC}"
+}
+
+if [[ -n "$MIN_DURATION" || -n "$MAX_DURATION" ]]; then
+    FILTER_CONDITIONS=()
+    if [[ -n "$MIN_DURATION" ]]; then
+        MIN_SECS=$(parse_duration "$MIN_DURATION")
+        FILTER_CONDITIONS+=("duration >=? ${MIN_SECS}")
+        echo -e "${BLUE}[*] Filtering videos: minimum duration ${MIN_SECS}s (skipping shorter clips).${NC}"
+    fi
+    if [[ -n "$MAX_DURATION" ]]; then
+        MAX_SECS=$(parse_duration "$MAX_DURATION")
+        FILTER_CONDITIONS+=("duration <=? ${MAX_SECS}")
+        echo -e "${BLUE}[*] Filtering videos: maximum duration ${MAX_SECS}s (skipping longer videos).${NC}"
+    fi
+
+    MATCH_FILTER=""
+    for cond in "${FILTER_CONDITIONS[@]}"; do
+        if [[ -z "$MATCH_FILTER" ]]; then
+            MATCH_FILTER="$cond"
+        else
+            MATCH_FILTER="${MATCH_FILTER} & ${cond}"
+        fi
+    done
+    YTDLP_ARGS+=(--match-filter "$MATCH_FILTER")
 fi
 
 pick_downloader_args
