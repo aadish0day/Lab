@@ -1,0 +1,898 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+/* ==========================================================================
+   Theme Master Design Tokens: 3 Switchable Themes
+   1. ember (default) — Obsidian Ember (Impeccable + Sleek)
+   2. teal            — Nordic Teal (Sleek + Bento)
+   3. light           — Paper & Ink (Clean Light Mode)
+   ========================================================================== */
+
+:root,
+[data-theme="ember"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0b0d11;
+  --bg-rail: #11141b;
+  --bg-card: #161a23;
+  --bg-elevated: #1c212d;
+  --bg-hover: #222837;
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text-primary: #f4f3ef;
+  --text-secondary: #c9c7bf;
+  --text-muted: #9d9b94;
+
+  --accent: #e5852b;
+  --accent-hover: #f59e0b;
+  --accent-soft: rgba(229, 133, 43, 0.14);
+  --accent-border: rgba(229, 133, 43, 0.34);
+  --accent-text: #fbbf24;
+  --btn-accent-fg: #0b0d11;
+
+  --running: #10b981;
+  --running-soft: rgba(16, 185, 129, 0.12);
+  --running-border: rgba(16, 185, 129, 0.34);
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+  --warning-border: rgba(245, 158, 11, 0.34);
+  --warning-text: #fbbf24;
+
+  --danger: #dc2626;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.34);
+  --danger-text: #fca5a5;
+
+  --header-bg: rgba(17, 20, 27, 0.92);
+  --toolbar-bg: rgba(17, 20, 27, 0.94);
+  --backdrop-bg: rgba(7, 9, 12, 0.78);
+  --scrollbar-thumb: #2b3140;
+  --scrollbar-thumb-hover: #3d465c;
+  --selection-bg: rgba(229, 133, 43, 0.28);
+  --selection-fg: #f4f3ef;
+  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.48);
+
+  --sidebar-width: 18rem;
+  --header-height: 3.5rem;
+}
+
+[data-theme="teal"] {
+  color-scheme: dark;
+
+  --bg-canvas: #081014;
+  --bg-rail: #0d181e;
+  --bg-card: #122129;
+  --bg-elevated: #172a34;
+  --bg-hover: #1d3440;
+
+  --border-hairline: rgba(203, 213, 225, 0.09);
+  --border-strong: rgba(203, 213, 225, 0.18);
+
+  --text-primary: #ecf3f6;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8ea3b0;
+
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-border: rgba(20, 184, 166, 0.34);
+  --accent-text: #5eead4;
+  --btn-accent-fg: #081014;
+
+  --running: #22c55e;
+  --running-soft: rgba(34, 197, 94, 0.12);
+  --running-border: rgba(34, 197, 94, 0.34);
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+  --warning-border: rgba(245, 158, 11, 0.34);
+  --warning-text: #fcd34d;
+
+  --danger: #dc2626;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.34);
+  --danger-text: #fca5a5;
+
+  --header-bg: rgba(13, 24, 30, 0.92);
+  --toolbar-bg: rgba(13, 24, 30, 0.94);
+  --backdrop-bg: rgba(5, 11, 14, 0.78);
+  --scrollbar-thumb: #213845;
+  --scrollbar-thumb-hover: #2e4e60;
+  --selection-bg: rgba(20, 184, 166, 0.28);
+  --selection-fg: #ecf3f6;
+  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #f4f3ee;
+  --bg-rail: #eae8e1;
+  --bg-card: #ffffff;
+  --bg-elevated: #f9f8f5;
+  --bg-hover: #f0eee8;
+
+  --border-hairline: rgba(24, 24, 27, 0.1);
+  --border-strong: rgba(24, 24, 27, 0.18);
+
+  --text-primary: #141518;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: rgba(180, 83, 9, 0.1);
+  --accent-border: rgba(180, 83, 9, 0.28);
+  --accent-text: #92400e;
+  --btn-accent-fg: #ffffff;
+
+  --running: #047857;
+  --running-soft: rgba(4, 120, 87, 0.1);
+  --running-border: rgba(4, 120, 87, 0.28);
+
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.1);
+  --warning-border: rgba(180, 83, 9, 0.28);
+  --warning-text: #92400e;
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --danger-border: rgba(220, 38, 38, 0.28);
+  --danger-text: #b91c1c;
+
+  --header-bg: rgba(244, 243, 238, 0.92);
+  --toolbar-bg: rgba(255, 255, 255, 0.94);
+  --backdrop-bg: rgba(20, 21, 24, 0.45);
+  --scrollbar-thumb: #c8c5bc;
+  --scrollbar-thumb-hover: #a8a499;
+  --selection-bg: rgba(194, 94, 0, 0.18);
+  --selection-fg: #141518;
+  --shadow-drawer: -12px 0 32px rgba(20, 21, 24, 0.14);
+}
+
+/* ==========================================================================
+   Base Typography & Browser Surfaces
+   Explicit Type Scale: body 14px, h1 22px, h2 17px, h3 15px (>= 1.25:1)
+   ========================================================================== */
+
+body {
+  font-family:
+    "IBM Plex Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  caret-color: var(--accent);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--accent);
+}
+
+code,
+pre,
+kbd,
+.font-mono {
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Custom Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--bg-canvas);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+/* ==========================================================================
+   Semantic Helper Classes (All UI surfaces respond to data-theme)
+   ========================================================================== */
+
+.surface-canvas {
+  background-color: var(--bg-canvas);
+}
+
+.surface-rail {
+  background-color: var(--bg-rail);
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+}
+
+.surface-hover:hover {
+  background-color: var(--bg-hover);
+}
+
+.text-theme-primary {
+  color: var(--text-primary);
+}
+
+.text-theme-secondary {
+  color: var(--text-secondary);
+}
+
+.text-theme-muted {
+  color: var(--text-muted);
+}
+
+.text-theme-accent {
+  color: var(--accent-text);
+}
+
+.text-theme-running {
+  color: var(--running);
+}
+
+.text-theme-warning {
+  color: var(--warning-text);
+}
+
+.text-theme-danger {
+  color: var(--danger-text);
+}
+
+.border-theme {
+  border-color: var(--border-hairline);
+}
+
+.border-theme-strong {
+  border-color: var(--border-strong);
+}
+
+.divide-theme > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-hairline);
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--btn-accent-fg);
+  border: 1px solid transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.12s ease-out;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-accent:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.theme-pill:active {
+  transform: scale(0.97);
+}
+
+.btn-ghost {
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease-out;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+  border: 1px solid transparent;
+  transition:
+    opacity 0.15s ease,
+    transform 0.12s ease-out;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.accent-badge {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+}
+
+.running-badge {
+  background-color: var(--running-soft);
+  color: var(--running);
+  border: 1px solid var(--running-border);
+}
+
+.warning-badge {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+}
+
+.danger-badge {
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.theme-input {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  transition: border-color 0.15s ease;
+}
+
+.theme-input::placeholder {
+  color: var(--text-muted);
+}
+
+.theme-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.theme-select {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+}
+
+.theme-select option {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+/* Theme Switcher Pills */
+.theme-switcher {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.theme-pill {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  cursor: pointer;
+}
+
+.theme-pill:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.theme-pill.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Skeleton Loader & Status Pulse
+   ========================================================================== */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-card) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+  border-radius: 0.375rem;
+}
+
+.status-pulse-running {
+  animation: status-breathe 2.4s ease-in-out infinite;
+}
+
+.status-pulse-busy {
+  animation: status-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes status-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ==========================================================================
+   Header, Sticky Toolbar & Sidebar Surfaces
+   ========================================================================== */
+
+.cyber-header {
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.cyber-toolbar {
+  background: var(--toolbar-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-hairline);
+  padding: 0.875rem;
+}
+
+.cyber-sidebar {
+  background: var(--bg-rail);
+  border-right: 1px solid var(--border-hairline);
+}
+
+.sidebar-nav-item {
+  color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sidebar-nav-item:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-item.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.tree-node-row {
+  color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tree-node-row:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tree-node-row.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
+   Lab Cards & Domain Bento Cards
+   ========================================================================== */
+
+.lab-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  transition:
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lab-card:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.lab-card.is-running {
+  background-color: var(--running-soft);
+  border-color: var(--running-border);
+}
+
+.lab-card.is-running:hover {
+  background-color: var(--running-soft);
+  border-color: var(--running);
+}
+
+.lab-card.is-busy {
+  background-color: var(--warning-soft);
+  border-color: var(--warning-border);
+}
+
+.domain-bento-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  transition:
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.domain-bento-card:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--accent-border);
+}
+
+.task-drawer-surface {
+  background: var(--toolbar-bg);
+  backdrop-filter: blur(12px);
+}
+
+/* ==========================================================================
+   Dense Table View
+   ========================================================================== */
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lab-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--bg-rail);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.lab-table tbody tr {
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color 0.12s ease;
+}
+
+.lab-table tbody tr.lab-row-running {
+  background-color: var(--running-soft);
+}
+
+.lab-table tbody tr:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Port Links */
+.port-badge {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.port-badge:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--btn-accent-fg);
+}
+
+/* Command Palette */
+.cmd-item {
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.cmd-item.is-selected,
+.cmd-item:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* Modal & Drawer Overlays */
+.modal-backdrop {
+  background: var(--backdrop-bg);
+  backdrop-filter: blur(6px);
+  padding: 1rem;
+}
+
+.inspector-drawer {
+  background-color: var(--bg-rail);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-drawer);
+}
+
+.tab-btn {
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+}
+
+/* Terminal Window Container */
+.xterm-viewport {
+  background-color: var(--bg-canvas) !important;
+}
+
+/* Markdown Prose Rendering (Theme-Aware) */
+.prose-cyber {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 72ch;
+}
+
+.prose-cyber h1,
+.prose-cyber h2,
+.prose-cyber h3 {
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-cyber code {
+  background-color: var(--bg-elevated);
+  color: var(--accent-text);
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+
+.prose-cyber pre {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.prose-cyber a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+   Addon Modules: Terminal Tabs, Snippets, Diffs, Topology, Code Copy
+   ========================================================================== */
+
+.theme-select-inline option {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.term-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 11px;
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.term-tab:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.term-tab.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.snippet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.375rem;
+  font-size: 11px;
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.snippet-chip:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.diff-added {
+  color: var(--running);
+  background-color: var(--running-soft);
+  border-left: 2px solid var(--running);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.diff-changed {
+  color: var(--warning-text);
+  background-color: var(--warning-soft);
+  border-left: 2px solid var(--warning);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.diff-deleted {
+  color: var(--danger-text);
+  background-color: var(--danger-soft);
+  border-left: 2px solid var(--danger);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.topology-svg {
+  width: 100%;
+  min-height: 150px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.625rem;
+  display: block;
+}
+
+.topology-svg text {
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  fill: var(--text-primary);
+}
+
+.code-copy-wrap {
+  position: relative;
+}
+
+.code-copy-wrap .code-copy-actions {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  z-index: 5;
+}
+
+.code-copy-wrap pre {
+  padding-top: 2.25rem;
+}
+
+/* Reduced Motion Guards */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton-box,
+  .status-pulse-running,
+  .status-pulse-busy {
+    animation: none !important;
+  }
+}

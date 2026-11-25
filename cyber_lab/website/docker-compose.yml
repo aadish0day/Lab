@@ -1,0 +1,14 @@
+services:
+  cyberlab-web:
+    build: .
+    container_name: cyberlab-web-controller
+    restart: unless-stopped
+    ports:
+      - "8800:8800"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PWD}/..:${PWD}/..
+    environment:
+      - CYBERLAB_ROOT=${PWD}/..
+      - HOST=0.0.0.0
+      - PORT=8800

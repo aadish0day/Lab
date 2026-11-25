@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="en" data-theme="ember">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberLab Control Center</title>
+
+    <!-- Prevent flash of wrong theme before CSS/JS boot -->
+    <script>
+      (() => {
+        try {
+          const saved =
+            window.localStorage.getItem("cyberlab_theme") || "ember";
+          const allowed = ["ember", "teal", "light"];
+          document.documentElement.setAttribute(
+            "data-theme",
+            allowed.includes(saved) ? saved : "ember",
+          );
+        } catch {
+          document.documentElement.setAttribute("data-theme", "ember");
+        }
+      })();
+    </script>
+
+    <!-- Fonts: IBM Plex Sans (UI) & JetBrains Mono (Code/Slugs/Logs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: [
+                '"IBM Plex Sans"',
+                "-apple-system",
+                "BlinkMacSystemFont",
+                '"Segoe UI"',
+                "sans-serif",
+              ],
+              mono: [
+                '"JetBrains Mono"',
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Monaco",
+                "Consolas",
+                "monospace",
+              ],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- xterm.js CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+
+    <!-- marked.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body
+    class="surface-canvas text-theme-primary min-h-screen flex flex-col font-sans"
+  >
+    <!-- SINGLE-ROW TOP HEADER (56px) -->
+    <header class="cyber-header sticky top-0 z-40 h-14 px-3 lg:px-5 shrink-0">
+      <div
+        class="w-full h-full flex items-center justify-between gap-2"
+      >
+        <!-- Brand & Mobile Sidebar Toggle -->
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <button
+            id="btnMobileSidebar"
+            type="button"
+            class="lg:hidden w-8 h-8 rounded-lg btn-ghost flex items-center justify-center shrink-0"
+            title="Toggle Lab Explorer"
+            aria-label="Toggle Lab Explorer"
+          >
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+
+          <div
+            class="hidden sm:flex w-8 h-8 rounded-lg accent-badge items-center justify-center shrink-0"
+          >
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          </div>
+
+          <h1 class="font-semibold text-theme-primary truncate">CyberLab</h1>
+        </div>
+
+        <!-- Cohesive Status Pill, Theme Switcher & Action Bar -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 text-xs">
+          <!-- Combined Status Pill: Labs / Containers / Disk Free -->
+          <div
+            class="flex items-center h-8 surface-card border border-theme rounded-lg divide-x divide-theme overflow-hidden tabular-nums"
+          >
+            <div
+              class="flex items-center gap-1.5 px-2 sm:px-2.5 h-full"
+              title="Running CyberLab Labs / Total Catalog"
+            >
+              <span
+                id="runningPulse"
+                class="w-2 h-2 rounded-full bg-current text-theme-muted shrink-0"
+              ></span>
+              <span class="text-theme-secondary font-medium">
+                <span
+                  id="activeCountBadge"
+                  class="font-semibold text-theme-primary"
+                  >0</span
+                >
+                <span class="text-theme-muted mx-0.5">/</span>
+                <span id="totalCountBadge" class="text-theme-muted">0</span>
+                <span class="hidden sm:inline text-theme-muted ml-1">labs</span>
+              </span>
+            </div>
+
+            <button
+              id="btnContainersBadge"
+              type="button"
+              class="hidden sm:flex items-center gap-1.5 px-2.5 h-full surface-hover transition-colors cursor-pointer"
+              title="Running Docker Containers (Click for Telemetry)"
+            >
+              <i
+                data-lucide="box"
+                class="w-3.5 h-3.5 text-theme-accent shrink-0"
+              ></i>
+              <span
+                id="containersCountBadge"
+                class="font-semibold text-theme-running"
+                >0</span
+              >
+              <span class="hidden md:inline text-theme-muted">containers</span>
+            </button>
+
+            <div
+              class="hidden lg:flex items-center gap-1.5 px-2.5 h-full text-theme-secondary"
+              title="Host Free Disk Space"
+            >
+              <i
+                data-lucide="hard-drive"
+                class="w-3.5 h-3.5 text-theme-muted shrink-0"
+              ></i>
+              <span id="diskFreeBadge" class="font-medium text-theme-accent"
+                >-- GB</span
+              >
+            </div>
+          </div>
+
+          <!-- 3-Theme Switcher (Ember / Teal / Light) -->
+          <div
+            id="themeSwitcher"
+            class="theme-switcher hidden sm:inline-flex"
+            role="group"
+            aria-label="Theme Switcher"
+          >
+            <button
+              type="button"
+              data-set-theme="ember"
+              class="theme-pill active"
+              title="Obsidian Ember Theme"
+              aria-pressed="true"
+            >
+              <span class="w-2 h-2 rounded-full bg-[#e5852b] shrink-0"></span>
+              <span class="hidden md:inline">Ember</span>
+            </button>
+            <button
+              type="button"
+              data-set-theme="teal"
+              class="theme-pill"
+              title="Nordic Teal Theme"
+              aria-pressed="false"
+            >
+              <span class="w-2 h-2 rounded-full bg-[#14b8a6] shrink-0"></span>
+              <span class="hidden md:inline">Teal</span>
+            </button>
+            <button
+              type="button"
+              data-set-theme="light"
+              class="theme-pill"
+              title="Paper & Ink Light Theme"
+              aria-pressed="false"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-[#f4f3ee] border border-zinc-400 shrink-0"
+              ></span>
+              <span class="hidden md:inline">Light</span>
+            </button>
+          </div>
+
+          <!-- OAST Callback Catcher Trigger -->
+          <button
+            id="btnOpenOast"
+            type="button"
+            class="h-8 px-2 sm:px-2.5 rounded-lg btn-ghost flex items-center justify-center gap-1.5 font-medium"
+            title="OAST / Out-of-Band Callback Catcher"
+            aria-label="OAST Callback Catcher"
+          >
+            <i
+              data-lucide="radio"
+              class="w-3.5 h-3.5 text-theme-accent shrink-0"
+            ></i>
+            <span class="hidden md:inline">OAST</span>
+            <span
+              id="oastCountBadge"
+              class="px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none surface-elevated text-theme-muted border border-theme tabular-nums"
+              >0</span
+            >
+          </button>
+
+          <!-- Custom Lab Builder Trigger -->
+          <button
+            id="btnOpenCustomLab"
+            type="button"
+            class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg btn-ghost flex items-center justify-center gap-1 font-medium"
+            title="Create Custom Docker Compose Lab"
+            aria-label="Create Custom Lab"
+          >
+            <i
+              data-lucide="plus"
+              class="w-3.5 h-3.5 text-theme-accent shrink-0"
+            ></i>
+            <span class="hidden sm:inline">Custom</span>
+          </button>
+
+          <!-- Telemetry Modal Trigger -->
+          <button
+            id="btnOpenTelemetry"
+            type="button"
+            class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg btn-ghost flex items-center justify-center gap-1.5 font-medium"
+            title="Docker Resource Stats"
+            aria-label="Stats"
+          >
+            <i
+              data-lucide="activity"
+              class="w-3.5 h-3.5 text-theme-running shrink-0"
+            ></i>
+            <span class="hidden sm:inline">Stats</span>
+          </button>
+
+          <!-- Bulk Operations Trigger -->
+          <button
+            id="btnOpenBulk"
+            type="button"
+            class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg accent-badge hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 font-medium"
+            title="Bulk Operations"
+            aria-label="Bulk Ops"
+          >
+            <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden sm:inline">Bulk Ops</span>
+          </button>
+
+          <!-- Emergency Stop All Button -->
+          <button
+            id="btnStopAll"
+            type="button"
+            class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg danger-badge hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 font-medium"
+            title="Stop All Running CyberLab Containers"
+            aria-label="Stop All"
+          >
+            <i data-lucide="power" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden sm:inline">Stop All</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TWO-COLUMN APP SHELL -->
+    <div class="w-full flex-1 flex relative">
+      <!-- Mobile Sidebar Backdrop -->
+      <div
+        id="mobileSidebarBackdrop"
+        class="hidden fixed inset-0 z-40 modal-backdrop lg:hidden"
+      ></div>
+
+      <!-- LEFT EXPLORER SIDEBAR -->
+      <aside
+        id="folderSidebar"
+        aria-label="Lab Explorer Sidebar"
+        class="cyber-sidebar fixed lg:sticky top-0 lg:top-14 left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-3.5rem)] w-64 xl:w-[272px] shrink-0 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-hidden"
+      >
+        <!-- Mobile Drawer Header -->
+        <div
+          class="lg:hidden flex items-center justify-between px-4 h-14 border-b border-theme shrink-0"
+        >
+          <span class="text-sm font-semibold text-theme-primary">
+            Lab Explorer
+          </span>
+          <button
+            id="btnCloseSidebar"
+            type="button"
+            class="p-1.5 rounded-lg text-theme-muted hover:text-theme-primary surface-hover transition-colors"
+            aria-label="Close Sidebar"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Theme Switcher -->
+        <div class="sm:hidden px-3 py-2.5 border-b border-theme flex items-center justify-between gap-2 shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted">Theme</span>
+          <div class="theme-switcher inline-flex" role="group" aria-label="Mobile Theme Switcher">
+            <button type="button" data-set-theme="ember" class="theme-pill active" aria-pressed="true">
+              <span class="w-2 h-2 rounded-full bg-[#e5852b] shrink-0"></span>
+              <span>Ember</span>
+            </button>
+            <button type="button" data-set-theme="teal" class="theme-pill" aria-pressed="false">
+              <span class="w-2 h-2 rounded-full bg-[#14b8a6] shrink-0"></span>
+              <span>Teal</span>
+            </button>
+            <button type="button" data-set-theme="light" class="theme-pill" aria-pressed="false">
+              <span class="w-2 h-2 rounded-full bg-[#f4f3ee] border border-zinc-400 shrink-0"></span>
+              <span>Light</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Views -->
+        <div class="p-3 border-b border-theme space-y-1 shrink-0">
+          <div
+            class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+          >
+            Quick Views
+          </div>
+
+          <button
+            id="navAll"
+            type="button"
+            data-nav="all"
+            class="sidebar-nav-item active w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <i
+                data-lucide="layout-grid"
+                class="w-4 h-4 text-theme-accent"
+              ></i>
+              <span>All Labs</span>
+            </span>
+            <span id="countAll" class="tabular-nums text-xs text-theme-muted"
+              >0</span
+            >
+          </button>
+
+          <button
+            id="navRunning"
+            type="button"
+            data-nav="running"
+            class="sidebar-nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <span
+                class="w-2 h-2 rounded-full bg-[var(--running)] ml-1 mr-1"
+              ></span>
+              <span>Running Now</span>
+            </span>
+            <span
+              id="countRunning"
+              class="tabular-nums text-xs text-theme-running font-semibold"
+              >0</span
+            >
+          </button>
+
+          <button
+            id="navPinned"
+            type="button"
+            data-nav="pinned"
+            class="sidebar-nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="star" class="w-4 h-4 text-theme-accent"></i>
+              <span>Pinned Labs</span>
+            </span>
+            <span id="countPinned" class="tabular-nums text-xs text-theme-muted"
+              >0</span
+            >
+          </button>
+
+          <button
+            id="navRecent"
+            type="button"
+            data-nav="recent"
+            class="sidebar-nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="history" class="w-4 h-4 text-theme-accent"></i>
+              <span>Recently Used</span>
+            </span>
+            <span id="countRecent" class="tabular-nums text-xs text-theme-muted"
+              >0</span
+            >
+          </button>
+
+          <button
+            id="navSolved"
+            type="button"
+            data-nav="solved"
+            class="sidebar-nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <i
+                data-lucide="check-circle-2"
+                class="w-4 h-4 text-theme-running"
+              ></i>
+              <span>Solved Labs</span>
+            </span>
+            <span
+              id="countSolved"
+              class="tabular-nums text-xs text-theme-running font-semibold"
+              >0</span
+            >
+          </button>
+
+          <button
+            id="navPaths"
+            type="button"
+            data-nav="paths"
+            class="sidebar-nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-medium"
+          >
+            <span class="flex items-center gap-2.5">
+              <i
+                data-lucide="map"
+                class="w-4 h-4 text-theme-accent"
+              ></i>
+              <span>Learning Paths</span>
+            </span>
+            <span
+              id="countPaths"
+              class="tabular-nums text-xs text-theme-muted"
+              >0</span
+            >
+          </button>
+        </div>
+
+        <!-- Hierarchical Directory Tree -->
+        <div class="flex-1 flex flex-col min-h-0">
+          <div
+            class="px-4 pt-3 pb-1.5 flex items-center justify-between shrink-0"
+          >
+            <span
+              class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+            >
+              Directory Tree
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-theme-muted">Tracks</span>
+              <button
+                id="btnReloadCatalog"
+                type="button"
+                class="p-1 rounded-md text-theme-muted hover:text-theme-primary surface-hover transition-colors"
+                title="Reload Lab Catalog from Disk"
+                aria-label="Reload Catalog"
+              >
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="folderTreeContainer"
+            class="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5 scrollbar-thin text-[13px]"
+          >
+            <!-- Folder tree dynamically rendered by app.js -->
+            <div class="px-2 py-3 space-y-2">
+              <div class="skeleton-box h-6 w-full"></div>
+              <div class="skeleton-box h-5 w-5/6 ml-3"></div>
+              <div class="skeleton-box h-5 w-4/6 ml-3"></div>
+              <div class="skeleton-box h-6 w-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress & Notes Backup Footer -->
+        <div class="p-3 border-t border-theme space-y-2 shrink-0">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-theme-muted font-medium">Progress</span>
+            <span
+              id="sidebarProgressText"
+              class="font-mono text-theme-primary tabular-nums"
+              >0 / 801 (0%)</span
+            >
+          </div>
+          <div class="w-full h-1.5 surface-canvas rounded-full overflow-hidden">
+            <div
+              id="sidebarProgressBar"
+              class="h-full bg-[var(--running)] transition-[width] duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button
+              id="btnExportBackup"
+              type="button"
+              class="btn-ghost px-2 py-1.5 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1"
+              title="Export solved progress, pins, and notes (JSON)"
+            >
+              <i data-lucide="download" class="w-3 h-3 text-theme-accent"></i>
+              <span>Export</span>
+            </button>
+            <button
+              id="btnImportBackup"
+              type="button"
+              class="btn-ghost px-2 py-1.5 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1"
+              title="Import exported CyberLab progress backup (JSON)"
+            >
+              <i data-lucide="upload" class="w-3 h-3 text-theme-accent"></i>
+              <span>Import</span>
+            </button>
+            <input
+              id="importBackupInput"
+              type="file"
+              accept="application/json,.json"
+              class="hidden"
+            />
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main
+        class="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-5 flex flex-col space-y-4"
+      >
+        <h2 class="sr-only">CyberLab Catalog</h2>
+
+        <!-- Offline / Connection Error Banner -->
+        <div
+          id="connectionErrorBanner"
+          role="alert"
+          class="hidden danger-badge rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+        >
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
+            <span id="connectionErrorText"
+              >Connection lost with CyberLab API backend. Container status may
+              be stale.</span
+            >
+          </div>
+          <button
+            id="btnRetryConnection"
+            type="button"
+            class="px-3 py-1.5 rounded-lg btn-danger font-semibold"
+          >
+            Retry Now
+          </button>
+        </div>
+
+        <!-- Breadcrumb Navigation Bar (hidden at root All Labs) -->
+        <nav
+          id="breadcrumbBar"
+          aria-label="Folder Breadcrumb"
+          class="hidden flex items-center flex-wrap gap-1.5 text-[13px] text-theme-muted px-0.5"
+        >
+          <!-- Breadcrumbs dynamically rendered by app.js -->
+        </nav>
+
+        <!-- Subfolder Quick-Jump Chips -->
+        <div
+          id="subfolderChips"
+          class="hidden flex items-center flex-wrap gap-1.5"
+        >
+          <!-- Subfolder chips dynamically rendered by app.js -->
+        </div>
+
+        <!-- Curated Learning Paths View (Hidden by default; shown when #navPaths is clicked) -->
+        <section
+          id="learningPathsSection"
+          aria-label="Curated Learning Paths"
+          class="hidden space-y-3"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map" class="w-4 h-4 text-theme-accent"></i>
+              <h3 class="font-semibold text-theme-primary">Learning Paths</h3>
+            </div>
+            <div
+              id="learningPathsMeta"
+              class="flex items-center gap-2 text-xs text-theme-muted"
+            ></div>
+          </div>
+          <div
+            id="learningPathsContainer"
+            class="grid grid-cols-1 lg:grid-cols-2 gap-3"
+          ></div>
+        </section>
+
+        <!-- Workspace Overview (Root View Only: Domain Bento Cards & Quick-Launch Strip) -->
+        <section
+          id="homeOverview"
+          aria-label="Workspace Overview"
+          class="hidden space-y-3"
+        >
+          <div
+            id="domainBentoCards"
+            class="grid grid-cols-1 md:grid-cols-3 gap-3"
+          >
+            <!-- Rendered dynamically by app.js: Classes, Real-World Industry Labs, Security Tools -->
+          </div>
+          <div
+            id="quickLaunchStrip"
+            class="flex items-center flex-wrap gap-2 surface-rail border border-theme rounded-xl px-3.5 py-2.5"
+          >
+            <!-- Rendered dynamically by app.js: Popular lab quick-launch chips -->
+          </div>
+        </section>
+
+        <!-- Sticky Search & Filter Toolbar -->
+        <div class="cyber-toolbar sticky top-14 z-30 rounded-xl space-y-2.5">
+          <div
+            class="flex flex-col md:flex-row items-stretch md:items-center gap-2.5"
+          >
+            <!-- Search Input with inline Ctrl+K hint -->
+            <div class="relative flex-1">
+              <i
+                data-lucide="search"
+                class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-muted pointer-events-none"
+              ></i>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search labs by name, CVE (e.g. CVE-2024), port, or keyword... (Press /)"
+                class="w-full pl-10 pr-9 sm:pr-24 py-2 theme-input rounded-lg text-sm"
+              />
+              <div
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5"
+              >
+                <button
+                  id="clearSearch"
+                  type="button"
+                  class="hidden text-theme-muted hover:text-theme-primary p-0.5"
+                  title="Clear Search"
+                  aria-label="Clear Search"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <button
+                  id="kbdShortcutHint"
+                  type="button"
+                  class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono surface-elevated border border-theme rounded text-theme-muted hover:text-theme-primary cursor-pointer"
+                  title="Open Command Palette (Ctrl+K)"
+                  >Ctrl+K</button
+                >
+              </div>
+            </div>
+
+            <!-- Filter, Sort & View Controls -->
+            <div class="flex items-center flex-wrap gap-2 shrink-0 text-xs">
+              <!-- Has CVE Filter Chip -->
+              <button
+                id="btnFilterCve"
+                type="button"
+                aria-pressed="false"
+                class="h-9 px-3 rounded-lg btn-ghost font-medium flex items-center gap-1.5"
+                title="Show only labs tagged with a CVE"
+              >
+                <i
+                  data-lucide="shield-check"
+                  class="w-3.5 h-3.5 text-theme-accent"
+                ></i>
+                <span>Has CVE</span>
+              </button>
+
+              <!-- Cached Only Filter Chip -->
+              <button
+                id="btnFilterCached"
+                type="button"
+                aria-pressed="false"
+                class="h-9 px-3 rounded-lg btn-ghost font-medium flex items-center gap-1.5"
+                title="Show only labs with locally cached Docker images"
+              >
+                <i
+                  data-lucide="hard-drive"
+                  class="w-3.5 h-3.5 text-theme-running"
+                ></i>
+                <span>Cached</span>
+              </button>
+
+              <!-- Unsolved Only Filter Chip -->
+              <button
+                id="btnFilterUnsolved"
+                type="button"
+                aria-pressed="false"
+                class="h-9 px-3 rounded-lg btn-ghost font-medium flex items-center gap-1.5"
+                title="Hide labs you have already marked Solved"
+              >
+                <i
+                  data-lucide="circle-dashed"
+                  class="w-3.5 h-3.5 text-theme-accent"
+                ></i>
+                <span>Unsolved</span>
+              </button>
+
+              <!-- Security Tag Filter Select -->
+              <div
+                class="h-9 flex items-center gap-1.5 surface-canvas border border-theme rounded-lg px-2.5"
+              >
+                <span class="text-xs text-theme-muted">Tag:</span>
+                <select
+                  id="tagFilterSelect"
+                  aria-label="Filter by Security Tag"
+                  class="theme-select-inline bg-transparent text-theme-primary text-xs font-medium focus:outline-none cursor-pointer max-w-[130px]"
+                >
+                  <option value="">All Tags</option>
+                </select>
+              </div>
+
+              <!-- Sort Select -->
+              <div
+                class="h-9 flex items-center gap-1.5 surface-canvas border border-theme rounded-lg px-2.5"
+              >
+                <span class="text-xs text-theme-muted">Sort:</span>
+                <select
+                  id="sortSelect"
+                  aria-label="Sort Labs"
+                  class="bg-transparent text-theme-primary text-xs font-medium focus:outline-none cursor-pointer"
+                >
+                  <option value="running">Running First</option>
+                  <option value="name">Name (A-Z)</option>
+                  <option value="port">Port</option>
+                  <option value="folder">Folder Path</option>
+                </select>
+              </div>
+
+              <!-- View Mode Toggle (Grid vs Table) -->
+              <div
+                class="inline-flex h-9 items-center rounded-lg surface-canvas border border-theme p-0.5"
+                role="group"
+                aria-label="View Mode"
+              >
+                <button
+                  id="btnViewGrid"
+                  type="button"
+                  aria-pressed="true"
+                  class="h-full px-2.5 rounded-md btn-accent font-medium flex items-center gap-1.5"
+                  title="Grid Card View"
+                >
+                  <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Grid</span>
+                </button>
+                <button
+                  id="btnViewTable"
+                  type="button"
+                  aria-pressed="false"
+                  class="h-full px-2.5 rounded-md text-theme-muted hover:text-theme-primary font-medium transition-colors flex items-center gap-1.5"
+                  title="Compact Table View"
+                >
+                  <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Table</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Removable Filter Chips -->
+          <div
+            id="activeFilterChips"
+            class="hidden flex items-center flex-wrap gap-1.5 pt-2 border-t border-theme text-xs"
+          >
+            <!-- Removable chips dynamically rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- Lab Results Header with Top Pagination -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-theme-muted px-0.5"
+        >
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span>Showing</span>
+            <span
+              id="displayedCount"
+              class="font-semibold text-theme-accent tabular-nums"
+              >0</span
+            >
+            <span>matching labs</span>
+            <span id="activeFilterLabel" class="text-theme-muted ml-1"></span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Top Pagination Controls -->
+            <div class="flex items-center gap-1.5">
+              <span
+                id="topRangeLabel"
+                class="text-xs text-theme-muted tabular-nums mr-1"
+              ></span>
+              <button
+                id="btnPrevPageTop"
+                type="button"
+                class="p-1.5 rounded-lg btn-ghost disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+                title="Previous Page"
+                aria-label="Previous Page"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                id="btnNextPageTop"
+                type="button"
+                class="p-1.5 rounded-lg btn-ghost disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+                title="Next Page"
+                aria-label="Next Page"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              id="btnManualRefresh"
+              type="button"
+              class="text-theme-muted hover:text-theme-primary p-1.5 rounded-lg surface-hover transition-colors"
+              title="Refresh Now"
+              aria-label="Refresh Catalog and Container Status"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Skeleton Loading Grid -->
+        <div
+          id="catalogSkeleton"
+          class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+        >
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-3"
+          >
+            <div class="flex justify-between items-center">
+              <div class="skeleton-box h-5 w-40"></div>
+              <div class="skeleton-box h-5 w-20 rounded-full"></div>
+            </div>
+            <div class="skeleton-box h-3 w-3/4"></div>
+            <div class="skeleton-box h-8 w-full"></div>
+            <div class="flex gap-2 pt-2">
+              <div class="skeleton-box h-8 flex-1"></div>
+              <div class="skeleton-box h-8 w-16"></div>
+            </div>
+          </div>
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-3"
+          >
+            <div class="flex justify-between items-center">
+              <div class="skeleton-box h-5 w-36"></div>
+              <div class="skeleton-box h-5 w-20 rounded-full"></div>
+            </div>
+            <div class="skeleton-box h-3 w-2/3"></div>
+            <div class="skeleton-box h-8 w-full"></div>
+            <div class="flex gap-2 pt-2">
+              <div class="skeleton-box h-8 flex-1"></div>
+              <div class="skeleton-box h-8 w-16"></div>
+            </div>
+          </div>
+          <div
+            class="hidden xl:block surface-card border border-theme rounded-xl p-4 space-y-3"
+          >
+            <div class="flex justify-between items-center">
+              <div class="skeleton-box h-5 w-44"></div>
+              <div class="skeleton-box h-5 w-20 rounded-full"></div>
+            </div>
+            <div class="skeleton-box h-3 w-3/4"></div>
+            <div class="skeleton-box h-8 w-full"></div>
+            <div class="flex gap-2 pt-2">
+              <div class="skeleton-box h-8 flex-1"></div>
+              <div class="skeleton-box h-8 w-16"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Cards Grid -->
+        <div
+          id="labGrid"
+          class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 flex-1 content-start"
+        >
+          <!-- Dynamic Lab Cards -->
+        </div>
+
+        <!-- Lab Dense Table Container -->
+        <div
+          id="labTableContainer"
+          class="hidden surface-card border border-theme rounded-xl overflow-x-auto flex-1"
+        >
+          <!-- Dynamic Lab Table -->
+        </div>
+
+        <!-- Bottom Pagination Bar -->
+        <div
+          id="paginationBar"
+          class="hidden flex flex-wrap items-center justify-between gap-3 surface-rail border border-theme rounded-xl px-4 py-2.5 text-xs text-theme-secondary"
+        >
+          <div class="flex items-center gap-2">
+            <button
+              id="btnPrevPage"
+              type="button"
+              class="px-3 py-1.5 rounded-lg btn-ghost disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+            >
+              Prev
+            </button>
+            <span id="pageInfo" class="px-2 text-theme-muted tabular-nums">
+              Page 1 of 1
+            </span>
+            <button
+              id="btnNextPage"
+              type="button"
+              class="px-3 py-1.5 rounded-lg btn-ghost disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+            >
+              Next
+            </button>
+          </div>
+          <button
+            id="btnToggleShowAll"
+            type="button"
+            class="px-3 py-1.5 rounded-lg btn-ghost text-theme-accent font-medium"
+          >
+            Show All
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============================================================================== -->
+    <!-- MODALS & SLIDE-OVER INSPECTOR DRAWER -->
+    <!-- ============================================================================== -->
+
+    <!-- 0. COMMAND PALETTE MODAL (Ctrl+K / Cmd+K / /) -->
+    <div
+      id="cmdPaletteModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-start justify-center pt-16 sm:pt-24"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[75vh] shadow-2xl"
+      >
+        <div
+          class="flex items-center px-4 py-3 border-b border-theme surface-canvas gap-3"
+        >
+          <i
+            data-lucide="search"
+            class="w-4 h-4 text-theme-accent shrink-0"
+          ></i>
+          <input
+            id="cmdPaletteInput"
+            type="text"
+            placeholder="Jump to lab, folder, CVE, or action (e.g. 'juice-shop', 'owasp', 'running')..."
+            class="flex-1 bg-transparent text-sm text-theme-primary placeholder:text-theme-muted focus:outline-none"
+          />
+          <button
+            id="btnCloseCmdPalette"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-mono btn-ghost rounded"
+          >
+            ESC
+          </button>
+        </div>
+        <div
+          id="cmdPaletteResults"
+          class="flex-1 overflow-y-auto p-2 space-y-1 text-xs scrollbar-thin"
+        >
+          <!-- Dynamic command palette results -->
+        </div>
+        <div
+          class="px-4 py-2 surface-canvas border-t border-theme flex items-center justify-between text-[11px] text-theme-muted"
+        >
+          <span
+            >Up/Down Navigate &bull; Enter Open/Filter &bull; Esc Close</span
+          >
+          <span>CyberLab Quick Jump</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. INTERACTIVE WEB TERMINAL MODAL -->
+    <div
+      id="terminalModal"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-canvas border border-theme-strong rounded-xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <!-- Terminal Header -->
+        <div
+          class="surface-rail border-b border-theme px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex gap-1.5 shrink-0">
+              <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-500/80"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-500/80"></div>
+            </div>
+            <span
+              class="text-xs font-semibold text-theme-accent flex items-center gap-1.5 min-w-0"
+            >
+              <i
+                data-lucide="terminal"
+                class="w-4 h-4 text-theme-accent shrink-0"
+              ></i>
+              <span class="truncate">
+                Shell <span class="text-theme-muted mx-1">/</span>
+                <span
+                  id="termLabName"
+                  class="font-mono text-theme-primary"
+                ></span>
+              </span>
+            </span>
+            <select
+              id="termContainerSelect"
+              aria-label="Target Container"
+              class="hidden theme-select text-[11px] font-mono rounded-md px-2 py-1 max-w-[220px] focus:outline-none cursor-pointer"
+            ></select>
+            <span
+              id="termContainerBadge"
+              class="text-[11px] font-mono px-2 py-0.5 rounded running-badge shrink-0"
+            >
+              CONNECTED
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="btnTermToggleReadme"
+              type="button"
+              aria-pressed="false"
+              class="px-2.5 py-1 text-xs font-medium btn-ghost rounded-lg inline-flex items-center gap-1.5"
+              title="Toggle Side-by-Side Lab README"
+            >
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-theme-accent"></i>
+              <span>README</span>
+            </button>
+            <button
+              id="btnTermClear"
+              type="button"
+              class="px-2.5 py-1 text-xs font-medium btn-ghost rounded-lg"
+            >
+              Clear
+            </button>
+            <button
+              id="btnCloseTerminal"
+              type="button"
+              class="p-1.5 text-theme-muted hover:text-theme-danger transition-colors"
+              aria-label="Close Terminal"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Multi-Tab Strip -->
+        <div
+          id="termTabsBar"
+          class="surface-rail border-b border-theme px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto shrink-0"
+        >
+          <div id="termTabsList" class="flex items-center gap-1.5 min-w-0"></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btnTermNewTab"
+              type="button"
+              class="px-2 py-1 text-[11px] font-medium btn-ghost rounded-md inline-flex items-center gap-1"
+              title="Open New Shell Tab"
+            >
+              <i data-lucide="plus" class="w-3 h-3 text-theme-accent"></i>
+              <span>Tab</span>
+            </button>
+            <button
+              id="btnTermExport"
+              type="button"
+              class="px-2 py-1 text-[11px] font-medium btn-ghost rounded-md inline-flex items-center gap-1"
+              title="Export Active Terminal Transcript (.log)"
+            >
+              <i data-lucide="download" class="w-3 h-3 text-theme-accent"></i>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+        <!-- xterm + Optional Side-by-Side README Split -->
+        <div class="flex-1 flex min-h-0 overflow-hidden">
+          <div class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+            <div
+              id="termSnippetBar"
+              class="surface-rail border-b border-theme px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0"
+            ></div>
+            <div
+              id="terminalContainer"
+              class="flex-1 p-2 surface-canvas overflow-hidden min-w-0"
+            ></div>
+          </div>
+          <div
+            id="termReadmePane"
+            class="hidden w-full lg:w-[42%] border-l border-theme surface-rail overflow-y-auto p-5 prose-cyber max-w-none shrink-0"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LIVE LOGS MODAL -->
+    <div
+      id="logsModal"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-canvas border border-theme-strong rounded-xl w-full max-w-4xl h-[80vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="surface-rail border-b border-theme px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <i
+              data-lucide="file-text"
+              class="w-4 h-4 text-theme-accent shrink-0"
+            ></i>
+            <h3 class="font-semibold text-theme-primary truncate">
+              Container Logs:
+              <span id="logsLabName" class="font-mono text-theme-accent"></span>
+            </h3>
+            <select
+              id="logsContainerSelect"
+              aria-label="Filter Logs by Container"
+              class="hidden theme-select text-[11px] font-mono rounded-md px-2 py-1 max-w-[180px] focus:outline-none cursor-pointer"
+            ></select>
+          </div>
+          <div class="flex items-center flex-wrap gap-2.5 text-xs shrink-0">
+            <input
+              id="logsSearchInput"
+              type="text"
+              placeholder="Filter logs (regex/text)..."
+              class="theme-input px-2.5 py-1 rounded-md text-xs font-mono w-44"
+            />
+            <label
+              class="flex items-center gap-1.5 text-theme-secondary cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                id="chkAutoScroll"
+                checked
+                class="rounded surface-card border-theme focus:ring-0"
+              />
+              <span>Auto-Scroll</span>
+            </label>
+            <button
+              id="btnCopyLogs"
+              type="button"
+              class="px-2.5 py-1 btn-ghost rounded-lg font-medium"
+            >
+              Copy
+            </button>
+            <button
+              id="btnCloseLogs"
+              type="button"
+              class="text-theme-muted hover:text-theme-primary transition-colors p-1"
+              aria-label="Close Logs"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+        <div
+          class="flex-1 p-4 surface-canvas overflow-y-auto font-mono text-xs text-theme-secondary whitespace-pre-wrap select-text leading-relaxed"
+          id="logsContent"
+        >
+          Loading container logs...
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RIGHT SLIDE-OVER INSPECTOR DRAWER (Overview & Notes / README / Compose) -->
+    <div
+      id="inspectorBackdrop"
+      class="hidden fixed inset-0 z-50 modal-backdrop transition-opacity"
+    ></div>
+    <aside
+      id="inspectorDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsLabTitle"
+      class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-2xl inspector-drawer flex flex-col overflow-hidden"
+    >
+      <!-- Drawer Header -->
+      <div
+        class="surface-canvas border-b border-theme px-5 py-3.5 flex items-center justify-between gap-3 shrink-0"
+      >
+        <div class="min-w-0">
+          <h3
+            id="detailsLabTitle"
+            class="font-mono font-semibold text-theme-accent truncate"
+          ></h3>
+          <p
+            id="detailsLabPath"
+            class="font-mono text-xs text-theme-muted truncate max-w-lg mt-0.5"
+          ></p>
+        </div>
+        <button
+          id="btnCloseDetails"
+          type="button"
+          class="text-theme-muted hover:text-theme-primary transition-colors p-1.5 rounded-lg surface-hover shrink-0"
+          aria-label="Close Inspector"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div
+        class="flex border-b border-theme surface-rail px-4 pt-2 gap-1 shrink-0"
+      >
+        <button
+          id="tabOverviewBtn"
+          type="button"
+          class="tab-btn active px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5"
+        >
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>Overview &amp; Notes</span>
+        </button>
+        <button
+          id="tabReadmeBtn"
+          type="button"
+          class="tab-btn px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5"
+        >
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>README</span>
+        </button>
+        <button
+          id="tabComposeBtn"
+          type="button"
+          class="tab-btn px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5"
+        >
+          <i data-lucide="code" class="w-3.5 h-3.5"></i>
+          <span class="font-mono">Compose</span>
+        </button>
+        <button
+          id="tabProbeBtn"
+          type="button"
+          class="tab-btn px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5"
+        >
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Probe</span>
+        </button>
+      </div>
+
+      <!-- Drawer Content Area -->
+      <div class="flex-1 p-5 overflow-y-auto space-y-5">
+        <!-- Tab 1: Overview & Notes -->
+        <div id="detailsOverviewContent" class="space-y-5">
+          <!-- Lab Metadata & Quick Controls -->
+          <div
+            id="inspectorMetaBox"
+            class="surface-card border border-theme rounded-xl p-4 space-y-3"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Lab Summary
+              </span>
+              <div class="flex items-center gap-2">
+                <a
+                  id="inspectorWalkthroughLink"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full accent-badge inline-flex items-center gap-1 hover:opacity-90"
+                  title="Watch Verified Video Walkthrough"
+                >
+                  <i data-lucide="play-circle" class="w-3 h-3"></i>
+                  <span>Walkthrough</span>
+                </a>
+                <span
+                  id="inspectorStatusBadge"
+                  class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                ></span>
+              </div>
+            </div>
+            <p
+              id="inspectorDescription"
+              class="text-sm text-theme-secondary leading-relaxed"
+            ></p>
+            <div
+              id="inspectorTagsRow"
+              class="hidden flex flex-wrap items-center gap-1.5"
+            ></div>
+            <div
+              id="inspectorQuickActions"
+              class="flex flex-wrap items-center gap-2 pt-1"
+            ></div>
+            <div
+              id="inspectorTtlWrap"
+              class="hidden pt-2 border-t border-theme flex items-center justify-between gap-2 text-xs"
+            >
+              <span class="text-theme-muted font-medium flex items-center gap-1.5">
+                <i data-lucide="timer" class="w-3.5 h-3.5 text-theme-accent"></i>
+                <span>Auto-Stop Timer (TTL)</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <span
+                  id="inspectorTtlRemaining"
+                  class="hidden font-mono text-[11px] text-theme-accent tabular-nums"
+                ></span>
+                <select
+                  id="inspectorTtlSelect"
+                  aria-label="Auto-Stop TTL"
+                  class="theme-select px-2 py-1 rounded-md text-xs cursor-pointer"
+                >
+                  <option value="0">Off</option>
+                  <option value="60">1 hour</option>
+                  <option value="120">2 hours</option>
+                  <option value="240">4 hours</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attackbox Pairing (Attach Tools Container onto Lab Network) -->
+          <div
+            id="inspectorAttachBox"
+            class="hidden surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Attackbox Pairing (Tools Suite)
+              </span>
+              <span class="text-[11px] text-theme-muted">Attach to target network</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select
+                id="inspectorToolSelect"
+                aria-label="Select Tool Container"
+                class="flex-1 theme-select px-2.5 py-1.5 rounded-lg text-xs font-mono"
+              ></select>
+              <button
+                id="btnAttachTool"
+                type="button"
+                class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Attach &amp; Shell</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CLI Quick Copy Commands -->
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div
+              class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+            >
+              CLI Quick Actions
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                id="btnCopyStartCmd"
+                type="button"
+                class="btn-ghost rounded-lg px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 text-left"
+              >
+                <span id="inspectorStartCmdLabel" class="truncate"
+                  >./lab start ...</span
+                >
+                <i
+                  data-lucide="copy"
+                  class="w-3.5 h-3.5 text-theme-accent shrink-0"
+                ></i>
+              </button>
+              <button
+                id="btnCopyShellCmd"
+                type="button"
+                class="btn-ghost rounded-lg px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 text-left"
+              >
+                <span id="inspectorShellCmdLabel" class="truncate"
+                  >./lab shell ...</span
+                >
+                <i
+                  data-lucide="copy"
+                  class="w-3.5 h-3.5 text-theme-accent shrink-0"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Containers List -->
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div
+              class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+            >
+              Running Containers
+            </div>
+            <div id="inspectorContainersList" class="space-y-2 text-xs">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Exposed Ports & URLs -->
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div
+              class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+            >
+              Published Ports &amp; URLs
+            </div>
+            <div id="inspectorPortsList" class="space-y-2 text-xs">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Container Network, Env & File Inspector (When Running) -->
+          <div
+            id="inspectorNetworkBox"
+            class="hidden surface-card border border-theme rounded-xl p-4 space-y-3"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Container Network &amp; Files
+              </span>
+              <button
+                id="btnRefreshInspect"
+                type="button"
+                class="text-[11px] text-theme-accent hover:underline"
+              >
+                Refresh
+              </button>
+            </div>
+            <div id="inspectorInspectContent" class="space-y-2 text-xs"></div>
+            <div class="pt-2 border-t border-theme space-y-2">
+              <div class="flex items-center gap-2">
+                <input
+                  id="inspectorFilePath"
+                  type="text"
+                  value="/tmp"
+                  placeholder="/var/www/html or /tmp"
+                  class="flex-1 theme-input px-2.5 py-1 rounded-md text-xs font-mono"
+                />
+                <button
+                  id="btnInspectFiles"
+                  type="button"
+                  class="btn-ghost px-2.5 py-1 rounded-md text-xs font-medium shrink-0"
+                >
+                  List Files
+                </button>
+                <button
+                  id="btnInspectDiff"
+                  type="button"
+                  class="btn-ghost px-2.5 py-1 rounded-md text-xs font-medium shrink-0"
+                  title="Inspect Container Filesystem Diff (docker diff)"
+                >
+                  FS Diff
+                </button>
+              </div>
+              <pre
+                id="inspectorFilesOutput"
+                class="hidden surface-canvas border border-theme rounded-lg p-2.5 font-mono text-[11px] text-theme-secondary max-h-40 overflow-y-auto whitespace-pre-wrap"
+              ></pre>
+              <div
+                id="inspectorDiffOutput"
+                class="hidden surface-canvas border border-theme rounded-lg p-2.5 font-mono text-[11px] max-h-44 overflow-y-auto space-y-1"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Flag / Objective Verifier -->
+          <div
+            id="inspectorFlagBox"
+            class="surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Flag / Objective Verifier
+              </span>
+              <span id="inspectorFlagStatus" class="text-[11px] font-medium"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="inspectorFlagInput"
+                type="text"
+                placeholder="FLAG{...} or flag value"
+                class="flex-1 theme-input px-2.5 py-1.5 rounded-lg text-xs font-mono"
+              />
+              <button
+                id="btnVerifyFlag"
+                type="button"
+                class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0"
+              >
+                Verify Flag
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Service Topology Diagram -->
+          <div
+            id="inspectorTopologyBox"
+            class="hidden surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Service Topology
+              </span>
+              <span class="text-[11px] text-theme-muted">Click node to shell</span>
+            </div>
+            <svg
+              id="inspectorTopologySvg"
+              class="topology-svg w-full min-h-[150px]"
+              aria-label="Lab Service Topology Diagram"
+            ></svg>
+          </div>
+
+          <!-- Included PoC / Exploit Scripts -->
+          <div
+            id="inspectorPocBox"
+            class="hidden surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div
+              class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+            >
+              PoC &amp; Verification Scripts
+            </div>
+            <div id="inspectorPocList" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Host Guardrails & Container Memory Cap -->
+          <div
+            id="inspectorGuardrailBox"
+            class="surface-card border border-theme rounded-xl p-4 space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Host Guardrails &amp; Memory Limit
+              </span>
+            </div>
+            <div
+              id="inspectorHostHeadroom"
+              class="text-xs text-theme-secondary tabular-nums"
+            >
+              Checking host memory &amp; disk headroom...
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <select
+                id="inspectorMemSelect"
+                aria-label="Container Memory Cap"
+                class="flex-1 theme-select px-2.5 py-1.5 rounded-lg text-xs font-mono cursor-pointer"
+              >
+                <option value="256">256 MB</option>
+                <option value="512" selected>512 MB</option>
+                <option value="1024">1024 MB (1 GB)</option>
+                <option value="2048">2048 MB (2 GB)</option>
+                <option value="4096">4096 MB (4 GB)</option>
+              </select>
+              <button
+                id="btnApplyMemLimit"
+                type="button"
+                class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium shrink-0"
+              >
+                Apply Cap
+              </button>
+            </div>
+          </div>
+
+          <!-- Personal Lab Scratchpad -->
+          <div
+            class="surface-card border border-theme rounded-xl p-4 space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <label
+                for="labNotesTextarea"
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Personal Lab Scratchpad
+              </label>
+              <span id="labNotesStatus" class="text-[11px] text-theme-muted">
+                Saved locally
+              </span>
+            </div>
+            <textarea
+              id="labNotesTextarea"
+              rows="5"
+              placeholder="Write payloads, credentials, flags, or walkthrough notes for this lab (auto-saved in browser)..."
+              class="w-full theme-input rounded-lg p-3 text-xs font-mono leading-relaxed resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab 2: README -->
+        <div
+          id="detailsReadmeContent"
+          class="hidden prose-cyber max-w-none"
+        ></div>
+
+        <!-- Tab 3: Compose -->
+        <div id="detailsComposePanel" class="hidden space-y-2.5">
+          <div class="flex items-center justify-end">
+            <button
+              id="btnCopyCompose"
+              type="button"
+              class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-theme-accent"></i>
+              <span>Copy docker-compose.yml</span>
+            </button>
+          </div>
+          <pre
+            id="detailsComposeContent"
+            class="font-mono text-xs text-theme-running surface-canvas p-4 rounded-lg border border-theme overflow-x-auto whitespace-pre leading-relaxed"
+          ></pre>
+        </div>
+
+        <!-- Tab 4: HTTP Micro-Repeater Probe -->
+        <div id="detailsProbePanel" class="hidden space-y-4">
+          <div class="surface-card border border-theme rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                HTTP Micro-Repeater
+              </span>
+              <span class="text-[11px] text-theme-muted"
+                >Probes local container port via backend</span
+              >
+            </div>
+            <div class="grid grid-cols-12 gap-2">
+              <select
+                id="probeMethodSelect"
+                aria-label="HTTP Method"
+                class="col-span-3 theme-select px-2.5 py-1.5 rounded-lg text-xs font-mono cursor-pointer"
+              >
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+                <option value="PATCH">PATCH</option>
+                <option value="HEAD">HEAD</option>
+                <option value="OPTIONS">OPTIONS</option>
+              </select>
+              <input
+                id="probePortInput"
+                type="number"
+                min="1"
+                max="65535"
+                placeholder="80"
+                aria-label="Target Port"
+                class="col-span-3 theme-input px-2.5 py-1.5 rounded-lg text-xs font-mono"
+              />
+              <input
+                id="probePathInput"
+                type="text"
+                value="/"
+                placeholder="/api/endpoint"
+                aria-label="Request Path"
+                class="col-span-6 theme-input px-2.5 py-1.5 rounded-lg text-xs font-mono"
+              />
+            </div>
+            <div class="space-y-1">
+              <label
+                for="probeHeadersInput"
+                class="text-[11px] font-medium text-theme-muted"
+              >
+                Headers (JSON)
+              </label>
+              <textarea
+                id="probeHeadersInput"
+                rows="2"
+                placeholder='{"Content-Type": "application/json"}'
+                class="w-full theme-input rounded-lg p-2.5 text-xs font-mono resize-y"
+              ></textarea>
+            </div>
+            <div class="space-y-1">
+              <label
+                for="probeBodyInput"
+                class="text-[11px] font-medium text-theme-muted"
+              >
+                Request Body
+              </label>
+              <textarea
+                id="probeBodyInput"
+                rows="3"
+                placeholder="Optional raw request body..."
+                class="w-full theme-input rounded-lg p-2.5 text-xs font-mono resize-y"
+              ></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button
+                id="btnSendProbe"
+                type="button"
+                class="btn-accent px-4 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Send Request</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card border border-theme rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted"
+              >
+                Response
+              </span>
+              <span
+                id="probeResponseMeta"
+                class="text-xs font-mono text-theme-muted tabular-nums"
+              >
+                Ready
+              </span>
+            </div>
+            <pre
+              id="probeResponseOutput"
+              class="surface-canvas border border-theme rounded-lg p-3 font-mono text-xs text-theme-secondary max-h-72 overflow-auto whitespace-pre-wrap select-text"
+            >Send a request to inspect status, headers, and response body.</pre>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. BULK OPERATIONS MODAL -->
+    <div
+      id="bulkModal"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl w-full max-w-3xl h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="surface-canvas border-b border-theme px-5 py-3 flex items-center justify-between shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-theme-accent"></i>
+            <h3 class="font-semibold text-theme-primary">
+              Bulk Operations Control
+            </h3>
+          </div>
+          <button
+            id="btnCloseBulk"
+            type="button"
+            class="text-theme-muted hover:text-theme-primary transition-colors p-1"
+            aria-label="Close Bulk Operations"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div
+          class="p-4 surface-rail border-b border-theme flex flex-wrap items-center justify-between gap-3 text-xs"
+        >
+          <!-- Action Picker -->
+          <div class="flex items-center gap-2">
+            <span class="text-theme-muted font-medium">Action</span>
+            <select
+              id="bulkActionSelect"
+              class="theme-select px-2.5 py-1.5 rounded-lg focus:outline-none"
+            >
+              <option value="start">Bulk Start (docker compose up -d)</option>
+              <option value="stop">Bulk Stop (docker compose down)</option>
+              <option value="pull">Bulk Pull (docker compose pull)</option>
+            </select>
+          </div>
+
+          <!-- Scope / Category filter -->
+          <div class="flex items-center gap-2">
+            <span class="text-theme-muted font-medium">Category</span>
+            <select
+              id="bulkCategorySelect"
+              class="theme-select px-2.5 py-1.5 rounded-lg focus:outline-none max-w-xs"
+            >
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+
+          <!-- Selection toggles -->
+          <div class="flex items-center gap-2">
+            <button
+              id="btnBulkSelectAll"
+              type="button"
+              class="px-2.5 py-1 btn-ghost rounded-lg font-medium"
+            >
+              All
+            </button>
+            <button
+              id="btnBulkSelectNone"
+              type="button"
+              class="px-2.5 py-1 btn-ghost rounded-lg font-medium"
+            >
+              None
+            </button>
+            <span class="text-theme-accent font-semibold ml-1 tabular-nums"
+              ><span id="bulkSelectedCount">0</span> selected</span
+            >
+          </div>
+        </div>
+
+        <!-- Checklist container -->
+        <div
+          id="bulkChecklist"
+          class="flex-1 p-4 overflow-y-auto space-y-2 surface-canvas"
+        >
+          <!-- Checkbox items -->
+        </div>
+
+        <!-- Action execution bar -->
+        <div
+          class="p-4 surface-rail border-t border-theme flex items-center justify-between gap-3"
+        >
+          <div
+            id="bulkProgressStatus"
+            class="text-xs text-theme-muted truncate max-w-md"
+          >
+            Ready.
+          </div>
+          <button
+            id="btnExecuteBulk"
+            type="button"
+            class="px-4 py-2 btn-accent text-xs font-semibold rounded-lg flex items-center gap-2 shrink-0"
+          >
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Execute Bulk Action</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SYSTEM TELEMETRY MODAL -->
+    <div
+      id="systemModal"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl w-full max-w-4xl h-[80vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="surface-canvas border-b border-theme px-5 py-3 flex items-center justify-between shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-theme-running"></i>
+            <h3 class="font-semibold text-theme-primary">
+              Docker Host Telemetry &amp; Resource Stats
+            </h3>
+          </div>
+          <button
+            id="btnCloseSystem"
+            type="button"
+            class="text-theme-muted hover:text-theme-primary transition-colors p-1"
+            aria-label="Close Telemetry"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 p-6 overflow-y-auto space-y-6">
+          <!-- Disk Usage Summary -->
+          <div>
+            <h4
+              class="text-xs font-semibold text-theme-accent uppercase tracking-wider mb-3"
+            >
+              Docker System Disk Usage (<code class="font-mono text-[11px]"
+                >docker system df</code
+              >)
+            </h4>
+            <div
+              id="dockerDfTable"
+              class="surface-canvas border border-theme rounded-xl overflow-x-auto"
+            >
+              <!-- Rendered df table -->
+            </div>
+          </div>
+
+          <!-- Live Container Stats -->
+          <div>
+            <h4
+              class="text-xs font-semibold text-theme-running uppercase tracking-wider mb-3"
+            >
+              Live Active Containers Resource Stats
+            </h4>
+            <div
+              id="dockerStatsTable"
+              class="surface-canvas border border-theme rounded-xl overflow-x-auto"
+            >
+              <!-- Rendered stats table -->
+            </div>
+          </div>
+
+          <!-- Pulled Lab Images & Targeted Cleanup -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4
+                class="text-xs font-semibold text-theme-accent uppercase tracking-wider"
+              >
+                Local Docker Images &amp; Storage Cleanup
+              </h4>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  id="btnSelectAllIdleImages"
+                  type="button"
+                  class="btn-ghost px-2.5 py-1 rounded-md text-[11px] font-medium"
+                >
+                  Select Idle
+                </button>
+                <button
+                  id="btnClearSelectedImages"
+                  type="button"
+                  class="btn-ghost px-2.5 py-1 rounded-md text-[11px] font-medium"
+                >
+                  Clear
+                </button>
+                <button
+                  id="btnRemoveSelectedImages"
+                  type="button"
+                  disabled
+                  class="danger-badge hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1 rounded-md text-[11px] font-semibold transition-opacity tabular-nums"
+                >
+                  Remove Selected (0)
+                </button>
+              </div>
+            </div>
+            <div
+              id="dockerImagesTable"
+              class="surface-canvas border border-theme rounded-xl overflow-x-auto"
+            >
+              <!-- Rendered images table -->
+            </div>
+          </div>
+
+          <!-- Maintenance & Cleanup -->
+          <div
+            class="pt-4 border-t border-theme flex flex-wrap items-center justify-between gap-3"
+          >
+            <div>
+              <h5 class="text-xs font-semibold text-theme-primary">
+                Prune Networks &amp; Build Cache
+              </h5>
+              <p class="text-xs text-theme-muted mt-0.5">
+                Safely reclaims disk space by pruning unused networks and
+                builder cache.
+              </p>
+            </div>
+            <button
+              id="btnPruneSystem"
+              type="button"
+              class="px-4 py-2 btn-ghost rounded-lg text-xs font-medium"
+            >
+              Run Prune
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. CONFIRMATION DIALOG -->
+    <div
+      id="confirmModal"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+      >
+        <div class="flex items-center gap-3 text-theme-danger">
+          <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0"></i>
+          <h3 id="confirmTitle" class="font-semibold text-theme-primary"></h3>
+        </div>
+        <p
+          id="confirmMessage"
+          class="text-sm text-theme-secondary leading-relaxed"
+        ></p>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            id="btnConfirmCancel"
+            type="button"
+            class="px-4 py-2 btn-ghost rounded-lg text-xs font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            id="btnConfirmOk"
+            type="button"
+            class="px-4 py-2 btn-danger rounded-lg text-xs font-semibold"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCKED LIVE OPERATION CONSOLE DRAWER (PULL / START / STOP PROGRESS) -->
+    <div
+      id="taskDrawer"
+      class="hidden fixed bottom-0 left-0 right-0 z-40 task-drawer-surface border-t border-theme-strong transition-transform"
+    >
+      <!-- Progress Bar Track -->
+      <div class="w-full h-1.5 surface-canvas overflow-hidden">
+        <div
+          id="taskProgressBar"
+          class="h-full bg-[var(--accent)] transition-[width] duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Drawer Header (Always visible) -->
+      <div
+        class="w-full px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span
+            id="taskPhaseBadge"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider accent-badge"
+          >
+            IDLE
+          </span>
+          <span
+            id="taskTitle"
+            class="font-semibold text-theme-primary truncate"
+          >
+            Operation
+          </span>
+        </div>
+
+        <!-- Speed, Bytes, Elapsed & ETA Metrics -->
+        <div
+          class="flex items-center flex-wrap gap-3 text-xs text-theme-secondary tabular-nums"
+        >
+          <span
+            id="taskSpeedBadge"
+            class="hidden items-center gap-1 text-theme-accent font-semibold font-mono"
+          >
+            <span>0 MB/s</span>
+          </span>
+          <span
+            id="taskBytesBadge"
+            class="hidden text-theme-secondary font-mono"
+          >
+            0 MB / 0 MB (0%)
+          </span>
+          <span id="taskElapsedBadge" class="text-theme-muted">
+            Elapsed: 00:00
+          </span>
+          <span id="taskEtaBadge" class="hidden text-theme-accent font-medium">
+            ETA: --
+          </span>
+
+          <!-- Expand / Collapse SVG Chevron -->
+          <button
+            id="btnTaskToggleExpand"
+            type="button"
+            class="px-2.5 py-1 btn-ghost rounded-lg font-medium flex items-center gap-1.5"
+            title="Show/Hide Live Operation Log"
+          >
+            <svg
+              id="taskToggleIcon"
+              class="w-3.5 h-3.5 transition-transform duration-150"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+            <span id="taskToggleText">Hide Log</span>
+          </button>
+
+          <button
+            id="btnTaskClose"
+            type="button"
+            class="p-1 text-theme-muted hover:text-theme-danger transition-colors"
+            title="Dismiss Console"
+            aria-label="Dismiss Console"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Startup Failure Diagnostics Banner -->
+      <div
+        id="taskDiagBanner"
+        role="alert"
+        class="hidden mx-4 lg:mx-6 mb-2 px-3 py-2 rounded-lg danger-badge text-xs font-mono space-y-1"
+      ></div>
+
+      <!-- Collapsible Live Output Body -->
+      <div
+        id="taskDrawerBody"
+        class="w-full px-4 lg:px-6 pb-4 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-3 max-h-72 border-t border-theme"
+      >
+        <!-- Left: Live Service / Layer Status List -->
+        <div
+          id="taskItemsList"
+          class="lg:col-span-5 surface-card border border-theme rounded-lg p-2.5 overflow-y-auto max-h-60 space-y-1.5 font-mono text-[11px]"
+        >
+          <div class="text-theme-muted italic font-sans">
+            Waiting for Docker Compose events...
+          </div>
+        </div>
+
+        <!-- Right: Raw Timestamped Log Console -->
+        <div
+          id="taskLogOutput"
+          class="lg:col-span-7 surface-canvas border border-theme rounded-lg p-2.5 overflow-y-auto max-h-60 font-mono text-[11px] text-theme-secondary whitespace-pre-wrap leading-relaxed"
+        ></div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div
+      id="toastContainer"
+      class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"
+    ></div>
+
+    <!-- 7. OAST / OUT-OF-BAND CALLBACK CATCHER MODAL -->
+    <div
+      id="oastModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="OAST Callback Catcher"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="surface-canvas border-b border-theme px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <i data-lucide="radio" class="w-4 h-4 text-theme-accent"></i>
+            <h3 class="font-semibold text-theme-primary">
+              OAST / Out-of-Band Callback Catcher
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnOastNewToken"
+              type="button"
+              class="px-3 py-1.5 btn-accent rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New Token</span>
+            </button>
+            <button
+              id="btnOastClear"
+              type="button"
+              class="px-3 py-1.5 danger-badge rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
+            >
+              Clear Events
+            </button>
+            <button
+              id="btnCloseOast"
+              type="button"
+              class="text-theme-muted hover:text-theme-primary transition-colors p-1"
+              aria-label="Close OAST Catcher"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 border-b border-theme surface-card space-y-2 text-xs shrink-0">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted">
+                Callback URL (Host / Browser)
+              </span>
+              <div
+                id="oastTokenDisplay"
+                class="surface-canvas border border-theme rounded-lg px-3 py-2 font-mono text-xs text-theme-accent break-all select-all"
+              >
+                Generating token...
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted">
+                Docker Bridge Callback URL (From Inside Lab Containers)
+              </span>
+              <div
+                id="oastBridgeUrl"
+                class="surface-canvas border border-theme rounded-lg px-3 py-2 font-mono text-xs text-theme-running break-all select-all"
+              >
+                --
+              </div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted">
+              Quick Test Command
+            </span>
+            <pre
+              id="oastCurlHint"
+              class="surface-canvas border border-theme rounded-lg px-3 py-2 font-mono text-[11px] text-theme-secondary overflow-x-auto select-all"
+            >curl -s http://localhost:8800/oast/&lt;token&gt;</pre>
+          </div>
+        </div>
+
+        <div class="flex-1 p-4 overflow-auto surface-canvas">
+          <div
+            id="oastEventsTable"
+            class="surface-card border border-theme rounded-xl overflow-x-auto"
+          >
+            <div class="p-6 text-center text-xs text-theme-muted">
+              Waiting for incoming HTTP callbacks...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. CUSTOM LAB BUILDER MODAL -->
+    <div
+      id="customLabModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create Custom Lab"
+      class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
+    >
+      <div
+        class="surface-rail border border-theme-strong rounded-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="surface-canvas border-b border-theme px-5 py-3 flex items-center justify-between shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-theme-accent"></i>
+            <h3 class="font-semibold text-theme-primary">
+              Create Custom Lab
+            </h3>
+          </div>
+          <button
+            id="btnCloseCustomLab"
+            type="button"
+            class="text-theme-muted hover:text-theme-primary transition-colors p-1"
+            aria-label="Close Custom Lab Modal"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 p-5 overflow-y-auto space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label
+                for="customLabSlug"
+                class="font-semibold text-theme-secondary"
+              >
+                Lab Slug
+              </label>
+              <input
+                id="customLabSlug"
+                type="text"
+                placeholder="my-custom-sqli"
+                class="w-full theme-input px-3 py-2 rounded-lg font-mono text-xs"
+              />
+              <p class="text-[11px] text-theme-muted">
+                Lowercase letters, digits, hyphens, or underscores. Saved under
+                <code class="font-mono">Custom_Labs/</code>.
+              </p>
+            </div>
+            <div class="space-y-1">
+              <label
+                for="customLabDesc"
+                class="font-semibold text-theme-secondary"
+              >
+                Short Description
+              </label>
+              <input
+                id="customLabDesc"
+                type="text"
+                placeholder="Custom vulnerable web service"
+                class="w-full theme-input px-3 py-2 rounded-lg text-xs"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label
+              for="customLabCompose"
+              class="font-semibold text-theme-secondary"
+            >
+              docker-compose.yml
+            </label>
+            <textarea
+              id="customLabCompose"
+              rows="8"
+              placeholder="services:&#10;  target:&#10;    image: nginx:alpine&#10;    ports:&#10;      - &quot;8080:80&quot;"
+              class="w-full theme-input rounded-lg p-3 font-mono text-xs leading-relaxed resize-y"
+            ></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label
+              for="customLabReadme"
+              class="font-semibold text-theme-secondary"
+            >
+              README.md (Optional)
+            </label>
+            <textarea
+              id="customLabReadme"
+              rows="4"
+              placeholder="# Lab Objectives&#10;Describe target ports, credentials, or verification steps..."
+              class="w-full theme-input rounded-lg p-3 font-mono text-xs leading-relaxed resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <div
+          class="surface-canvas border-t border-theme px-5 py-3 flex items-center justify-end gap-2.5 shrink-0"
+        >
+          <button
+            id="btnCancelCustomLab"
+            type="button"
+            class="px-4 py-2 btn-ghost rounded-lg text-xs font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            id="btnSaveCustomLab"
+            type="button"
+            class="px-4 py-2 btn-accent rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>Create &amp; Reload Catalog</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main JavaScript App -->
+    <script src="/static/app.js"></script>
+    <script src="/static/addon_catalog.js"></script>
+    <script src="/static/addon_shell_oast.js"></script>
+    <script src="/static/addon_inspector.js"></script>
+  </body>
+</html>
