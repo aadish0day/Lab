@@ -3,25 +3,25 @@ services:
   apisix:
     image: vulhub/apisix:2.9
     pull_policy: missing
-    restart: always
+    restart: "no"
     ports:
-      - "8226:9080"
+      - "${LAB_BIND:-127.0.0.1}:8226:9080"
     depends_on:
       - etcd
 
   dashboard:
     image: vulhub/apisix-dashboard:2.9.0
     pull_policy: missing
-    restart: always
+    restart: "no"
     ports:
-      - "8225:9000"
+      - "${LAB_BIND:-127.0.0.1}:8225:9000"
     depends_on:
       - etcd
 
   etcd:
     image: gcr.io/etcd-development/etcd:v3.4.15
     pull_policy: missing
-    restart: always
+    restart: "no"
     environment:
       - ETCD_ENABLE_V2=true
       - ALLOW_NONE_AUTHENTICATION=yes

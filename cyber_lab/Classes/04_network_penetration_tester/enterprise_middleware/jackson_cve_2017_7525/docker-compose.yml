@@ -4,4 +4,4 @@ services:
     image: vulhub/spring-with-jackson:2.8.8
     pull_policy: missing
     ports:
-      - "8415:8080"
+      - "${LAB_BIND:-127.0.0.1}:8415:8080"

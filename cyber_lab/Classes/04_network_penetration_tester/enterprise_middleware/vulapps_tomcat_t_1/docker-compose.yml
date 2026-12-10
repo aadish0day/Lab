@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_vulapps_tomcat_t_1
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8708:8080"
+      - "${LAB_BIND:-127.0.0.1}:8708:8080"

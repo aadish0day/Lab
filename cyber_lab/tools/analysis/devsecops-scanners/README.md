@@ -9,7 +9,7 @@ Modern software engineering requires shifting security left by embedding automat
 3. **Trivy**: Comprehensive Software Composition Analysis (SCA), OS dependency vulnerability scanner, and container/Dockerfile misconfiguration auditor.
 4. **DefectDojo Ingestion**: Centralized vulnerability management, deduplication, and risk scoring dashboard.
 
-- **Vulnerable Target App Port**: [http://localhost:8102](http://localhost:8102)
+- **Vulnerable Target App Port**: [http://localhost:8124](http://localhost:8124)
 - **DefectDojo Dashboard Port**: `http://localhost:8098` (via `./lab start scanner-pipeline`)
 - **Container Names**: `cyberlab_devsecops_pipeline`, `cyberlab_pipeline_target`
 - **Directory**: `Real_World_Industry_Labs/03_devsecops_ci_cd_poisoning/devsecops_scanner_pipeline`

@@ -5,4 +5,4 @@ services:
     volumes:
       - ./app.py:/app/app.py
     ports:
-      - "8436:8000"
+      - "${LAB_BIND:-127.0.0.1}:8436:8000"

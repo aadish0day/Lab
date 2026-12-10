@@ -4,4 +4,4 @@ services:
     image: vulhub/mojarra:2.1.28
     pull_policy: missing
     ports:
-      - "8445:8080"
+      - "${LAB_BIND:-127.0.0.1}:8445:8080"

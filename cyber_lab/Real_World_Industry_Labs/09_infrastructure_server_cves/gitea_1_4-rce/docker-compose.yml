@@ -3,5 +3,5 @@ services:
     image: vulhub/gitea:1.4.0
     pull_policy: missing
     ports:
-      - "8359:3000"
-      - "20022:22"
+      - "${LAB_BIND:-127.0.0.1}:8359:3000"
+      - "${LAB_BIND:-127.0.0.1}:20022:22"

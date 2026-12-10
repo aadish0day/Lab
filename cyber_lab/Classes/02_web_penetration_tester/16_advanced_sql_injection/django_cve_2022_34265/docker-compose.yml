@@ -7,7 +7,7 @@ services:
     volumes:
       - .:/app
     ports:
-      - "8238:8000"
+      - "${LAB_BIND:-127.0.0.1}:8238:8000"
     depends_on:
       - db
     command: bash /app/docker-entrypoint.sh

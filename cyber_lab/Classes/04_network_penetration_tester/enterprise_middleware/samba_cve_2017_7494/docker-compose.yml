@@ -4,9 +4,9 @@ services:
     image: vulhub/samba:4.6.3
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     tty: true
     volumes:
       - ./smb.conf:/usr/local/samba/etc/smb.conf
     ports:
-      - "8491:445"
+      - "${LAB_BIND:-127.0.0.1}:8491:445"

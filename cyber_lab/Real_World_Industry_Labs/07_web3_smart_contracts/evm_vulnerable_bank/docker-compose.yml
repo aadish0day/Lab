@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_ganache_evm
     ports:
-      - "8545:8545"
+      - "${LAB_BIND:-127.0.0.1}:8545:8545"
     command: --wallet.deterministic --miner.blockTime 1
-    restart: unless-stopped
+    restart: "no"

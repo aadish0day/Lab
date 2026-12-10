@@ -3,7 +3,7 @@ services:
     image: vulhub/wordpress:6.9.4
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       - db
     environment:
@@ -15,12 +15,12 @@ services:
         define( 'AUTOMATIC_UPDATER_DISABLED', true );
         define( 'WP_AUTO_UPDATE_CORE', false );
     ports:
-      - "8467:80"
+      - "${LAB_BIND:-127.0.0.1}:8467:80"
   db:
     image: mysql:8.0
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=wordpress

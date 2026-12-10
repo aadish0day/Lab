@@ -4,6 +4,6 @@ services:
     image: vulhub/struts2:2.3.32-showcase
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8508:8080"
+      - "${LAB_BIND:-127.0.0.1}:8508:8080"

@@ -6,5 +6,5 @@ services:
     environment:
       - WEB_HOST=0.0.0.0
     ports:
-      - "5013:5013"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:5013:5013"
+    restart: "no"

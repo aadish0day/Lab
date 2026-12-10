@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_industry_jupyter_notebook_rce
     ports:
-      - "8148:8888"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8148:8888"
+    restart: "no"
     deploy:
       resources:
         limits:

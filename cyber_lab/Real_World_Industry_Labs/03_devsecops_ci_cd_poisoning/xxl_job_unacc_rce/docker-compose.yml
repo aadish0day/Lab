@@ -4,7 +4,7 @@ services:
     image: vulhub/xxl-job:2.2.0-admin
     pull_policy: missing
     ports:
-      - "8231:8080"
+      - "${LAB_BIND:-127.0.0.1}:8231:8080"
     depends_on:
       - mysql
 

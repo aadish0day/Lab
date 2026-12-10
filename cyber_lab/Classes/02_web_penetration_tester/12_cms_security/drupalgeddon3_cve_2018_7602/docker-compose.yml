@@ -4,4 +4,4 @@ services:
     image: vulhub/drupal:7.57
     pull_policy: missing
     ports:
-      - "8233:80"
+      - "${LAB_BIND:-127.0.0.1}:8233:80"

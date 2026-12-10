@@ -5,5 +5,5 @@ services:
     volumes:
       - ./web:/root/Oracle/Middleware/user_projects/domains/base_domain/autodeploy
     ports:
-      - "8335:7001"
-      - "5556:5556"
+      - "${LAB_BIND:-127.0.0.1}:8335:7001"
+      - "${LAB_BIND:-127.0.0.1}:5556:5556"

@@ -6,5 +6,5 @@ services:
     environment:
       - K3S_KUBECONFIG_MODE=666
     ports:
-      - "8396:30080"
-      - 30443:30443
+      - "${LAB_BIND:-127.0.0.1}:8396:30080"
+      - "${LAB_BIND:-127.0.0.1}:30443:30443"

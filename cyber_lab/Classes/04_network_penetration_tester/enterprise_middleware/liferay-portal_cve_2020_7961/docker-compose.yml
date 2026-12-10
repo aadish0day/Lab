@@ -3,4 +3,4 @@ services:
     image: vulhub/liferay-portal:7.2.0-ga1
     pull_policy: missing
     ports:
-      - "8441:8080"
+      - "${LAB_BIND:-127.0.0.1}:8441:8080"

@@ -194,8 +194,8 @@ services:
     image: crapi/crapi-web:${VERSION:-latest}
     pull_policy: missing
     ports:
-      - "8888:80"
-      - "8443:443"
+      - "${LAB_BIND:-127.0.0.1}:8888:80"
+      - "${LAB_BIND:-127.0.0.1}:9615:443"
     environment:
       - COMMUNITY_SERVICE=crapi-community:${COMMUNITY_SERVER_PORT:-8087}
       - IDENTITY_SERVICE=crapi-identity:${IDENTITY_SERVER_PORT:-8080}
@@ -296,7 +296,7 @@ services:
       MH_STORAGE: mongodb
     ports:
       #  - "1025:1025" # smtp server
-      - "8025:8025" # Mail ui
+      - "${LAB_BIND:-127.0.0.1}:8025:8025" # Mail ui
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "8025"]
       interval: 15s

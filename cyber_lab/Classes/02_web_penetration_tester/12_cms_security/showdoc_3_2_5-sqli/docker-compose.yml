@@ -4,4 +4,4 @@ services:
     image: vulhub/showdoc:3.2.4
     pull_policy: missing
     ports:
-      - "8300:80"
+      - "${LAB_BIND:-127.0.0.1}:8300:80"

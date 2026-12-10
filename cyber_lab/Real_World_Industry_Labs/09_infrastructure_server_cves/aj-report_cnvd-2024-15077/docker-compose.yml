@@ -12,8 +12,7 @@ services:
       - MYSQL_USERNAME=root
       - MYSQL_PASSWORD=root
     ports:
-      - "8339:9095"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8339:9095"
   db:
     image: mysql:5.7
     pull_policy: missing

@@ -5,4 +5,4 @@ services:
     volumes:
       - ./src:/app
     ports:
-      - "8283:8000"
+      - "${LAB_BIND:-127.0.0.1}:8283:8000"

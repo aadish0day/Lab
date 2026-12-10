@@ -4,4 +4,4 @@ services:
     image: vulhub/opentsdb:2.4.0
     pull_policy: missing
     ports:
-      - "8456:4242"
+      - "${LAB_BIND:-127.0.0.1}:8456:4242"

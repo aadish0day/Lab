@@ -3,4 +3,4 @@ services:
     image: vulhub/laravel:8.4.2
     pull_policy: missing
     ports:
-      - "8422:80"
+      - "${LAB_BIND:-127.0.0.1}:8422:80"

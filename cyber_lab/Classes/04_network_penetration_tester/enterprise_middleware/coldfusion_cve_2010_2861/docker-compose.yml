@@ -4,4 +4,4 @@ services:
     image: vulhub/coldfusion:8.0.1
     pull_policy: missing
     ports:
-      - "8403:8500"
+      - "${LAB_BIND:-127.0.0.1}:8403:8500"

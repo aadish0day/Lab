@@ -9,4 +9,4 @@ services:
       - INFLUXDB_ADMIN_PASSWORD=admin
       - INFLUXDB_DB=sample
     ports:
-      - "8372:8086"
+      - "${LAB_BIND:-127.0.0.1}:8372:8086"

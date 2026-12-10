@@ -5,9 +5,9 @@ services:
     image: vulhub/phpmailer:5.2.20
     pull_policy: missing
     container_name: cyberlab_phpmailer_5223
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8218:80"
+      - "${LAB_BIND:-127.0.0.1}:8218:80"
     deploy:
       resources:
         limits:

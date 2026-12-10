@@ -3,5 +3,4 @@ services:
     image: vulhub/nacos:1.4.0
     pull_policy: missing
     ports:
-      - "8447:8848"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8447:8848"

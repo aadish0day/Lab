@@ -4,5 +4,4 @@ services:
     image: vulhub/kkfileview:4.3.0
     pull_policy: missing
     ports:
-      - "8379:8012"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8379:8012"

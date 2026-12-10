@@ -3,6 +3,6 @@ services:
     image: vulhub/saltstack:2019.2.3
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8489:8000"
+      - "${LAB_BIND:-127.0.0.1}:8489:8000"

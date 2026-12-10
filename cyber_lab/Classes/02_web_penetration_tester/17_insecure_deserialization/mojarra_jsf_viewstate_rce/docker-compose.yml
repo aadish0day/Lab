@@ -3,9 +3,9 @@ services:
     image: vulhub/mojarra:2.1.28
     pull_policy: missing
     container_name: cyberlab_02_mojarra_viewstate
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8201:8080"
+      - "${LAB_BIND:-127.0.0.1}:8201:8080"
     deploy:
       resources:
         limits:

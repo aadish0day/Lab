@@ -4,5 +4,5 @@ services:
     image: vulhub/gogs:0.11.66
     pull_policy: missing
     ports:
-      - "8412:22"
-      - "3000:3000"
+      - "${LAB_BIND:-127.0.0.1}:8412:22"
+      - "${LAB_BIND:-127.0.0.1}:9604:3000"

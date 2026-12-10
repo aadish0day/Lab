@@ -3,11 +3,11 @@ services:
     image: vulhub/thinkphp:5.0.9
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       - mysql
     ports:
-      - "8460:80"
+      - "${LAB_BIND:-127.0.0.1}:8460:80"
     volumes:
       - ./www/controller:/var/www/application/index/controller
       - ./www/model:/var/www/application/index/model
@@ -16,7 +16,7 @@ services:
     image: mysql:5.5
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=cat

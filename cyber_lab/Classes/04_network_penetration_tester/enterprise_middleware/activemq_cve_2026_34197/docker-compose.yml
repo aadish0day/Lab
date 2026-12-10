@@ -3,6 +3,5 @@ services:
     image: vulhub/activemq:6.2.2
     pull_policy: missing
     ports:
-      - "8398:61616"
-      - "8161:8161"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8398:61616"
+      - "${LAB_BIND:-127.0.0.1}:9614:8161"

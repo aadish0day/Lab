@@ -3,9 +3,9 @@ services:
     image: hashicorp/vault:latest
     pull_policy: missing
     container_name: cyberlab_vault_security
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8200:8200"
+      - "${LAB_BIND:-127.0.0.1}:8200:8200"
     environment:
       - VAULT_DEV_ROOT_TOKEN_ID=cyberlab_vault_root_token
       - VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200

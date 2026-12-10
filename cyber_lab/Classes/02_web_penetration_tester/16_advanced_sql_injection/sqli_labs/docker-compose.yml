@@ -4,5 +4,5 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_sqli_labs
     ports:
-      - "8086:80"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8086:80"
+    restart: "no"

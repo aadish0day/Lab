@@ -5,4 +5,4 @@ services:
     volumes:
       - ./www:/var/www/html
     ports:
-      - "8294:80"
+      - "${LAB_BIND:-127.0.0.1}:8294:80"

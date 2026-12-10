@@ -5,9 +5,9 @@ services:
     image: vulhub/metabase:0.40.4
     pull_policy: missing
     container_name: cyberlab_metabase_fileread
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8215:3000"
+      - "${LAB_BIND:-127.0.0.1}:8215:3000"
     deploy:
       resources:
         limits:

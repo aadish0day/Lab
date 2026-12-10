@@ -4,4 +4,4 @@ services:
     image: vulhub/apache-cxf:3.2.14
     pull_policy: missing
     ports:
-      - "8247:8080"
+      - "${LAB_BIND:-127.0.0.1}:8247:8080"

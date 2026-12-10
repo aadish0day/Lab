@@ -3,6 +3,6 @@ services:
     image: vulhub/shiro:1.0.0
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8471:8080"
+      - "${LAB_BIND:-127.0.0.1}:8471:8080"

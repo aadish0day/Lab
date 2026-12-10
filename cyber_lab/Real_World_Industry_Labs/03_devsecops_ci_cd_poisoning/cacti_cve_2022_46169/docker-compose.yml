@@ -4,7 +4,7 @@ services:
     image: vulhub/cacti:1.2.22
     pull_policy: missing
     ports:
-      - "8230:80"
+      - "${LAB_BIND:-127.0.0.1}:8230:80"
     depends_on:
       - db
 

@@ -4,6 +4,6 @@ services:
     image: medicean/vulapps:w_wordpress_7
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8509:80"
+      - "${LAB_BIND:-127.0.0.1}:8509:80"

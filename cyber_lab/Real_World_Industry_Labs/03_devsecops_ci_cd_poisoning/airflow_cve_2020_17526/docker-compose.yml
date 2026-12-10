@@ -8,7 +8,7 @@ services:
       - EXECUTOR=Celery
     command: webserver
     ports:
-      - "8228:8080"
+      - "${LAB_BIND:-127.0.0.1}:8228:8080"
     depends_on:
       - postgres
       - redis

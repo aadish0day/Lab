@@ -5,9 +5,9 @@ services:
     image: vulhub/supervisor:3.3.2
     pull_policy: missing
     container_name: cyberlab_supervisor
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8191:9001"
+      - "${LAB_BIND:-127.0.0.1}:8191:9001"
     deploy:
       resources:
         limits:

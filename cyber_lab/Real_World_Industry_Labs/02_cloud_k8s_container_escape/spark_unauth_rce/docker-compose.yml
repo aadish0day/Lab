@@ -4,9 +4,9 @@ services:
     pull_policy: missing
     container_name: cyberlab_industry_spark_unauth_rce
     ports:
-      - "8144:6066"
-      - "8145:8080"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8144:6066"
+      - "${LAB_BIND:-127.0.0.1}:8145:8080"
+    restart: "no"
     deploy:
       resources:
         limits:

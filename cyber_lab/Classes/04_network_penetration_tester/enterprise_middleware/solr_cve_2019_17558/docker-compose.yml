@@ -3,6 +3,6 @@ services:
     image: vulhub/solr:8.2.0
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8494:8983"
+      - "${LAB_BIND:-127.0.0.1}:8494:8983"

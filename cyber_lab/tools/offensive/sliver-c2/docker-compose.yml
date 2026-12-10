@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_sliver_c2
     ports:
-      - "8889:8888"
-      - "31337:31337"
+      - "${LAB_BIND:-127.0.0.1}:8889:8888"
+      - "${LAB_BIND:-127.0.0.1}:31337:31337"
     volumes:
       - sliver_data:/root/.sliver
     restart: unless-stopped

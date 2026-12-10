@@ -7,10 +7,10 @@ services:
     volumes:
       - .:/app
     ports:
-      - "8095:8095"
+      - "${LAB_BIND:-127.0.0.1}:8095:8095"
     command: >
       sh -c 'echo "FLAG{DESERIALIZATION_PICKLE_AND_PHP_PWNED}" > /flag.txt &&
              apk add --no-cache php php-cli &&
              pip install --no-cache-dir flask &&
              python app.py'
-    restart: unless-stopped
+    restart: "no"

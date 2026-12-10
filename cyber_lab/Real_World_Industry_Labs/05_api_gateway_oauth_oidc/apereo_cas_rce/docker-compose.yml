@@ -5,9 +5,9 @@ services:
     image: vulhub/apereo-cas:4.1.5
     pull_policy: missing
     container_name: cyberlab_apereo_cas
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8186:8080"
+      - "${LAB_BIND:-127.0.0.1}:8186:8080"
     deploy:
       resources:
         limits:

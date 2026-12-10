@@ -4,4 +4,4 @@ services:
     image: vulhub/opensmtpd:6.6.1p1
     pull_policy: missing
     ports:
-      - "8453:25"
+      - "${LAB_BIND:-127.0.0.1}:8453:25"

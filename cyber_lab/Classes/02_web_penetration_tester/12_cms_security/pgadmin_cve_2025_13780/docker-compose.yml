@@ -9,4 +9,4 @@ services:
     image: vulhub/pgadmin:9.10
     pull_policy: missing
     ports:
-      - "8428:5050"
+      - "${LAB_BIND:-127.0.0.1}:8428:5050"

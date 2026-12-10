@@ -4,6 +4,6 @@ services:
     image: blabla1337/owasp-skf-lab:xss
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8523:5000"
+      - "${LAB_BIND:-127.0.0.1}:8523:5000"

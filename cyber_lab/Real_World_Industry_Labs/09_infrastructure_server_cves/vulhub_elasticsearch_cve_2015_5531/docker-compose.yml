@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_vulhub_elasticsearch_cve_2015_5531
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8720:9200"
+      - "${LAB_BIND:-127.0.0.1}:8720:9200"

@@ -4,7 +4,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_glauth_ldap
     ports:
-      - "3893:3893"
+      - "${LAB_BIND:-127.0.0.1}:3893:3893"
     volumes:
       - ./config.cfg:/app/config/config.cfg:ro
-    restart: unless-stopped
+    restart: "no"

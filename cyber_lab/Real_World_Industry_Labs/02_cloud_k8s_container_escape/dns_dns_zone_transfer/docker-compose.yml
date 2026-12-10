@@ -4,8 +4,8 @@ services:
     image: vulhub/bind:9.10.3
     pull_policy: missing
     ports:
-      - "8392:53/tcp"
-      - "8392:53/udp"
+      - "${LAB_BIND:-127.0.0.1}:8392:53/tcp"
+      - "${LAB_BIND:-127.0.0.1}:8392:53/udp"
     volumes:
       - ./named.conf.local:/etc/bind/named.conf.local
       - ./vulhub.db:/etc/bind/vulhub.db

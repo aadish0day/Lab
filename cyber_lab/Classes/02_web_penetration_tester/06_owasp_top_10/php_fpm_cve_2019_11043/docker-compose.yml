@@ -4,7 +4,7 @@ services:
     image: nginx:1
     pull_policy: missing
     ports:
-      - "8267:80"
+      - "${LAB_BIND:-127.0.0.1}:8267:80"
     depends_on:
       - php
 

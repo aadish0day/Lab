@@ -4,6 +4,6 @@ services:
     image: vulhub/neo4j:3.4.18
     pull_policy: missing
     ports:
-      - "8265:7474"
+      - "${LAB_BIND:-127.0.0.1}:8265:7474"
     environment:
       - NEO4J_AUTH=none

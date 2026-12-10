@@ -8,4 +8,4 @@ services:
       - ./context.xml:/usr/local/tomcat/webapps/manager/META-INF/context.xml
       - ./context.xml:/usr/local/tomcat/webapps/host-manager/META-INF/context.xml
     ports:
-      - "8330:8080"
+      - "${LAB_BIND:-127.0.0.1}:8330:8080"

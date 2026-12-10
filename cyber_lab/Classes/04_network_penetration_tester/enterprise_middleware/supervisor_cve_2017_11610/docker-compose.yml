@@ -3,6 +3,6 @@ services:
     image: vulhub/supervisor:3.3.2
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8506:9001"
+      - "${LAB_BIND:-127.0.0.1}:8506:9001"

@@ -4,10 +4,10 @@ services:
     pull_policy: missing
     container_name: cyberlab_04_metasploitable2
     ports:
-      - "2121:21"
-      - "2222:22"
-      - "2323:23"
-      - "8082:80"
-      - "4450:445"
-      - "6200:6200"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:2122:21"
+      - "${LAB_BIND:-127.0.0.1}:2225:22"
+      - "${LAB_BIND:-127.0.0.1}:2325:23"
+      - "${LAB_BIND:-127.0.0.1}:8089:80"
+      - "${LAB_BIND:-127.0.0.1}:4450:445"
+      - "${LAB_BIND:-127.0.0.1}:6201:6200"
+    restart: "no"

@@ -4,6 +4,6 @@ services:
     image: medicean/vulapps:m_memcached_CVE-2016-8706
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8559:11211"
+      - "${LAB_BIND:-127.0.0.1}:8559:11211"

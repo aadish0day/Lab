@@ -4,4 +4,4 @@ services:
     image: vulhub/adminer:4.6.2
     pull_policy: missing
     ports:
-      - "8399:80"
+      - "${LAB_BIND:-127.0.0.1}:8399:80"

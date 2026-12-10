@@ -4,4 +4,4 @@ services:
     image: vulhub/couchdb:1.6.0
     pull_policy: missing
     ports:
-      - "8389:5984"
+      - "${LAB_BIND:-127.0.0.1}:8389:5984"

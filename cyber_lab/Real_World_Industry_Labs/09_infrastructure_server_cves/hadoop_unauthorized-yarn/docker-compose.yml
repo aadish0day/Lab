@@ -26,7 +26,7 @@ services:
       - YARN_CONF_yarn_log___aggregation___enable=true
     command: /resourcemanager.sh
     ports:
-      - "8365:8088"
+      - "${LAB_BIND:-127.0.0.1}:8365:8088"
 
   nodemanager:
     image: vulhub/hadoop:2.8.1

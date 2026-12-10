@@ -4,9 +4,9 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_securebank
     ports:
-      - "8118:80"
-      - "5001:5000"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8118:80"
+      - "${LAB_BIND:-127.0.0.1}:5001:5000"
+    restart: "no"
     deploy:
       resources:
         limits:

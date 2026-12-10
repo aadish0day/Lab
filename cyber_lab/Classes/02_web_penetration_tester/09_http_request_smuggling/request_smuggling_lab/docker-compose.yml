@@ -4,12 +4,12 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_smuggling_frontend
     ports:
-      - "8108:80"
+      - "${LAB_BIND:-127.0.0.1}:8108:80"
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     depends_on:
       - backend
-    restart: unless-stopped
+    restart: "no"
 
   backend:
     build:
@@ -18,4 +18,4 @@ services:
     image: cyberlab_02_smuggling_backend:latest
     pull_policy: missing
     container_name: cyberlab_02_smuggling_backend
-    restart: unless-stopped
+    restart: "no"

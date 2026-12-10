@@ -3,6 +3,6 @@ services:
     image: vulhub/superset:2.0.1
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8475:8088"
+      - "${LAB_BIND:-127.0.0.1}:8475:8088"

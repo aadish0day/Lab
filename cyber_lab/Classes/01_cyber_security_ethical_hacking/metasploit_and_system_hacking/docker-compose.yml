@@ -4,11 +4,11 @@ services:
     pull_policy: missing
     container_name: cyberlab_01_metasploit_target
     ports:
-      - "2121:21"
-      - "2222:22"
-      - "2323:23"
-      - "8082:80"
-      - "6200:6200"
+      - "${LAB_BIND:-127.0.0.1}:2121:21"
+      - "${LAB_BIND:-127.0.0.1}:2222:22"
+      - "${LAB_BIND:-127.0.0.1}:2323:23"
+      - "${LAB_BIND:-127.0.0.1}:8082:80"
+      - "${LAB_BIND:-127.0.0.1}:6200:6200"
     stdin_open: true
     tty: true
-    restart: unless-stopped
+    restart: "no"

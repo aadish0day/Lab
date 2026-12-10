@@ -23,7 +23,7 @@ services:
     container_name: cyberlab_pipeline_target
     restart: unless-stopped
     ports:
-      - "8102:5000"
+      - "${LAB_BIND:-127.0.0.1}:8124:5000"
     volumes:
       - ./target:/app
     working_dir: /app

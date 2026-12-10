@@ -66,7 +66,7 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `suricata`         | `tools/network/suricata`            | `Port 8113`         | Suricata Next-Gen NIDS/NIPS + EveBox Web Console    |
 | `snort`            | `tools/network/snort`               | `Host Mode`         | Snort 2 signature-based packet engine               |
 | `c2-sliver`        | `tools/offensive/sliver-c2`         | `Ports 8889, 31337` | BishopFox Sliver C2 adversary emulation framework   |
-| `c2-caldera`       | `tools/offensive/caldera`           | `Port 8888`         | MITRE Caldera automated ATT&CK execution            |
+| `c2-caldera`       | `tools/offensive/caldera`           | `Port 8890`         | MITRE Caldera automated ATT&CK execution            |
 | `phish-gophish`    | `tools/offensive/gophish`           | `Ports 3333, 8092`  | Gophish Red Team phishing platform                  |
 | `oob`              | `tools/offensive/interactsh-oob`    | `Ports 8090, 5354`  | ProjectDiscovery Interactsh OOB callback server     |
 | `jwt`              | `tools/offensive/jwt-tool`          | `Terminal`          | JWT token forge and cracking workspace              |
@@ -76,7 +76,7 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `threat-intel`     | `tools/defensive_soc/defectdojo`    | `Port 8098`         | DefectDojo vulnerability management platform        |
 | `remnux`           | `tools/analysis/remnux`             | `Terminal`          | SANS FOR610 REMnux malware analysis toolkit         |
 | `dfir`             | `tools/analysis/dfir-cyberchef`     | `Port 8106`         | CyberChef + Volatility 3 + YARA suite               |
-| `scanner-pipeline` | `tools/analysis/devsecops-scanners` | `Port 8102`         | Semgrep + Trivy + Gitleaks automated scanning stack |
+| `scanner-pipeline` | `tools/analysis/devsecops-scanners` | `Port 8124`         | Semgrep + Trivy + Gitleaks automated scanning stack |
 
 ### Web & API Penetration Testing (`Classes/02_web_penetration_tester/`)
 
@@ -330,7 +330,7 @@ All containers and workspaces are managed through the central `./lab` CLI script
 
 | Shortcut                     | Port / Access                              | Topic Focus                                                                              |
 | :--------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------------- |
-| `metasploitable2`            | `Ports 2121, 2222, 2323, 8082, 4450, 6200` | Full Metasploitable2 vulnerable suite                                                    |
+| `metasploitable2`            | `Ports 2122, 2225, 2325, 8089, 4450, 6201` | Full Metasploitable2 vulnerable suite                                                    |
 | `ad-kerberos`                | `Ports 88, 389, 445`                       | Native Samba AD DC (Kerberoasting, AS-REP Roasting)                                      |
 | `ad-ldap`                    | `Port 3893`                                | GLAuth lightweight Active Directory / LDAP                                               |
 | `sambacry`                   | `Port 4455`                                | Samba Remote Code Execution (CVE-2017-7494)                                              |
@@ -827,7 +827,7 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `skf-js-ldap-injection-harder` | `Port 8797` | OWASP-SKF Node.js Filtered LDAP Injection Target |
 | `skf-js-lfi` | `Port 8798` | OWASP-SKF Node.js Local File Inclusion Target |
 | `skf-js-ssti` | `Port 8799` | OWASP-SKF Node.js Server-Side Template Injection Target |
-| `skf-js-file-upload` | `Port 8800` | OWASP-SKF Node.js Unrestricted File Upload Target |
+| `skf-js-file-upload` | `Port 9617` | OWASP-SKF Node.js Unrestricted File Upload Target |
 | `skf-js-lfi-2` | `Port 8801` | OWASP-SKF Node.js LFI with Extension Truncation |
 | `skf-js-lfi-3` | `Port 8802` | OWASP-SKF Node.js Advanced Path Traversal Target |
 | `skf-js-http-response-splitting` | `Port 8803` | OWASP-SKF Node.js CRLF Response Splitting Target |

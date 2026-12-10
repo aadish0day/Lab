@@ -3,8 +3,7 @@ services:
     image: vulhub/glassfish:4.1
     pull_policy: missing
     ports:
-      - "8410:4848"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8410:4848"
     environment:
       - ADMIN_PASSWORD=vulhub_default_password
       - JAVA_DEBUGGER_PORT=5005

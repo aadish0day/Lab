@@ -4,5 +4,5 @@ services:
     pull_policy: missing
     container_name: cyberlab_verdaccio_registry
     ports:
-      - "8110:4873"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8110:4873"
+    restart: "no"

@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_vampi_rest
     ports:
-      - "5000:5000"
+      - "${LAB_BIND:-127.0.0.1}:5000:5000"
     environment:
       - vulnerable=1
       - tokentimetolive=3600
-    restart: unless-stopped
+    restart: "no"

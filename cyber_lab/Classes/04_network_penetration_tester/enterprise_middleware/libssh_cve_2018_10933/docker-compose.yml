@@ -4,4 +4,4 @@ services:
     image: vulhub/libssh:0.8.1
     pull_policy: missing
     ports:
-      - "8440:22"
+      - "${LAB_BIND:-127.0.0.1}:8440:22"

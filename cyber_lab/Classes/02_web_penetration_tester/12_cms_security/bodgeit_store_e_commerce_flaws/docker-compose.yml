@@ -4,6 +4,6 @@ services:
     image: psiinon/bodgeit:latest
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8479:8080"
+      - "${LAB_BIND:-127.0.0.1}:8479:8080"

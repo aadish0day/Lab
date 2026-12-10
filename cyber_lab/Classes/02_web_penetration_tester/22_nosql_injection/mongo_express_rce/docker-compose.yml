@@ -6,8 +6,8 @@ services:
     depends_on:
       - mongo
     ports:
-      - "8140:8081"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8140:8081"
+    restart: "no"
     deploy:
       resources:
         limits:
@@ -17,7 +17,7 @@ services:
     image: mongo:3.4
     container_name: cyberlab_02_mongo_express_db
     pull_policy: missing
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:

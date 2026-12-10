@@ -3,9 +3,9 @@ services:
     image: ctfd/ctfd:latest
     pull_policy: missing
     container_name: cyberlab_01_ctfd
-    restart: always
+    restart: "no"
     ports:
-      - "8000:8000"
+      - "${LAB_BIND:-127.0.0.1}:9608:8000"
     environment:
       - UPLOAD_FOLDER=/var/uploads
       - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db/ctfd
@@ -42,11 +42,11 @@ services:
     image: nginx:stable
     pull_policy: missing
     container_name: cyberlab_01_ctfd_nginx
-    restart: always
+    restart: "no"
     volumes:
       - ./conf/nginx/http.conf:/etc/nginx/nginx.conf:ro
     ports:
-      - "80:80"
+      - "${LAB_BIND:-127.0.0.1}:80:80"
     depends_on:
       - ctfd
     networks:
@@ -56,7 +56,7 @@ services:
     image: mariadb:10.11
     pull_policy: missing
     container_name: cyberlab_01_ctfd_db
-    restart: always
+    restart: "no"
     environment:
       - MARIADB_ROOT_PASSWORD=ctfd
       - MARIADB_USER=ctfd
@@ -81,7 +81,7 @@ services:
     image: redis:4
     pull_policy: missing
     container_name: cyberlab_01_ctfd_cache
-    restart: always
+    restart: "no"
     volumes:
       - .data/redis:/data
     networks:

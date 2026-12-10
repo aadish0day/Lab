@@ -5,6 +5,6 @@ services:
     container_name: cyberlab_interactsh
     command: -listen-ip 0.0.0.0 -http-port 8090 -dns-port 5354
     ports:
-      - "8090:8090"
-      - "5354:5354/udp"
+      - "${LAB_BIND:-127.0.0.1}:8090:8090"
+      - "${LAB_BIND:-127.0.0.1}:5354:5354/udp"
     restart: unless-stopped

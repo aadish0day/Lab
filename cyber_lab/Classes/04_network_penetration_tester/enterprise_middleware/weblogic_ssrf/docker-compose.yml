@@ -5,7 +5,7 @@ services:
     depends_on:
       - redis
     ports:
-      - "8334:7001"
+      - "${LAB_BIND:-127.0.0.1}:8334:7001"
   redis:
     image: vulhub/baselinux:centos-6
     pull_policy: missing

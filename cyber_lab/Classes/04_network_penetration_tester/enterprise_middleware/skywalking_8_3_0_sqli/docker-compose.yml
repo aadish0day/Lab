@@ -4,17 +4,17 @@ services:
     image: vulhub/skywalking:8.3.0
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     command: bash bin/oap-service.sh
   web:
     image: vulhub/skywalking:8.3.0
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     command: bash bin/web-server.sh
     depends_on:
       - oap
     ports:
-      - "8492:8080"
+      - "${LAB_BIND:-127.0.0.1}:8492:8080"
     environment:
       COLLECTOR_RIBBON_LISTOFSERVERS: oap:12800

@@ -4,4 +4,4 @@ services:
     image: vulhub/php:8.1-backdoor
     pull_policy: missing
     ports:
-      - "8248:80"
+      - "${LAB_BIND:-127.0.0.1}:8248:80"

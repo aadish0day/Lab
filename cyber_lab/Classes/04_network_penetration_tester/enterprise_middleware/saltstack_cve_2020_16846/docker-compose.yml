@@ -3,6 +3,6 @@ services:
     image: vulhub/saltstack:3002
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8490:8000"
+      - "${LAB_BIND:-127.0.0.1}:8490:8000"

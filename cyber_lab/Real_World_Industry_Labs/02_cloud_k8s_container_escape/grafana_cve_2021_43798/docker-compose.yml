@@ -5,9 +5,9 @@ services:
     image: vulhub/grafana:8.2.6
     pull_policy: missing
     container_name: cyberlab_grafana
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8182:3000"
+      - "${LAB_BIND:-127.0.0.1}:8182:3000"
     deploy:
       resources:
         limits:

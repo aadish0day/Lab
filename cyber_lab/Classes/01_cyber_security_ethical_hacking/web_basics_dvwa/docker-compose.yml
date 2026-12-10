@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_01_dvwa_basics
     ports:
-      - "8083:80"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8083:80"
+    restart: "no"
     environment:
       - DB_SERVER=db
       - MYSQL_HOST=db
@@ -25,7 +25,7 @@ services:
     image: mariadb:10.11
     pull_policy: missing
     container_name: cyberlab_01_dvwa_db
-    restart: unless-stopped
+    restart: "no"
     environment:
       - MARIADB_ROOT_PASSWORD=vulnerables
       - MARIADB_USER=app

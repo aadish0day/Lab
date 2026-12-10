@@ -8,4 +8,4 @@ services:
     volumes:
       - ./web.rb:/usr/src/web.rb
     ports:
-      - "8439:8080"
+      - "${LAB_BIND:-127.0.0.1}:8439:8080"

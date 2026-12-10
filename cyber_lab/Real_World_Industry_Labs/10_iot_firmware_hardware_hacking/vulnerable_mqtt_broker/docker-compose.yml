@@ -4,11 +4,11 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_mqtt_broker
     ports:
-      - "1883:1883"
-      - "9001:9001"
+      - "${LAB_BIND:-127.0.0.1}:1883:1883"
+      - "${LAB_BIND:-127.0.0.1}:9001:9001"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:

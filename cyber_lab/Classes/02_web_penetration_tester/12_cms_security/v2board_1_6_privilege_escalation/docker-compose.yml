@@ -4,9 +4,9 @@ services:
     image: vulhub/v2board:1.6.1
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8462:80"
+      - "${LAB_BIND:-127.0.0.1}:8462:80"
     depends_on:
       - db
       - redis
@@ -20,7 +20,7 @@ services:
     image: mysql:5.7
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=v2board
@@ -28,4 +28,4 @@ services:
     image: redis:7-alpine
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"

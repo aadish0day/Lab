@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_web_dvws
     ports:
-      - "8102:80"
-      - "8103:8080"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8102:80"
+      - "${LAB_BIND:-127.0.0.1}:8103:8080"
+    restart: "no"

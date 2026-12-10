@@ -3,6 +3,6 @@ services:
     image: vulhub/php:7.4.33-apache
     pull_policy: missing
     ports:
-      - "8369:80"
+      - "${LAB_BIND:-127.0.0.1}:8369:80"
     volumes:
       - ./upload.php:/var/www/html/upload.php

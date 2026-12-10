@@ -3,6 +3,6 @@ services:
     image: vulhub/nextjs:15.2.2
     pull_policy: missing
     ports:
-      - "8423:3000"
+      - "${LAB_BIND:-127.0.0.1}:8423:3000"
     environment:
       - NODE_ENV=production

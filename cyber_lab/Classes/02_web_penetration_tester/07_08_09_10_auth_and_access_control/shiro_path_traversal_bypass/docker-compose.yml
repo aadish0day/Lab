@@ -3,9 +3,9 @@ services:
     image: vulhub/shiro:1.5.1
     pull_policy: missing
     container_name: cyberlab_02_shiro_1957
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8219:8080"
+      - "${LAB_BIND:-127.0.0.1}:8219:8080"
     deploy:
       resources:
         limits:

@@ -8,5 +8,5 @@ services:
       - KEYCLOAK_ADMIN_PASSWORD=admin
     command: start-dev --http-port 8093
     ports:
-      - "8093:8093"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8093:8093"
+    restart: "no"

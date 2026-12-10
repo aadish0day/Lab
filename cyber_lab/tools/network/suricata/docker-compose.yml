@@ -22,7 +22,7 @@ services:
     container_name: cyberlab_evebox
     restart: unless-stopped
     ports:
-      - "8113:5636"
+      - "${LAB_BIND:-127.0.0.1}:8113:5636"
     volumes:
       - ./logs:/var/log/suricata:ro
       - ./evebox_data:/var/lib/evebox

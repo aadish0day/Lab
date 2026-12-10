@@ -6,8 +6,8 @@ services:
     image: cyberlab_02_race_conditions:latest
     container_name: cyberlab_02_web_race_conditions
     ports:
-      - "8097:5000"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8097:5000"
+    restart: "no"
     deploy:
       resources:
         limits:

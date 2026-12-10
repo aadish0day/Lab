@@ -3,4 +3,4 @@ services:
     image: vulhub/struts2:2.5.12-rest-showcase
     pull_policy: missing
     ports:
-      - "8325:8080"
+      - "${LAB_BIND:-127.0.0.1}:8325:8080"

@@ -4,5 +4,5 @@ services:
     image: vulhub/tomcat:9.0.30
     pull_policy: missing
     ports:
-      - "8243:8080"
-      - "8244:8009"
+      - "${LAB_BIND:-127.0.0.1}:8243:8080"
+      - "${LAB_BIND:-127.0.0.1}:8244:8009"

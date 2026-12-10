@@ -4,5 +4,5 @@ services:
     pull_policy: missing
     command: jobmanager
     ports:
-      - "8407:8081"
-      - "6123:6123"
+      - "${LAB_BIND:-127.0.0.1}:8407:8081"
+      - "${LAB_BIND:-127.0.0.1}:6123:6123"

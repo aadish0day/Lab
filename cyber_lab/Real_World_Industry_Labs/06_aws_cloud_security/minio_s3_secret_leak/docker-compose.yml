@@ -4,13 +4,13 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_minio_leak
     ports:
-      - "9000:9000"
-      - "9002:9001"
+      - "${LAB_BIND:-127.0.0.1}:9000:9000"
+      - "${LAB_BIND:-127.0.0.1}:9002:9001"
     environment:
       - MINIO_ROOT_USER=admin
       - MINIO_ROOT_PASSWORD=SuperSecretAdminPassword123!
     command: server /data --console-address ":9001"
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:

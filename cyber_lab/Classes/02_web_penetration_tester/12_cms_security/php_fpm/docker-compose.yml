@@ -3,4 +3,4 @@ services:
     image: vulhub/php:7.1.3-fpm
     pull_policy: missing
     ports:
-      - "8293:9000"
+      - "${LAB_BIND:-127.0.0.1}:8293:9000"

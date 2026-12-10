@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     image: cyberlab_cloudgoat_runner:latest
     container_name: cyberlab_cloudgoat
-    restart: unless-stopped
+    restart: "no"
     stdin_open: true
     tty: true
     volumes:

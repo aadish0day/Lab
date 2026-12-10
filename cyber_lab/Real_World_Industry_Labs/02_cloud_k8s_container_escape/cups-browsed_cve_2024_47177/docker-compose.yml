@@ -3,5 +3,5 @@ services:
     image: vulhub/cups-browsed:2.0.1
     pull_policy: missing
     ports:
-      - "8391:631/tcp"
-      - "8391:631/udp"
+      - "${LAB_BIND:-127.0.0.1}:8391:631/tcp"
+      - "${LAB_BIND:-127.0.0.1}:8391:631/udp"

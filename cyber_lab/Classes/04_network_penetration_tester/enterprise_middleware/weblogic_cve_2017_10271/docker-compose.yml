@@ -3,6 +3,6 @@ services:
     image: vulhub/weblogic:10.3.6.0-2017
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8507:7001"
+      - "${LAB_BIND:-127.0.0.1}:8507:7001"

@@ -6,7 +6,7 @@ services:
     depends_on:
       - redis
     ports:
-      - "8450:3000"
+      - "${LAB_BIND:-127.0.0.1}:8450:3000"
     environment:
       REDIS_SERVER: redis:6379
   redis:

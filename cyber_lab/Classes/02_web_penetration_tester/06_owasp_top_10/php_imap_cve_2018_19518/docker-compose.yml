@@ -4,4 +4,4 @@ services:
     image: vulhub/php:5.6.38-apache
     pull_policy: missing
     ports:
-      - "8249:80"
+      - "${LAB_BIND:-127.0.0.1}:8249:80"

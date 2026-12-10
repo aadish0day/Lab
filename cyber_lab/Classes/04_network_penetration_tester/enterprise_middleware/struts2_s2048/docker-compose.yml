@@ -5,9 +5,9 @@ services:
     image: vulhub/struts2:2.3.32-showcase
     pull_policy: missing
     container_name: cyberlab_struts2_s2048
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8209:8080"
+      - "${LAB_BIND:-127.0.0.1}:8209:8080"
     deploy:
       resources:
         limits:

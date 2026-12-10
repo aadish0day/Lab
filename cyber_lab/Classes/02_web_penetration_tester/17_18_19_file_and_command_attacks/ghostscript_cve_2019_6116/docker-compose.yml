@@ -3,12 +3,12 @@ services:
     image: vulhub/imagemagick:7.0.8-27-php
     pull_policy: missing
     container_name: cyberlab_02_ghostscript_6116
-    restart: unless-stopped
+    restart: "no"
     command: php -t /var/www/html -S 0.0.0.0:8080
     volumes:
       - ./index.php:/var/www/html/index.php
     ports:
-      - "8222:8080"
+      - "${LAB_BIND:-127.0.0.1}:8222:8080"
     deploy:
       resources:
         limits:

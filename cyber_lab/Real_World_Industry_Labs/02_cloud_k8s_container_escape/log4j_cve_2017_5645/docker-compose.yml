@@ -3,4 +3,4 @@ services:
     image: vulhub/log4j:2.8.1
     pull_policy: missing
     ports:
-      - "8384:4712"
+      - "${LAB_BIND:-127.0.0.1}:8384:4712"

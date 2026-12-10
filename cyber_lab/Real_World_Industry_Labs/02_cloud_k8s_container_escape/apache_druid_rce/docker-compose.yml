@@ -5,9 +5,9 @@ services:
     image: vulhub/apache-druid:0.20.0
     pull_policy: missing
     container_name: cyberlab_druid
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8183:8888"
+      - "${LAB_BIND:-127.0.0.1}:8183:8888"
     deploy:
       resources:
         limits:

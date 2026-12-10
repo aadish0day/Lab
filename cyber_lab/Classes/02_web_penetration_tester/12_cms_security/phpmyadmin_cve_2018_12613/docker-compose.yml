@@ -6,7 +6,7 @@ services:
     volumes:
       - ./config.inc.php:/var/www/html/config.inc.php
     ports:
-      - "8431:80"
+      - "${LAB_BIND:-127.0.0.1}:8431:80"
     depends_on:
       - mysql
   mysql:

@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_comfyui_cve_2025_67303
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8674:8080"
+      - "${LAB_BIND:-127.0.0.1}:8674:8080"

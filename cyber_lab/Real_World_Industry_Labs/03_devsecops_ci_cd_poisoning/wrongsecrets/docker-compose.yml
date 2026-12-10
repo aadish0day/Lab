@@ -3,10 +3,10 @@ services:
     image: jeroenwillemsen/wrongsecrets:latest-no-vault
     pull_policy: missing
     container_name: cyberlab_wrongsecrets
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8100:8080" # Main WrongSecrets Web Application
-      - "8101:8090" # MCP Server (Model Context Protocol Challenge 60)
+      - "${LAB_BIND:-127.0.0.1}:8100:8080" # Main WrongSecrets Web Application
+      - "${LAB_BIND:-127.0.0.1}:8101:8090" # MCP Server (Model Context Protocol Challenge 60)
     environment:
       - HINTS_ENABLED=true
       - REASON_ENABLED=true

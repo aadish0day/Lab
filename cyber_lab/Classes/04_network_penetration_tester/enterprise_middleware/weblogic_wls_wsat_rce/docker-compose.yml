@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_04_weblogic_rce
     ports:
-      - "7001:7001"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:7001:7001"
+    restart: "no"
     deploy:
       resources:
         limits:

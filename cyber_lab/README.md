@@ -19,6 +19,10 @@ This repository is organized into three clean divisions:
 ./lab stop-all # Shut down all running lab containers
 ```
 
+Lab ports bind to `127.0.0.1` only, so vulnerable apps are not reachable from your network.
+Attacking from another VM? Bind to its host-only interface instead: `LAB_BIND=192.168.56.10 ./lab start <shortcut>`
+(`LAB_BIND=0.0.0.0` exposes the lab to everyone on the network). Labs no longer auto-restart after a reboot.
+
 ---
 
 ## Dedicated Tooling Suite (`tools/`)
@@ -32,7 +36,7 @@ This repository is organized into three clean divisions:
 ### 2. Offensive, Red Team & C2 Platforms (`tools/offensive/`)
 
 - **Sliver C2** ([`tools/offensive/sliver-c2`](tools/offensive/sliver-c2)): BishopFox Go/C cross-platform Command & Control framework. Shortcut: `./lab start c2-sliver && ./lab shell c2-sliver` | **Ports**: `8889`, `31337`.
-- **MITRE Caldera** ([`tools/offensive/caldera`](tools/offensive/caldera)): Automated adversary emulation mapped to MITRE ATT&CK. Shortcut: `./lab start c2-caldera` | **Port**: `8888`.
+- **MITRE Caldera** ([`tools/offensive/caldera`](tools/offensive/caldera)): Automated adversary emulation mapped to MITRE ATT&CK. Shortcut: `./lab start c2-caldera` | **Port**: `8890`.
 - **Gophish Phishing** ([`tools/offensive/gophish`](tools/offensive/gophish)): Red Team phishing campaign platform. Shortcut: `./lab start phish-gophish` | **Ports**: `3333` (Admin), `8092`.
 - **Interactsh OOB Collaborator** ([`tools/offensive/interactsh-oob`](tools/offensive/interactsh-oob)): Self-hosted Out-of-Band SSRF/XXE callback server. Shortcut: `./lab start oob` | **Ports**: `8090`, `5354`.
 - **JWT Tool Workspace** ([`tools/offensive/jwt-tool`](tools/offensive/jwt-tool)): CLI JWT manipulation and cracking toolkit. Shortcut: `./lab start jwt && ./lab shell jwt`.
@@ -48,7 +52,7 @@ This repository is organized into three clean divisions:
 
 - **REMnux Malware Analysis** ([`tools/analysis/remnux`](tools/analysis/remnux)): SANS FOR610 reverse engineering workstation (Capa, FLOSS, PEfile, Olevba). Shortcut: `./lab start remnux && ./lab shell remnux`.
 - **DFIR Suite** ([`tools/analysis/dfir-cyberchef`](tools/analysis/dfir-cyberchef)): CyberChef deobfuscation + Volatility 3 memory forensics + YARA scanning. Shortcut: `./lab start dfir` | **Port**: `8106`.
-- **DevSecOps Scanner Stack** ([`tools/analysis/devsecops-scanners`](tools/analysis/devsecops-scanners)): Automated SAST, SCA, and secret scanning pipeline (Semgrep + Trivy + Gitleaks). Shortcut: `./lab start scanner-pipeline` | **Port**: `8102`.
+- **DevSecOps Scanner Stack** ([`tools/analysis/devsecops-scanners`](tools/analysis/devsecops-scanners)): Automated SAST, SCA, and secret scanning pipeline (Semgrep + Trivy + Gitleaks). Shortcut: `./lab start scanner-pipeline` | **Port**: `8124`.
 
 ---
 
@@ -126,7 +130,7 @@ This repository is organized into three clean divisions:
 - [`scanning_and_recon`](Classes/01_cyber_security_ethical_hacking/scanning_and_recon): `./lab start recon` (Port 8081).
 - [`metasploit_and_system_hacking`](Classes/01_cyber_security_ethical_hacking/metasploit_and_system_hacking): `./lab start meta-target` (Ports 2121, 2222, 2323, 8082).
 - [`web_basics_dvwa`](Classes/01_cyber_security_ethical_hacking/web_basics_dvwa): `./lab start dvwa-basic` (Port 8083).
-- [`ctf_intro_challenges`](Classes/01_cyber_security_ethical_hacking/ctf_intro_challenges): `./lab start ctfd` (Port 8000).
+- [`ctf_intro_challenges`](Classes/01_cyber_security_ethical_hacking/ctf_intro_challenges): `./lab start ctfd` (Port 9608).
 
 ### 02. Web Penetration Tester (`Classes/02_web_penetration_tester/`)
 

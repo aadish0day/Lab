@@ -4,5 +4,4 @@ services:
     image: vulhub/geoserver:2.23.2
     pull_policy: missing
     ports:
-      - "8409:8080"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8409:8080"

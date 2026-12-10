@@ -3,6 +3,6 @@ services:
     image: vulhub/vite:2.1.5
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8463:3000"
+      - "${LAB_BIND:-127.0.0.1}:8463:3000"

@@ -4,7 +4,7 @@ services:
     image: redis
     pull_policy: missing
     ports:
-      - "8346:6379"
+      - "${LAB_BIND:-127.0.0.1}:8346:6379"
   celery:
     image: vulhub/celery:3.1.23
     pull_policy: missing

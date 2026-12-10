@@ -3,5 +3,4 @@ services:
     image: vulhub/fastjson:1.2.83
     pull_policy: missing
     ports:
-      - "8309:8090"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8309:8090"

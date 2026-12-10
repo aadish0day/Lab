@@ -5,10 +5,10 @@ services:
     image: vulhub/opensmtpd:6.6.1p1
     pull_policy: missing
     container_name: cyberlab_opensmtpd
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8192:25"
-      - "2525:25"
+      - "${LAB_BIND:-127.0.0.1}:8192:25"
+      - "${LAB_BIND:-127.0.0.1}:2525:25"
     deploy:
       resources:
         limits:

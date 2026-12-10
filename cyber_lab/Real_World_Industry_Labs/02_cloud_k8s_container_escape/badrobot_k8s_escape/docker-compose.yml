@@ -6,7 +6,7 @@ services:
     privileged: true
     volumes:
       - ./sandbox:/sandbox
-    restart: unless-stopped
+    restart: "no"
     stdin_open: true
     tty: true
     command: /bin/sh

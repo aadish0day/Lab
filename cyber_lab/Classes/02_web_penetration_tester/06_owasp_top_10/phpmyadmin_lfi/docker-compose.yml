@@ -4,10 +4,10 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_phpmyadmin_lfi
     ports:
-      - "8139:80"
+      - "${LAB_BIND:-127.0.0.1}:8139:80"
     environment:
       - PMA_ARBITRARY=1
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:

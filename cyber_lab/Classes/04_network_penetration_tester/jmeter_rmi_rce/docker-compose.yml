@@ -4,9 +4,9 @@ services:
     pull_policy: missing
     container_name: cyberlab_04_jmeter_rmi_rce
     ports:
-      - "8178:8178"
-      - "1099:1099"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8178:8178"
+      - "${LAB_BIND:-127.0.0.1}:1099:1099"
+    restart: "no"
     deploy:
       resources:
         limits:

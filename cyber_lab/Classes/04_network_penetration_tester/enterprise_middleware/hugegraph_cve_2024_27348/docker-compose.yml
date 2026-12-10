@@ -4,4 +4,4 @@ services:
     image: vulhub/hugegraph:1.2.0
     pull_policy: missing
     ports:
-      - "8242:8080"
+      - "${LAB_BIND:-127.0.0.1}:8242:8080"

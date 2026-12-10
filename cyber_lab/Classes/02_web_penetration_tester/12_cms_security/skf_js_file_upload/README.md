@@ -4,7 +4,7 @@
 
 - **Vulnerability**: OWASP-SKF Node.js Unrestricted File Upload Target
 - **Target Category**: Practice Environment
-- **Host Port**: http://localhost:8800
+- **Host Port**: http://localhost:9617
 - **Container Name**: `cyberlab_skf_js_file_upload`
 - **Memory Ceiling**: 1024m
 
@@ -13,7 +13,7 @@
 ```
 [Attacker Console / CLI]
        |
-       v  Port 8800
+       v  Port 9617
 [cyberlab_skf_js_file_upload] (blabla1337/owasp-skf-lab:js-file-upload)
 ```
 
@@ -27,7 +27,7 @@ docker compose up -d
 ## Attack Verification
 
 ```bash
-curl -i http://localhost:8800/
+curl -i http://localhost:9617/
 ```
 
 ## Walkthrough & Video Reference

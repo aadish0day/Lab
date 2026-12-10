@@ -3,7 +3,7 @@ services:
     image: vulhub/j2ee:8u222
     pull_policy: missing
     ports:
-      - "8416:1099"
-      - "64000:64000"
+      - "${LAB_BIND:-127.0.0.1}:8416:1099"
+      - "${LAB_BIND:-127.0.0.1}:64000:64000"
     environment:
       - RMIIP=127.0.0.1

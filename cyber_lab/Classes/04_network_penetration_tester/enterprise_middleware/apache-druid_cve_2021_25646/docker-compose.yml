@@ -4,4 +4,4 @@ services:
     image: vulhub/apache-druid:0.20.0
     pull_policy: missing
     ports:
-      - "8400:8888"
+      - "${LAB_BIND:-127.0.0.1}:8400:8888"

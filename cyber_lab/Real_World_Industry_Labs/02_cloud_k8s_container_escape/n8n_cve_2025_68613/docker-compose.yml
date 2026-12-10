@@ -3,4 +3,4 @@ services:
     image: vulhub/n8n:1.65.0
     pull_policy: missing
     ports:
-      - "8386:5678"
+      - "${LAB_BIND:-127.0.0.1}:8386:5678"

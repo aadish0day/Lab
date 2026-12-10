@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_drupalgeddon1
     ports:
-      - "8166:80"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8166:80"
+    restart: "no"
     deploy:
       resources:
         limits:

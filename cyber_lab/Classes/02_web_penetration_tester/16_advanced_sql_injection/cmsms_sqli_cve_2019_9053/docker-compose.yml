@@ -4,7 +4,7 @@ services:
     image: vulhub/cmsms:2.2.9.1
     pull_policy: missing
     ports:
-      - "8259:80"
+      - "${LAB_BIND:-127.0.0.1}:8259:80"
     depends_on:
       - db
 

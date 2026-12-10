@@ -4,4 +4,4 @@ services:
     image: vulhub/grafana:8.5.4
     pull_policy: missing
     ports:
-      - "8364:3000"
+      - "${LAB_BIND:-127.0.0.1}:8364:3000"

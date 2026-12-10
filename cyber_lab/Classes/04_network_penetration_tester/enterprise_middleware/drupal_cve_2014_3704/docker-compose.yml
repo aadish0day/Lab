@@ -5,7 +5,7 @@ services:
     depends_on:
       - mysql
     ports:
-      - "8404:80"
+      - "${LAB_BIND:-127.0.0.1}:8404:80"
   mysql:
     image: mysql:5.5
     pull_policy: missing

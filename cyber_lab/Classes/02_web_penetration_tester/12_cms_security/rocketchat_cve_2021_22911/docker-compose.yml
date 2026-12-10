@@ -11,7 +11,7 @@ services:
           echo \"Tried $$i times. Waiting 5 secs...\";
           sleep 5;
         done; (exit $$s)"
-    restart: unless-stopped
+    restart: "no"
     environment:
       - PORT=3000
       - ROOT_URL=http://localhost:3000
@@ -21,12 +21,12 @@ services:
     depends_on:
       - mongo
     ports:
-      - "8438:3000"
+      - "${LAB_BIND:-127.0.0.1}:8438:3000"
 
   mongo:
     image: mongo:4.0
     pull_policy: missing
-    restart: unless-stopped
+    restart: "no"
     command: mongod --smallfiles --oplogSize 128 --replSet rs0 --storageEngine=mmapv1
     labels:
       - "traefik.enable=false"

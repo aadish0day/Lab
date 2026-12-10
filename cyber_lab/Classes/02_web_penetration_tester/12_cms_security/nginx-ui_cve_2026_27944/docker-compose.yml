@@ -3,6 +3,6 @@ services:
     image: vulhub/nginx-ui:2.3.2
     pull_policy: missing
     ports:
-      - "8424:9000"
+      - "${LAB_BIND:-127.0.0.1}:8424:9000"
     environment:
       NGINX_UI_NODE_SKIP_INSTALLATION: "true"

@@ -4,4 +4,4 @@ services:
     image: vulhub/jetty:9.4.40
     pull_policy: missing
     ports:
-      - "8264:8080"
+      - "${LAB_BIND:-127.0.0.1}:8264:8080"

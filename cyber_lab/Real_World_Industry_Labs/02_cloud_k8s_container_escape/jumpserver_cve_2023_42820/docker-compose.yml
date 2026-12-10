@@ -5,14 +5,14 @@ services:
     pull_policy: missing
     ulimits:
       core: 0
-    restart: always
+    restart: "no"
     tty: true
     environment:
       MAGNUS_PORT: ${MAGNUS_PORT:-30000-30020}
     env_file: config.env
     ports:
-      - "8374:80"
-      - "2222:2222"
+      - "${LAB_BIND:-127.0.0.1}:8374:80"
+      - "${LAB_BIND:-127.0.0.1}:9602:2222"
     networks:
       - jumpnet
 

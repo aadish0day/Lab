@@ -4,7 +4,7 @@ services:
     image: vulhub/tikiwiki:21.1
     pull_policy: missing
     ports:
-      - "8268:80"
+      - "${LAB_BIND:-127.0.0.1}:8268:80"
     depends_on:
       - db
 

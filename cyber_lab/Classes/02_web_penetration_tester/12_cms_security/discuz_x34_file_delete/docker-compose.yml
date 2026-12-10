@@ -4,7 +4,7 @@ services:
     image: vulhub/discuz:x3.4
     pull_policy: missing
     ports:
-      - "8239:80"
+      - "${LAB_BIND:-127.0.0.1}:8239:80"
     depends_on:
       - db
 

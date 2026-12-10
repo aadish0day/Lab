@@ -3,6 +3,6 @@ services:
     image: vulhub/spring-webmvc:5.3.17
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8502:8080"
+      - "${LAB_BIND:-127.0.0.1}:8502:8080"

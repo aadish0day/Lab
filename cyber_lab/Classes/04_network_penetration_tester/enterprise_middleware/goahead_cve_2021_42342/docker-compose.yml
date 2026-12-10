@@ -4,6 +4,6 @@ services:
     image: vulhub/goahead:5.1.4
     pull_policy: missing
     ports:
-      - "8411:80"
+      - "${LAB_BIND:-127.0.0.1}:8411:80"
     volumes:
       - ./index:/var/www/goahead/cgi-bin/index

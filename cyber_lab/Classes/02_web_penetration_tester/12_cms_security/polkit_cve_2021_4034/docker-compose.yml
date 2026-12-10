@@ -4,4 +4,4 @@ services:
     image: vulhub/polkit:0.105
     pull_policy: missing
     ports:
-      - "8433:2222"
+      - "${LAB_BIND:-127.0.0.1}:8433:2222"

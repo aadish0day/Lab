@@ -5,9 +5,9 @@ services:
     image: vulhub/spring-rest-data:2.6.6
     pull_policy: missing
     container_name: cyberlab_spring_data_rest
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8213:8080"
+      - "${LAB_BIND:-127.0.0.1}:8213:8080"
     deploy:
       resources:
         limits:

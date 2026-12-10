@@ -4,6 +4,6 @@ services:
     image: vulhub/postgres:10.7
     pull_policy: missing
     ports:
-      - "8246:5432"
+      - "${LAB_BIND:-127.0.0.1}:8246:5432"
     environment:
       - POSTGRES_PASSWORD=postgres

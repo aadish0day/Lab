@@ -11,12 +11,12 @@ services:
       - server
       - --console-address
       - :9001
-      - http://node"8444:9000"/mnt/data1
+      - http://node1:9000/mnt/data1
       - http://node2:9000/mnt/data2
       - http://node3:9000/mnt/data3
     ports:
-      - 9000:9000
-      - 9001:9001
+      - "${LAB_BIND:-127.0.0.1}:8444:9000"
+      - "${LAB_BIND:-127.0.0.1}:9003:9001"
     hostname: node1
     volumes:
       - ./mnt/data1:/mnt/data1

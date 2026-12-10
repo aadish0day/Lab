@@ -3,5 +3,5 @@ services:
     image: vulhub/jboss:as-6.1.0
     pull_policy: missing
     ports:
-      - "8420:9990"
-      - "8080:8080"
+      - "${LAB_BIND:-127.0.0.1}:8420:9990"
+      - "${LAB_BIND:-127.0.0.1}:9609:8080"

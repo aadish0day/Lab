@@ -4,4 +4,4 @@ services:
     image: vulhub/jmeter:3.3
     pull_policy: missing
     ports:
-      - "8421:1099"
+      - "${LAB_BIND:-127.0.0.1}:8421:1099"

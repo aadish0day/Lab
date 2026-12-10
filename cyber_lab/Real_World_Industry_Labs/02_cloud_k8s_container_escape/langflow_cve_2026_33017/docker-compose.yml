@@ -3,7 +3,7 @@ services:
     image: vulhub/langflow:1.8.1
     pull_policy: missing
     ports:
-      - "8381:7860"
+      - "${LAB_BIND:-127.0.0.1}:8381:7860"
     environment:
       - LANGFLOW_HOST=0.0.0.0
       - LANGFLOW_AUTO_LOGIN=false

@@ -4,10 +4,10 @@ services:
     pull_policy: missing
     container_name: cyberlab_k8s_goat
     privileged: true
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8105:80" # Ingress HTTP / Scenario Web Access
-      - "6443:6443" # Kubernetes API Server
+      - "${LAB_BIND:-127.0.0.1}:8105:80" # Ingress HTTP / Scenario Web Access
+      - "${LAB_BIND:-127.0.0.1}:6443:6443" # Kubernetes API Server
     environment:
       - K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml
       - K3S_KUBECONFIG_MODE=666

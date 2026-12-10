@@ -4,7 +4,7 @@ services:
     image: vulhub/unomi:1.5.1
     pull_policy: missing
     ports:
-      - "8241:8181"
+      - "${LAB_BIND:-127.0.0.1}:8241:8181"
     depends_on:
       - elasticsearch
 

@@ -6,7 +6,7 @@ services:
     depends_on:
       - elasticsearch
     ports:
-      - "8377:5601"
+      - "${LAB_BIND:-127.0.0.1}:8377:5601"
   elasticsearch:
     image: vulhub/elasticsearch:6.8.6
     pull_policy: missing

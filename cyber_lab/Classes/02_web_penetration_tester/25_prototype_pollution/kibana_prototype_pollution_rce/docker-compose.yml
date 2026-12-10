@@ -4,12 +4,12 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_kibana_prototype_rce
     ports:
-      - "8155:5601"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8155:5601"
+    restart: "no"
     depends_on:
       - elasticsearch
 
   elasticsearch:
     image: vulhub/elasticsearch:6.8.6
     pull_policy: missing
-    restart: unless-stopped
+    restart: "no"

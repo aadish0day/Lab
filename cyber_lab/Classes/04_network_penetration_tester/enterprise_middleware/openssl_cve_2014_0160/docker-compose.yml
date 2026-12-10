@@ -6,5 +6,5 @@ services:
     volumes:
       - ./www:/var/www/html
     ports:
-      - "8454:80"
-      - "8443:443"
+      - "${LAB_BIND:-127.0.0.1}:8454:80"
+      - "${LAB_BIND:-127.0.0.1}:9616:443"

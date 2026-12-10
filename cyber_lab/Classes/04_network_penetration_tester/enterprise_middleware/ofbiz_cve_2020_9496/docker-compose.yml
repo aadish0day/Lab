@@ -3,5 +3,4 @@ services:
     image: vulhub/ofbiz:17.12.01
     pull_policy: missing
     ports:
-      - "8451:8443"
-      - "5005:5005"
+      - "${LAB_BIND:-127.0.0.1}:8451:8443"

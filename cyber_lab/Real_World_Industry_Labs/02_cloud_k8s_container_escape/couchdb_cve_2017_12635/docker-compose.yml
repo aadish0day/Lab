@@ -4,7 +4,7 @@ services:
     image: vulhub/couchdb:2.1.0
     pull_policy: missing
     ports:
-      - "8388:5984"
+      - "${LAB_BIND:-127.0.0.1}:8388:5984"
     environment:
       COUCHDB_USER: admin
       COUCHDB_PASSWORD: password

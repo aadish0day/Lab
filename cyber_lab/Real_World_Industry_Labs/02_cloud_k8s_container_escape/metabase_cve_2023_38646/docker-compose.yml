@@ -4,4 +4,4 @@ services:
     image: vulhub/metabase:0.46.6
     pull_policy: missing
     ports:
-      - "8385:3000"
+      - "${LAB_BIND:-127.0.0.1}:8385:3000"

@@ -4,6 +4,6 @@ services:
     pull_policy: missing
     container_name: cyberlab_vulapps_memcached_cve_2016_8706
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8725:11211"
+      - "${LAB_BIND:-127.0.0.1}:8725:11211"

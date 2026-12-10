@@ -4,5 +4,5 @@ services:
     image: vulhub/jenkins:2.138
     pull_policy: missing
     ports:
-      - "8262:8080"
-      - "50004:50000"
+      - "${LAB_BIND:-127.0.0.1}:8262:8080"
+      - "${LAB_BIND:-127.0.0.1}:50004:50000"

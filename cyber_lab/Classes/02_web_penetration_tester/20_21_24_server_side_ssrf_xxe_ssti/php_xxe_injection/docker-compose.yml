@@ -6,8 +6,8 @@ services:
     volumes:
       - ./www:/var/www/html
     ports:
-      - "8180:80"
-    restart: unless-stopped
+      - "${LAB_BIND:-127.0.0.1}:8180:80"
+    restart: "no"
     deploy:
       resources:
         limits:

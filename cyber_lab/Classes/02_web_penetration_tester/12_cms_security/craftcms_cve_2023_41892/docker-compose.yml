@@ -4,7 +4,7 @@ services:
     image: vulhub/craftcms:4.4.14
     pull_policy: missing
     ports:
-      - "8234:80"
+      - "${LAB_BIND:-127.0.0.1}:8234:80"
     depends_on:
       - db
 

@@ -3,6 +3,6 @@ services:
     image: vulhub/thinkphp:6.0.12
     pull_policy: missing
     mem_limit: 1024m
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8461:80"
+      - "${LAB_BIND:-127.0.0.1}:8461:80"

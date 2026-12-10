@@ -3,9 +3,9 @@ services:
     image: vulhub/adminer:4.6.2
     pull_policy: missing
     container_name: cyberlab_02_adminer_fileread
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8189:80"
+      - "${LAB_BIND:-127.0.0.1}:8189:80"
     deploy:
       resources:
         limits:
