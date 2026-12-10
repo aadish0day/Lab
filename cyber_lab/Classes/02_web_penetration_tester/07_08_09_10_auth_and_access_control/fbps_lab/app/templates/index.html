@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>FBpsLab - Forbidden Bypass Laboratory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set base = request.url_root.rstrip('/') %}
+  
+  <nav class="navbar">
+    <div class="navbar-title">FBpsLab</div>
+    <div class="navbar-links">
+      <a href="{{ base }}/admin/" class="navbar-link blocked" title="403 Forbidden">Admin</a>
+      <a href="{{ base }}/private/" class="navbar-link auth" title="401 Unauthorized">Private</a>
+      <a href="{{ base }}/static/internal/users" class="navbar-link blocked" title="403 Forbidden">Internal</a>
+      <a href="{{ base }}/local/" class="navbar-link blocked" title="403 Forbidden">Local</a>
+      <a href="{{ base }}/trim/" class="navbar-link blocked" title="403 Forbidden">Trim</a>
+      <a href="{{ base }}/api/v2/secrets" class="navbar-link blocked" title="403 Forbidden">API v2</a>
+      <a href="{{ base }}/services/myservice/status" class="navbar-link blocked" title="403 Forbidden">Services</a>
+      <a href="{{ base }}/user_agent" class="navbar-link blocked" title="403 Forbidden">User-Agent</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="header">
+      <div class="banner" aria-label="FBps banner">
+ /$$$$$$$$ /$$$$$$$                      /$$                /$$      
+| $$_____/| $$__  $$                    | $$                | $$      
+| $$      | $$  \ $$  /$$$$$$   /$$$$$$$| $$        /$$$$$$ | $$$$$$$ 
+| $$$$$   | $$$$$$$  /$$__  $$ /$$_____/| $$       |____  $$| $$__  $$
+| $$__/   | $$__  $$| $$  \ $$|  $$$$$$ | $$        /$$$$$$$| $$  \ $$
+| $$      | $$  \ $$| $$  | $$ \____  $$| $$       /$$__  $$| $$  | $$
+| $$      | $$$$$$$/| $$$$$$$/ /$$$$$$$/| $$$$$$$$|  $$$$$$$| $$$$$$$/
+|__/      |_______/ | $$____/ |_______/ |________/ \_______/|_______/ 
+                    | $$                                              
+                    | $$        Forbidden Bypass Laboratory                                            
+                    |__/                                              
+      </div>
+      <p>Intentionally vulnerable Nginx/Flask configurations for testing access control bypasses (401/403)</p>
+    </div>
+
+    <div class="grid">
+      <!-- Card 1: Trailing-slash inconsistencies -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>Trailing-slash inconsistencies bypass</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/admin/</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">{{ base }}/admin</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            The deny rule matches only <code>/admin/</code> prefix. The <code>/admin</code> variant falls back to <code>location /</code> and reaches the backend, which treats both paths as equivalent.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location /admin/ {
+    return 403;
+}
+
+location / {
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Auth bypass -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>Exact-match auth gap</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-401">401</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/private/</code>
+            <span class="endpoint-status status-blocked">401</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">{{ base }}/private/index.html</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Basic Auth is enforced only on exact-match <code>= /private/</code>. Requests to <code>/private/index.html</code> don't match and fall back to permissive proxy location.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location = /private/ {
+    auth_basic "Restricted";
+    auth_basic_user_file /etc/nginx/.htpasswd;
+    proxy_pass http://app_upstream;
+}
+
+location / {
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Regex precedence -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>Regex vs prefix precedence</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/static/internal/users</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">{{ base }}/static/internal/users.json</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Regex location <code>~* \.json$</code> overrides prefix deny rule. Requests ending in <code>.json</code> bypass the <code>/static/internal</code> restriction.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location /static/internal {
+    return 403;
+}
+
+location ~* \.json$ {
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: X-Forwarded-For -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>X-Forwarded-For trust</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/local/</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">curl -H "X-Forwarded-For: 127.0.0.1" {{ base }}/local/</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Access control relies on <code>$http_x_forwarded_for</code>, a client-controlled header. By setting <code>X-Forwarded-For: 127.0.0.1</code>, the request satisfies the check.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location /local {
+    if ($http_x_forwarded_for !~ "^127\.0\.0\.1(,|$)") {
+        return 403;
+    }
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Trim inconsistencies -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>Trim inconsistencies</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/trim/</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">curl --request-target "$(printf '/trim\xa0')" {{ base }}</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Proxy and backend normalize paths differently. Using non-standard trailing characters (e.g., non-breaking space) causes interpretation mismatch, bypassing the exact-match deny rule.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location = /trim {
+    return 403;
+}
+
+location = /trim/ {
+    return 403;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6: API downgrade -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>API version downgrade</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/api/v2/secrets</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">{{ base }}/api/v1/secrets</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Access control enforced only on <code>/api/v2/</code>. Legacy endpoint <code>/api/v1/secrets</code> remains accessible, returning the same sensitive data without restrictions.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location /api/v2/ {
+    return 403;
+}
+
+location / {
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 7: Case mismatch -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>Case-sensitivity mismatch</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/services/myservice/status</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">{{ base }}/SERVICES/myservice/status</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Proxy enforces case-sensitive matching on <code>/services/myservice</code>. Backend accepts case-insensitive paths. Any differently cased variant bypasses the proxy restriction.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>location /services/myservice {
+    return 403;
+}
+
+location / {
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 8: User-Agent -->
+      <div class="card">
+        <div class="card-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>User-Agent allowlist</h3>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="card-badge badge-403">403</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div class="endpoints">
+          <div class="endpoint">
+            <span class="endpoint-label">Blocked:</span>
+            <code class="endpoint-url">{{ base }}/user_agent</code>
+            <span class="endpoint-status status-blocked">403</span>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-label">Bypass:</span>
+            <code class="endpoint-url">curl -H "User-Agent: FBps/1.0" {{ base }}/user_agent</code>
+            <span class="endpoint-status status-bypass">200</span>
+          </div>
+        </div>
+        <div class="card-details">
+          <div class="reason">
+            Access restricted by User-Agent allowlist. Setting <code>User-Agent: FBps/1.0</code> matches the regex pattern and satisfies the check, reaching the backend.
+          </div>
+          <div class="config-block">
+            <div class="config-label">Vulnerable Configuration</div>
+            <pre><code>map $http_user_agent $ua_allowed {
+    default 0;
+    ~^FBps(\b|/|$) 1;
+}
+
+location = /user_agent {
+    if ($ua_allowed = 0) { 
+        return 403; 
+    }
+    proxy_pass http://app_upstream;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="commands">
+      <h2>FBps Test Commands</h2>
+      <div class="command-list">
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} {{ base }}/admin/</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} -L 2 {{ base }}/private/</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} {{ base }}/static/internal/users</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} -L 2 {{ base }}/local/</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} -L 2 {{ base }}/trim/</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} {{ base }}/api/v2/secrets</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} -L 2 {{ base }}/services/myservice/status</code>
+        <code class="command-item">python3 fbps.py -v --exclude-length {{ index_len }} -ua "FBps/1.0" {{ base }}/user_agent</code>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Expand first card by default
+    document.querySelector('.card').classList.add('expanded');
+  </script>
+</body>
+</html>

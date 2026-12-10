@@ -1,0 +1,10 @@
+version: '3.9'
+
+services:
+  dsvw:
+    build: .
+    expose:
+      - 65412
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:65412:65412"
+    restart: "no"

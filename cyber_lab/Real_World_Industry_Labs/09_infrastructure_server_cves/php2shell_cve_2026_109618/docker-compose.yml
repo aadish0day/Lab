@@ -1,0 +1,81 @@
+services:
+  fpm:
+    # Pulled Oct 21, 2026 ~11:25 CEST, BEFORE the 14:00 UTC release.
+    # Digest-pinned: Docker Hub overwrites the tag with the patched build;
+    # this digest keeps a reproducible vulnerable reference.
+    image: php:8.4-fpm@sha256:f5431b57bda75455d5271967cc6b67df8f0d0b943832756e0c78eccdc98767dd
+    command:
+      - sh
+      - -c
+      - mkdir -p /tmp/sess && chown www-data:www-data /tmp/sess && exec php-fpm --nodaemonize
+    volumes:
+      - ./target/www:/www:ro
+      - ./fpm/zz-lab.ini:/usr/local/etc/php/conf.d/zz-lab.ini:ro
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:8898:80"
+    volumes:
+      - ./target/www:/www:ro
+      - ./fpm/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - fpm
+
+  vuln-stock:
+    # Pulled Oct 21, 2026 ~11:15 CEST, BEFORE the 14:00 UTC release.
+    # Digest-pinned: Docker Hub overwrites the php:8.4-cli tag with the patched
+    # build; this digest keeps a reproducible vulnerable reference.
+    image: php:8.4-cli@sha256:e2432ac85c3454004d89e3d75615abd2d205b7ffb9590e586fad1a053f016bb3
+    working_dir: /www
+    environment:
+      PHP_CLI_SERVER_WORKERS: "16"
+    command:
+      - sh
+      - -c
+      - mkdir -p /tmp/sess && exec php -d session.save_path=/tmp/sess -d session.upload_progress.enabled=1 -d session.upload_progress.cleanup=0 -d session.upload_progress.min_freq=0 -d session.upload_progress.freq=1 -S 0.0.0.0:8899
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:8899:8899"
+    volumes:
+      - ./target/www:/www:ro
+
+  vuln-asan:
+    # ASAN source build of an arbitrary commit — at T0: fix parent (vuln) then fix (clean).
+    profiles: ["asan"]
+    build:
+      context: ./asan
+      args:
+        PHP_COMMIT: ${PHP_COMMIT_VULN}
+    working_dir: /www
+    environment:
+      PHP_CLI_SERVER_WORKERS: "8"
+      USE_ZEND_ALLOC: "1"          # ZendMM active -> memory_limit enforced -> OOM bailout path
+      ASAN_OPTIONS: "detect_leaks=0:abort_on_error=0"
+    command:
+      - sh
+      - -c
+      - mkdir -p /tmp/sess && exec /opt/php/bin/php -d session.save_path=/tmp/sess -d session.upload_progress.enabled=1 -d session.upload_progress.cleanup=0 -d session.upload_progress.min_freq=0 -d session.upload_progress.freq=1 -d session.use_strict_mode=0 -d memory_limit=4M -S 0.0.0.0:8899
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:8900:8899"
+    volumes:
+      - ./target/www:/www:ro
+
+  fixed-asan:
+    profiles: ["asan"]
+    build:
+      context: ./asan
+      args:
+        PHP_COMMIT: ${PHP_COMMIT_FIXED}
+    working_dir: /www
+    environment:
+      PHP_CLI_SERVER_WORKERS: "8"
+      USE_ZEND_ALLOC: "1"
+      ASAN_OPTIONS: "detect_leaks=0:abort_on_error=0"
+    command:
+      - sh
+      - -c
+      - mkdir -p /tmp/sess && exec /opt/php/bin/php -d session.save_path=/tmp/sess -d session.upload_progress.enabled=1 -d session.upload_progress.cleanup=0 -d session.upload_progress.min_freq=0 -d session.upload_progress.freq=1 -d session.use_strict_mode=0 -d memory_limit=4M -S 0.0.0.0:8899
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:8901:8899"
+    volumes:
+      - ./target/www:/www:ro

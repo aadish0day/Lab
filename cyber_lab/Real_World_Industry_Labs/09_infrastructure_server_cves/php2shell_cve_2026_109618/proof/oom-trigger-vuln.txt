@@ -1,0 +1,20 @@
+# php2shell — OOM bailout trigger reproduction (CVE-2026-109618 / CVE-2026-109619)
+# Target: php2shell-lab-vuln-asan (PHP 8.4.28-dev @ 294f50b5, ASAN, memory_limit=4M, ZendMM on)
+# Vector: official fix-test vector — 1MB PHP_SESSION_UPLOAD_PROGRESS form value (session.upload_progress handler OOM)
+# Date: 2026-10-21 14:46:45 UTC
+
+--- request 1 ---
+<br />
+<b>Fatal error</b>:  Allowed memory size of 4194304 bytes exhausted (tried to allocate 1052672 bytes) in <b>Unknown</b> on line <b>0</b><br />
+
+--- request 2 ---
+<br />
+<b>Fatal error</b>:  Allowed memory size of 4194304 bytes exhausted (tried to allocate 1052672 bytes) in <b>Unknown</b> on line <b>0</b><br />
+
+--- request 3 ---
+<br />
+<b>Fatal error</b>:  Allowed memory size of 4194304 bytes exhausted (tried to allocate 1052672 bytes) in <b>Unknown</b> on line <b>0</b><br />
+
+
+# target still answering after bailouts (worker survives, state presumed corrupted — see GHSA CWE-416/824):
+pong

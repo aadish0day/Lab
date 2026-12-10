@@ -1,0 +1,44 @@
+
+=====================================================================
+PHP         : /tmp/php-fixed-bin/bin/php 
+PHP_SAPI    : cli
+PHP_VERSION : 8.4.27-dev
+ZEND_VERSION: 4.4.27-dev
+PHP_OS      : Darwin - Darwin device-51.home 25.6.0 Darwin Kernel Version 25.6.0: Thu Sep 17 21:28:47 PDT 2026; root:xnu-12377.161.15.701.19~1/RELEASE_ARM64_T8103 arm64
+INI actual  : /Users/samlabbe/workspace/default/php2shell-lab/php-fixed
+More .INIs  :  
+---------------------------------------------------------------------
+PHP         : /tmp/php-fixed-bin/bin/php-cgi 
+PHP_SAPI    : cgi-fcgi
+PHP_VERSION : 8.4.27-dev
+ZEND_VERSION: 4.4.27-dev
+PHP_OS      : Darwin - Darwin device-51.home 25.6.0 Darwin Kernel Version 25.6.0: Thu Sep 17 21:28:47 PDT 2026; root:xnu-12377.161.15.701.19~1/RELEASE_ARM64_T8103 arm64
+INI actual  : /Users/samlabbe/workspace/default/php2shell-lab/php-fixed
+More .INIs  : 
+--------------------------------------------------------------------- 
+CWD         : /Users/samlabbe/workspace/default/php2shell-lab/php-fixed
+Extra dirs  : 
+VALGRIND    : Not used
+=====================================================================
+Running selected tests.
+TEST 1/12 [tests/basic/oom_rfc1867_array_upload_name.phpt][1;32mPASS[0m rfc1867: a huge array upload field name doesn't reach the hard limit [tests/basic/oom_rfc1867_array_upload_name.phpt] 
+TEST 2/12 [tests/basic/oom_rfc1867_early_report.phpt][1;32mPASS[0m rfc1867: the soft limit is reported immediately after input parsing [tests/basic/oom_rfc1867_early_report.phpt] 
+TEST 3/12 [tests/basic/oom_rfc1867_field_name.phpt][1;32mPASS[0m rfc1867: a huge form field name doesn't reach the hard limit [tests/basic/oom_rfc1867_field_name.phpt] 
+TEST 4/12 [tests/basic/oom_rfc1867_files.phpt][1;32mPASS[0m rfc1867: a huge number of file parts doesn't reach the hard limit [tests/basic/oom_rfc1867_files.phpt] 
+TEST 5/12 [tests/basic/oom_rfc1867_files_registration.phpt][1;32mPASS[0m rfc1867: reaching the soft limit at each step of the $_FILES registration [tests/basic/oom_rfc1867_files_registration.phpt] 
+TEST 6/12 [tests/basic/oom_rfc1867_form_value.phpt][1;32mPASS[0m rfc1867: a huge form variable value doesn't reach the hard limit [tests/basic/oom_rfc1867_form_value.phpt] 
+TEST 7/12 [tests/basic/oom_rfc1867_header_continuation.phpt][1;32mPASS[0m rfc1867: a huge header value built from continuation lines doesn't reach the hard limit [tests/basic/oom_rfc1867_header_continuation.phpt] 
+TEST 8/12 [tests/basic/oom_rfc1867_header_count.phpt][1;32mPASS[0m rfc1867: a part with a huge number of headers doesn't reach the hard limit [tests/basic/oom_rfc1867_header_count.phpt] 
+TEST 9/12 [tests/basic/oom_rfc1867_long_header_line.phpt][1;32mPASS[0m rfc1867: a huge Content-Disposition line doesn't reach the hard limit [tests/basic/oom_rfc1867_long_header_line.phpt] 
+TEST 10/12 [tests/basic/oom_rfc1867_mb_encoding.phpt][1;33mSKIP[0m rfc1867: mbstring input conversion of a body part doesn't reach the hard limit [tests/basic/oom_rfc1867_mb_encoding.phpt] reason: mbstring not available
+TEST 11/12 [tests/basic/oom_rfc1867_post_vars.phpt][1;32mPASS[0m rfc1867: a huge number of form variables doesn't reach the hard limit [tests/basic/oom_rfc1867_post_vars.phpt] 
+TEST 12/12 [tests/basic/oom_rfc1867_upload_progress.phpt][1;32mPASS[0m rfc1867: the session upload progress handler doesn't reach the hard limit [tests/basic/oom_rfc1867_upload_progress.phpt] 
+=====================================================================
+Number of tests :    12                11
+Tests skipped   :     1 (  8.3%) --------
+Tests warned    :     0 (  0.0%) (  0.0%)
+Tests failed    :     0 (  0.0%) (  0.0%)
+Tests passed    :    11 ( 91.7%) (100.0%)
+---------------------------------------------------------------------
+Time taken      : 6.224 seconds
+=====================================================================

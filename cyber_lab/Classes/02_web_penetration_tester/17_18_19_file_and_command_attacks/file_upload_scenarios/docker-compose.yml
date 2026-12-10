@@ -1,0 +1,12 @@
+version: '3'
+services:
+  web:
+    container_name: file_upload_vulnerabilities
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+       - ./.docker/000-default.conf:/etc/apache2/sites-available/000-default.conf
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:10022:80"
+    image: moeinfatehi/file_upload_vulnerabilities:latest

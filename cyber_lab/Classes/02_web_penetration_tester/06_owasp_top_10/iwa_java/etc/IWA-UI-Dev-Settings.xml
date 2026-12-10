@@ -1,0 +1,1992 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScanSettings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="113" type="SPI.Scanners.Web.Configuration.Data.ScanSettingsData" assembly="SPI.Scanners.Web.Settings" fips="true" xmlns="http://spidynamics.com/schemas/scanner/1.0">
+  <DebugSessionRegexSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+    <RegexOptions>Compiled</RegexOptions>
+    <AggregatePatterns>false</AggregatePatterns>
+    <RegexList />
+  </DebugSessionRegexSet>
+  <DebugSessionSeparateLog>false</DebugSessionSeparateLog>
+  <Alerts version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+    <ExcessiveRedundantContent version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSourceSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>50</MinimumSampleCount>
+      <ThresholdValue>0.5</ThresholdValue>
+      <TestIntervalSeconds>60</TestIntervalSeconds>
+      <ActiveIntervalSeconds>600</ActiveIntervalSeconds>
+    </ExcessiveRedundantContent>
+    <ExcessiveLogin version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSourceSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>100</MinimumSampleCount>
+      <ThresholdValue>0.05</ThresholdValue>
+      <TestIntervalSeconds>60</TestIntervalSeconds>
+      <ActiveIntervalSeconds>600</ActiveIntervalSeconds>
+    </ExcessiveLogin>
+    <ResponseTime version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSourceSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>50</MinimumSampleCount>
+      <ThresholdValue>500</ThresholdValue>
+      <TestIntervalSeconds>60</TestIntervalSeconds>
+      <ActiveIntervalSeconds>600</ActiveIntervalSeconds>
+    </ResponseTime>
+    <WafDetected version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertWafDetectedSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>1</MinimumSampleCount>
+      <ThresholdValue>1</ThresholdValue>
+      <TestIntervalSeconds>60</TestIntervalSeconds>
+      <ActiveIntervalSeconds>0</ActiveIntervalSeconds>
+      <WafSignatures>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>Nginx WAF</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[BODY]The\s+server\s+cannot\s+or\s+willsnot\s+process\s+the\s+request</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>F5 WAF</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[STATUSCODE](3|4|5)[0-9]{2}$ AND [BODY]illegal\s+response\s+code\s+in\s+HTTP\s+request</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>AWS WAF</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[STATUSCODE](3|4|5)[0-9]{2}$ AND [HEADERS]x-amzn-RequestId AND [HEADERS]application/json</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>Azure</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[STATUSCODE](3|4|5)[0-9]{2}$ AND [BODY]The\s+request\s+is\s+blocked</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>Incapsula</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[BODY]Incapsula\s+incident\s+id</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+        <WafSignatureData version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.WafSignatureData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+          <Message>misc</Message>
+          <CustomSignatures>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[BODY](?:[0-9]{1,3}\.){3}[0-9]{1,3}\s+has\s+been\s+(blocked|banned)</Signature>
+            </CustomSignatureData>
+            <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+              <CustomSignatureType>SpiRegex</CustomSignatureType>
+              <Signature>[STATUSCODE](3|4|5)[0-9]{2} AND [BODY]Application\s+Firewall</Signature>
+            </CustomSignatureData>
+          </CustomSignatures>
+        </WafSignatureData>
+      </WafSignatures>
+    </WafDetected>
+    <AutoDetectStateFail version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSourceSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="true">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>1</MinimumSampleCount>
+      <ThresholdValue>0</ThresholdValue>
+      <TestIntervalSeconds>180</TestIntervalSeconds>
+      <ActiveIntervalSeconds>0</ActiveIntervalSeconds>
+    </AutoDetectStateFail>
+    <ResponseStateRulesFail version="1" type="SPI.Scanners.Web.Framework.Interfaces.Alerts.AlertSourceSettingsData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="true">
+      <IsEnabled>true</IsEnabled>
+      <MinimumSampleCount>1</MinimumSampleCount>
+      <ThresholdValue>0</ThresholdValue>
+      <TestIntervalSeconds>999999</TestIntervalSeconds>
+      <ActiveIntervalSeconds>0</ActiveIntervalSeconds>
+    </ResponseStateRulesFail>
+  </Alerts>
+  <DisabledTriggeredMacroTests>None</DisabledTriggeredMacroTests>
+  <EnabledTriggeredMacroTests>DefaultEnabled</EnabledTriggeredMacroTests>
+  <VisibleTriggeredMacroTests>DefaultVisible</VisibleTriggeredMacroTests>
+  <StopScanTriggeredMacroTests>DefaultStopScan</StopScanTriggeredMacroTests>
+  <IsMacroTestOnly>false</IsMacroTestOnly>
+  <RescanScanID>00000000-0000-0000-0000-000000000000</RescanScanID>
+  <ReuseScanOptions>None</ReuseScanOptions>
+  <ReuseScanID>00000000-0000-0000-0000-000000000000</ReuseScanID>
+  <ReuseRetestSessionCheckFoundIDList />
+  <ReuseRetestDebugSessionCheckFoundIDList />
+  <ReuseRetestDebugLogSessionCheckFoundIDList />
+  <ReuseRetestDebugSessionIDList />
+  <EnableDBHashManagerCache>false</EnableDBHashManagerCache>
+  <ExternalScanIDList />
+  <ParameterValueIsNameIfEmpty>false</ParameterValueIsNameIfEmpty>
+  <ScanStatisticsSettings1901>
+    <Enable>true</Enable>
+    <EnableRealTime>true</EnableRealTime>
+    <EnableNonZeroService>true</EnableNonZeroService>
+    <ThreadCount>5</ThreadCount>
+    <SubSystems>
+      <SubSystem>AnyOrAll</SubSystem>
+    </SubSystems>
+    <SmartModes>
+      <SmartMode>AnyOrAll</SmartMode>
+    </SmartModes>
+    <Thread1Types>
+      <ThreadType>UnknownOrNone</ThreadType>
+    </Thread1Types>
+    <Thread2Types>
+      <ThreadType>UnknownOrNone</ThreadType>
+    </Thread2Types>
+    <Regions>
+      <Region>UnknownOrNone</Region>
+    </Regions>
+    <SubRegions>
+      <SubRegion>AuditorIAuditCapableSendSessionAttacks</SubRegion>
+      <SubRegion>AuditorIAuditCapableProcessAttack</SubRegion>
+    </SubRegions>
+    <Services>
+      <Service>AnyOrAll</Service>
+    </Services>
+    <TrackSessionID1>true</TrackSessionID1>
+    <TrackSessionID2>false</TrackSessionID2>
+    <TrackEngineID1>true</TrackEngineID1>
+    <TrackEngineID2>false</TrackEngineID2>
+  </ScanStatisticsSettings1901>
+  <SessionCycleCheckOption>Never</SessionCycleCheckOption>
+  <SessionCycleRepairFlag>false</SessionCycleRepairFlag>
+  <SessionQueryBatchSize>10000</SessionQueryBatchSize>
+  <HashRequestFilterList />
+  <Overlays>
+    <string>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;Overlay&gt;
+  &lt;name&gt;Crawl Coverage -- Default&lt;/name&gt;
+  &lt;description&gt;Crawl Coverage -- Default&lt;/description&gt;
+  &lt;OverlayOperations&gt;
+    &lt;ScanSettings xmlns="http://spidynamics.com/schemas/scanner/1.0"&gt;
+      &lt;Crawl&gt;
+        &lt;DistanceEngine&gt;
+          &lt;Enable mode="Add"&gt;false&lt;/Enable&gt;
+        &lt;/DistanceEngine&gt;
+        &lt;WebForms&gt;
+          &lt;MaxSubmitCount mode="Add"&gt;3&lt;/MaxSubmitCount&gt;
+        &lt;/WebForms&gt;
+        &lt;MaxURLHitCount mode="Add"&gt;5&lt;/MaxURLHitCount&gt;
+        &lt;DynamicFormsPerSessionLimit mode="Add"&gt;-1&lt;/DynamicFormsPerSessionLimit&gt;
+        &lt;IncludeParametersInHitCount mode="Add"&gt;true&lt;/IncludeParametersInHitCount&gt;
+      &lt;/Crawl&gt;
+      &lt;CreateDomSessions mode="Add"&gt;false&lt;/CreateDomSessions&gt;
+      &lt;MaxScriptEventsPerPage mode="Add"&gt;1000&lt;/MaxScriptEventsPerPage&gt;
+    &lt;/ScanSettings&gt;
+  &lt;/OverlayOperations&gt;
+  &lt;InverseOperations&gt;
+    &lt;ScanSettings xmlns="http://spidynamics.com/schemas/scanner/1.0"&gt;
+      &lt;Crawl&gt;
+        &lt;DistanceEngine&gt;
+          &lt;Enable mode="Add"&gt;false&lt;/Enable&gt;
+        &lt;/DistanceEngine&gt;
+        &lt;WebForms&gt;
+          &lt;MaxSubmitCount mode="Add"&gt;3&lt;/MaxSubmitCount&gt;
+        &lt;/WebForms&gt;
+        &lt;MaxURLHitCount mode="Add"&gt;5&lt;/MaxURLHitCount&gt;
+        &lt;DynamicFormsPerSessionLimit mode="Add"&gt;-1&lt;/DynamicFormsPerSessionLimit&gt;
+        &lt;IncludeParametersInHitCount mode="Add"&gt;true&lt;/IncludeParametersInHitCount&gt;
+      &lt;/Crawl&gt;
+      &lt;CreateDomSessions mode="Add"&gt;false&lt;/CreateDomSessions&gt;
+      &lt;MaxScriptEventsPerPage mode="Add"&gt;1000&lt;/MaxScriptEventsPerPage&gt;
+    &lt;/ScanSettings&gt;
+  &lt;/InverseOperations&gt;
+&lt;/Overlay&gt;</string>
+  </Overlays>
+  <ViewModelBehavior />
+  <GuidedSetupConfiguration>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;StateDictionary xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;Entries&gt;
+    &lt;StateDictionaryEntry&gt;
+      &lt;Key&gt;StartURLTaskViewModel&lt;/Key&gt;
+      &lt;Wrapper&gt;
+        &lt;Type&gt;HP.ASC.GuidedSetup.Controls.TaskState&lt;/Type&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;TaskState xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;IsCompleted&gt;true&lt;/IsCompleted&gt;
+  &lt;AlertCount&gt;0&lt;/AlertCount&gt;
+  &lt;HiddenPages /&gt;
+  &lt;PageEntries&gt;
+    &lt;string&gt;StartUrlDescriptionPageEntryViewModel&lt;/string&gt;
+    &lt;string&gt;StartUrlBrowserPageEntryViewModel&lt;/string&gt;
+  &lt;/PageEntries&gt;
+  &lt;PageEntryQueue /&gt;
+  &lt;WorkspaceQueue /&gt;
+&lt;/TaskState&gt;]]&gt;&lt;/Wrapper&gt;
+    &lt;/StateDictionaryEntry&gt;
+    &lt;StateDictionaryEntry&gt;
+      &lt;Key&gt;ApplicationAuthenticationTaskViewModel&lt;/Key&gt;
+      &lt;Wrapper&gt;
+        &lt;Type&gt;HP.ASC.GuidedSetup.Controls.TaskState&lt;/Type&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;TaskState xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;IsCompleted&gt;true&lt;/IsCompleted&gt;
+  &lt;AlertCount&gt;0&lt;/AlertCount&gt;
+  &lt;HiddenPages /&gt;
+  &lt;PageEntries&gt;
+    &lt;string&gt;ApplicationAuthenticationDescriptionPageEntryViewModel&lt;/string&gt;
+  &lt;/PageEntries&gt;
+  &lt;PageEntryQueue /&gt;
+  &lt;WorkspaceQueue /&gt;
+&lt;/TaskState&gt;]]&gt;&lt;/Wrapper&gt;
+    &lt;/StateDictionaryEntry&gt;
+    &lt;StateDictionaryEntry&gt;
+      &lt;Key&gt;ActiveLearningTaskViewModel&lt;/Key&gt;
+      &lt;Wrapper&gt;
+        &lt;Type&gt;HP.ASC.GuidedSetup.Controls.TaskState&lt;/Type&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;TaskState xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;IsCompleted&gt;true&lt;/IsCompleted&gt;
+  &lt;AlertCount&gt;0&lt;/AlertCount&gt;
+  &lt;HiddenPages /&gt;
+  &lt;PageEntries&gt;
+    &lt;string&gt;ActiveLearningDescriptionPageEntryViewModel&lt;/string&gt;
+  &lt;/PageEntries&gt;
+  &lt;PageEntryQueue /&gt;
+  &lt;WorkspaceQueue /&gt;
+&lt;/TaskState&gt;]]&gt;&lt;/Wrapper&gt;
+    &lt;/StateDictionaryEntry&gt;
+    &lt;StateDictionaryEntry&gt;
+      &lt;Key&gt;SettingsTaskViewModel&lt;/Key&gt;
+      &lt;Wrapper&gt;
+        &lt;Type&gt;HP.ASC.GuidedSetup.Controls.TaskState&lt;/Type&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;TaskState xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;IsCompleted&gt;false&lt;/IsCompleted&gt;
+  &lt;AlertCount&gt;0&lt;/AlertCount&gt;
+  &lt;HiddenPages /&gt;
+  &lt;PageEntries&gt;
+    &lt;string&gt;SettingsDescriptionPageEntryViewModel&lt;/string&gt;
+    &lt;string&gt;SummaryPageEntryViewModel&lt;/string&gt;
+  &lt;/PageEntries&gt;
+  &lt;PageEntryQueue /&gt;
+  &lt;WorkspaceQueue /&gt;
+&lt;/TaskState&gt;]]&gt;&lt;/Wrapper&gt;
+    &lt;/StateDictionaryEntry&gt;
+    &lt;StateDictionaryEntry&gt;
+      &lt;Key&gt;ScanSettingsViewModel&lt;/Key&gt;
+      &lt;Wrapper&gt;
+        &lt;Type&gt;HP.ASC.GuidedSetup.Interfaces.ScanSettingsViewModelState&lt;/Type&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;ScanSettingsViewModelState xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;ImportFalsePositivesEnabled&gt;false&lt;/ImportFalsePositivesEnabled&gt;
+  &lt;LaunchWebProxy&gt;false&lt;/LaunchWebProxy&gt;
+  &lt;ValidatedStartURL&gt;http://localhost:8888/&lt;/ValidatedStartURL&gt;
+  &lt;RequiresLoginMacro&gt;true&lt;/RequiresLoginMacro&gt;
+  &lt;StartURLResponseSucceeded&gt;true&lt;/StartURLResponseSucceeded&gt;
+&lt;/ScanSettingsViewModelState&gt;]]&gt;&lt;/Wrapper&gt;
+    &lt;/StateDictionaryEntry&gt;
+  &lt;/Entries&gt;
+&lt;/StateDictionary&gt;</GuidedSetupConfiguration>
+  <IsGuidedSetupEditing>true</IsGuidedSetupEditing>
+  <EnableSaveSessionParameters>true</EnableSaveSessionParameters>
+  <EnableSessionCorrelationIDs>true</EnableSessionCorrelationIDs>
+  <EnableSessionCheckFoundCorrelationIDs>true</EnableSessionCheckFoundCorrelationIDs>
+  <SaveCorrelationIDHashString>false</SaveCorrelationIDHashString>
+  <DefaultCorrelationProviderIdsDirtyFlag>true</DefaultCorrelationProviderIdsDirtyFlag>
+  <DefaultCorrelationProviderIds version="1" type="SPI.Configuration.Data.GuidLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+    <LookupList>
+      <guid>82767ad9-1909-40fd-bae0-76fe828c4e1d</guid>
+      <guid>09857cf3-6b5e-454f-9efc-23cb81404897</guid>
+      <guid>eae9476b-1934-49e2-aa5e-2a3a640945e9</guid>
+      <guid>29cd8daa-15f5-46f7-a4ad-fb9938e47bb7</guid>
+    </LookupList>
+  </DefaultCorrelationProviderIds>
+  <EnabledIVulnerabilityFilterIds version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+    <IgnoreCase>true</IgnoreCase>
+    <LookupList>
+      <string>307949DB-86D4-4816-B825-12B0B95F0E98</string>
+      <string>2BC1ABDF-BC06-439c-86D2-35EF74BB9072</string>
+      <string>68CE38B9-1B2A-4EC6-97EE-228CE5025641</string>
+      <string>09857cf3-6b5e-454f-9efc-23cb81404897</string>
+    </LookupList>
+  </EnabledIVulnerabilityFilterIds>
+  <SendErrorLogEventsToScanLog>true</SendErrorLogEventsToScanLog>
+  <LaunchDebuggerOnLogEvent>false</LaunchDebuggerOnLogEvent>
+  <LaunchDebuggerOnResponseSetSessionIDMatch />
+  <LaunchDebuggerOnSaveSessionIDMatch />
+  <LaunchDebuggerOnReadSessionIDMatch />
+  <LaunchDebuggerOnSessionIDSetMatch />
+  <LaunchDebuggerOnSessionIDMergeMatch />
+  <LaunchDebuggerOnSessionMerge>false</LaunchDebuggerOnSessionMerge>
+  <ScanTypeValue>Normal</ScanTypeValue>
+  <CrawlerId>00000000-0000-0000-0000-0000000000bf</CrawlerId>
+  <EnableServerAnalysisServerTypeDetection>true</EnableServerAnalysisServerTypeDetection>
+  <EnableLegacyServerTypeDetection>true</EnableLegacyServerTypeDetection>
+  <EnableSmartAssessment>true</EnableSmartAssessment>
+  <EnableTrafficMonitor>false</EnableTrafficMonitor>
+  <EnableSimHash>false</EnableSimHash>
+  <EncryptTrafficMonitor>true</EncryptTrafficMonitor>
+  <X_EnableUrlContentResolver>false</X_EnableUrlContentResolver>
+  <PostmanScan>false</PostmanScan>
+  <PostmanCorrelationIDsExcludeAudit />
+  <PostmanAuthentication version="1" type="SPI.Net.StateRequestor.Configuration.Data.PostmanAuthenticationData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <AuthType>None</AuthType>
+    <TokenType>None</TokenType>
+    <TokenSubtype>None</TokenSubtype>
+    <TokenResponseSubtype>None</TokenResponseSubtype>
+    <DynamicLoginCorrelationIDs />
+  </PostmanAuthentication>
+  <PostmanEnvironment version="1" type="SPI.Net.StateRequestor.Configuration.Data.PostmanEnvironmentData" assembly="SPI.Net.StateRequestor.Configuration" fips="false" />
+  <PostmanGlobals version="1" type="SPI.Net.StateRequestor.Configuration.Data.PostmanGlobalsData" assembly="SPI.Net.StateRequestor.Configuration" fips="true" />
+  <StartParameters version="1" type="SPI.Scanners.Web.Configuration.Data.StartParametersData" assembly="SPI.Scanners.Web.Framework.FrameworkInterfaces" fips="false">
+    <StartOption>Url</StartOption>
+    <StartSessionState>Crawl</StartSessionState>
+    <StartUrlXmlDocument />
+    <StartUrlXmlDocumentFilePath />
+    <StartUrl>http://localhost:8888/</StartUrl>
+    <SimplifiedRestrictToFolderOptions>None</SimplifiedRestrictToFolderOptions>
+    <MacroName />
+    <WorkflowMacros />
+    <ScanName>Site: http://localhost:8888/</ScanName>
+    <ApiDefinitionPath />
+    <ApiType>None</ApiType>
+  </StartParameters>
+  <ScanStrategy>ConcurrentCrawlAudit</ScanStrategy>
+  <UsePolicyFile>false</UsePolicyFile>
+  <PolicyPath />
+  <ScanSettingsPath>C:\Source\IWA\etc\IWA-UI-Dev-Settings.xml</ScanSettingsPath>
+  <PolicyID>cb72a7c2-9207-4ee7-94d0-edd14a47c15c</PolicyID>
+  <PathTruncationCrawlDisabled>false</PathTruncationCrawlDisabled>
+  <RecursionDepthLimit>2</RecursionDepthLimit>
+  <ConnectionSettings version="1" type="SPI.Scanners.Web.Configuration.Data.ScanConnectionSettingsData" assembly="SPI.Scanners.Web.Settings" fips="true">
+    <ServerInstance>localhost</ServerInstance>
+    <ConnectionMode>SQLServer</ConnectionMode>
+    <ConnectionStringEncrypted>__FIPS__xeNdS3XxCQVJ8B4XE3+jxHrrfvwtK261BQPqcsjss5ltgXcTpd04E6e362yqX8tq3N/u7vf0kegFmohdvUorwgBO13rln3ciATgdZjP35hZFQJsJdoT34CcOURw2wZpr45B9RB5epFM2qyNT4J7w+/tgztmnMPx4xiBr0UTkdYI=</ConnectionStringEncrypted>
+    <ProfileName />
+  </ConnectionSettings>
+  <LaunchDebuggerOnRequestMemoHeaderRegexMatchList />
+  <AllowedMimeTypes version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+    <IgnoreCase>true</IgnoreCase>
+    <LookupList>
+      <string>text/plain</string>
+      <string>text/html</string>
+      <string>text/xml</string>
+      <string>application/xml</string>
+      <string>application/atom+xml</string>
+      <string>application/rss+xml</string>
+      <string>application/javascript</string>
+      <string>application/json</string>
+    </LookupList>
+  </AllowedMimeTypes>
+  <LogoutSignatures version="1" type="SPI.Net.StateRequestor.Configuration.Data.LogoutSignaturesData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <PosNegLogoutSignature version="1" type="SPI.Net.StateRequestor.Configuration.Data.PosNegLogoutSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+      <MatchPercentPositiveList>70</MatchPercentPositiveList>
+      <MatchPercentNegativeList>70</MatchPercentNegativeList>
+      <UseAmbiguityResolverUrlIfDefined>true</UseAmbiguityResolverUrlIfDefined>
+    </PosNegLogoutSignature>
+    <UmbrellaLogoutSignature version="1" type="SPI.Net.StateRequestor.Configuration.Data.UmbrellaLogoutSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+      <NumUncertaintyCount>15</NumUncertaintyCount>
+      <LoggedOutRegexes>
+        <string>(?i)\blog\s*in\b</string>
+        <string>(?i)\bsign\s*in\b</string>
+      </LoggedOutRegexes>
+      <LoggedInRegexes>
+        <string>(?i)\blog\s*out\b</string>
+        <string>(?i)\bsign\s*out\b</string>
+      </LoggedInRegexes>
+      <NumWellKnownRequestRetries>3</NumWellKnownRequestRetries>
+    </UmbrellaLogoutSignature>
+    <FortifyLogoutSignature version="1" type="SPI.Net.StateRequestor.Configuration.Data.FortifyLogoutSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+      <SignatureUse>Automatic</SignatureUse>
+    </FortifyLogoutSignature>
+  </LogoutSignatures>
+  <FileNotFoundChecker version="1" type="SPI.Net.StateRequestor.Configuration.Data.FileNotFoundCheckerData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <EnableHttpStatusCodeChecking>true</EnableHttpStatusCodeChecking>
+    <HttpNotFoundStatusCodes version="1" type="SPI.Configuration.Data.StatusCodeRangesData" assembly="SPI.Configuration.Settings" fips="false">
+      <List>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>400</Begin>
+          <End>400</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>404</Begin>
+          <End>404</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>409</Begin>
+          <End>409</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>414</Begin>
+          <End>414</End>
+        </StatusCodeRangeData>
+      </List>
+    </HttpNotFoundStatusCodes>
+    <HttpFoundStatusCodes version="1" type="SPI.Configuration.Data.StatusCodeRangesData" assembly="SPI.Configuration.Settings" fips="false">
+      <List>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>100</Begin>
+          <End>199</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>201</Begin>
+          <End>299</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>501</Begin>
+          <End>599</End>
+        </StatusCodeRangeData>
+      </List>
+    </HttpFoundStatusCodes>
+    <EnableCustomSignatureChecking>true</EnableCustomSignatureChecking>
+    <CustomSignatures>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>404 Not Found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>404 - Not Found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>404 Error</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>404 - Object Not Found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>404 - File not found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>Page Not Found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>Document Not Found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>could not locate the page you requested</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>the file you requested has moved or does not exist on our system</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>the page you're trying to reach is temporarily unavailable</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>The document you requested does not exist on this server</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>The page you're looking for is either temporarily unavailable or no longer exists</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>The file you have requested is no longer available</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>The page you requested cannot be found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>the page you requested was not found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>page that no longer exists</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Text</CustomSignatureType>
+        <Signature>page cannot be found</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Regex</CustomSignatureType>
+        <Signature>The\ssystem\scannot\sfind\sthe\s(?:file|path)\sspecified</Signature>
+      </CustomSignatureData>
+      <CustomSignatureData version="1" type="SPI.Net.StateRequestor.Configuration.Data.CustomSignatureData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+        <CustomSignatureType>Regex</CustomSignatureType>
+        <Signature>The requested URL .*? was not found on this server</Signature>
+      </CustomSignatureData>
+    </CustomSignatures>
+    <EnableAutoDetectChecking>true</EnableAutoDetectChecking>
+    <AutoDetectCheckingMatchRatio>0.9</AutoDetectCheckingMatchRatio>
+    <MaxResponseSizeBytes>200000</MaxResponseSizeBytes>
+    <MaxFileNotFoundCacheSizeBytes>5242880</MaxFileNotFoundCacheSizeBytes>
+  </FileNotFoundChecker>
+  <StatusCodeLimits version="1" type="SPI.Net.StateRequestor.Configuration.Data.StatusCodeLimitsData" assembly="SPI.Net.StateRequestor.Configuration" fips="true">
+    <EnableFlag>false</EnableFlag>
+    <Limits />
+  </StatusCodeLimits>
+  <ConnectivityDetection version="1" type="SPI.Net.StateRequestor.Configuration.Data.ConnectivityDetectionData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <EnableFlag>true</EnableFlag>
+    <MaxConsequtiveServerRequestAbortCount>75</MaxConsequtiveServerRequestAbortCount>
+    <MaxConsequtiveGlobalRequestAbortCount>150</MaxConsequtiveGlobalRequestAbortCount>
+    <MaxTotalServerRequestAbortCount>0</MaxTotalServerRequestAbortCount>
+    <MaxTotalGlobalRequestAbortCount>350</MaxTotalGlobalRequestAbortCount>
+    <FailIfFirstRequestFails>true</FailIfFirstRequestFails>
+    <FailureHttpStatusCodes version="1" type="SPI.Configuration.Data.StatusCodeRangesData" assembly="SPI.Configuration.Settings" fips="false">
+      <List>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>404</Begin>
+          <End>404</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>407</Begin>
+          <End>407</End>
+        </StatusCodeRangeData>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>502</Begin>
+          <End>502</End>
+        </StatusCodeRangeData>
+      </List>
+    </FailureHttpStatusCodes>
+    <IgnoreRequestorStatusCodes version="1" type="SPI.Configuration.Data.IntegerCollectionData" assembly="SPI.Configuration.Settings" fips="false">
+      <List />
+    </IgnoreRequestorStatusCodes>
+  </ConnectivityDetection>
+  <Filters version="1" type="SPI.Scanners.Web.Configuration.Data.FiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <SuppressMemoHeadersMatchList />
+    <RequestFilterList />
+    <ResponseFilterList />
+  </Filters>
+  <Authentication version="1" type="SPI.Configuration.Data.AuthenticationData" assembly="SPI.Configuration.Settings" fips="false">
+    <AuthType>None</AuthType>
+    <UserNameEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</UserNameEncrypted>
+    <PasswordEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</PasswordEncrypted>
+    <ClientCertificateInfo version="1" type="SPI.Configuration.Data.ClientCertificateInfoData" assembly="SPI.Configuration.Settings" fips="false">
+      <Enabled>false</Enabled>
+      <CurrentUserOnly>false</CurrentUserOnly>
+      <StoreName />
+      <SerialNumber />
+      <Thumbprint />
+      <HasPrivateKey>false</HasPrivateKey>
+      <IsPrivateKeyExportable>false</IsPrivateKeyExportable>
+      <IsPrivateKeyFromDevice>false</IsPrivateKeyFromDevice>
+      <StoreLocation />
+    </ClientCertificateInfo>
+    <OAuthConfig version="1" type="SPI.Configuration.Data.OAuthConfigData" assembly="SPI.Configuration.Settings" fips="true">
+      <Parameters />
+    </OAuthConfig>
+  </Authentication>
+  <AutoGenUserNameEncrypted />
+  <AutoGenPasswordEncrypted />
+  <AutoGenUrl />
+  <SmartCredentialsUserNameEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</SmartCredentialsUserNameEncrypted>
+  <SmartCredentialsPasswordEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</SmartCredentialsPasswordEncrypted>
+  <SiteLoginParameters />
+  <ThreadSiteLoginParameters />
+  <UseThreadSiteLogin>false</UseThreadSiteLogin>
+  <WebMacros version="1" type="SPI.Net.StateRequestor.Configuration.Data.WebMacrosData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <WebMacroEntryList>
+      <WebMacroEntryData version="1" type="SPI.Net.StateRequestor.Configuration.Data.WebMacroEntryData" assembly="SPI.Net.StateRequestor.Configuration" fips="true">
+        <EnableFlag>true</EnableFlag>
+        <IsEmpty>false</IsEmpty>
+        <WebMacroParse>
+          <AutoGenUrl />
+          <AutoGenUserName />
+          <AutoGenPasswordEncrypted />
+          <Encrypted>true</Encrypted>
+          <Compressed>false</Compressed>
+          <Text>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</Text>
+        </WebMacroParse>
+        <Name>IWA-UI-Dev-Login</Name>
+      </WebMacroEntryData>
+    </WebMacroEntryList>
+    <SeedMacros />
+    <StartupMacros />
+    <TriggeredMacros>
+      <string>IWA-UI-Dev-Login</string>
+    </TriggeredMacros>
+    <EventBasedStartupMacros />
+    <EnableLogoutDetection>true</EnableLogoutDetection>
+  </WebMacros>
+  <SslProtocols>Ssl3 Tls Tls11 Tls12</SslProtocols>
+  <Proxies version="1" type="SPI.Configuration.Data.ProxiesData" assembly="SPI.Configuration.Settings" fips="false">
+    <ProxyMode>UseIESettings</ProxyMode>
+    <CacheProxyInfo>true</CacheProxyInfo>
+    <PacFileURL />
+    <HTTPProxy version="1" type="SPI.Configuration.Data.ProxyData" assembly="SPI.Configuration.Settings" fips="false">
+      <EnableFlag>false</EnableFlag>
+      <ProxyType>Standard</ProxyType>
+      <Server />
+      <Port>0</Port>
+      <UserNameEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</UserNameEncrypted>
+      <PasswordEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</PasswordEncrypted>
+      <EnableBypassProxyHostsFlag>false</EnableBypassProxyHostsFlag>
+      <EnableLocalHostResolution>false</EnableLocalHostResolution>
+      <BypassProxyHosts />
+      <ProxyAuthType>None</ProxyAuthType>
+    </HTTPProxy>
+    <HTTPSProxy version="1" type="SPI.Configuration.Data.ProxyData" assembly="SPI.Configuration.Settings" fips="false">
+      <EnableFlag>false</EnableFlag>
+      <ProxyType>Standard</ProxyType>
+      <Server />
+      <Port>0</Port>
+      <UserNameEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</UserNameEncrypted>
+      <PasswordEncrypted>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</PasswordEncrypted>
+      <EnableBypassProxyHostsFlag>false</EnableBypassProxyHostsFlag>
+      <EnableLocalHostResolution>false</EnableLocalHostResolution>
+      <BypassProxyHosts />
+      <ProxyAuthType>None</ProxyAuthType>
+    </HTTPSProxy>
+    <ProxyRequestFailureHttpStatusCodes version="1" type="SPI.Configuration.Data.StatusCodeRangesData" assembly="SPI.Configuration.Settings" fips="false">
+      <List>
+        <StatusCodeRangeData version="1" type="SPI.Configuration.Data.StatusCodeRangeData" assembly="SPI.Configuration.Settings" fips="false">
+          <Begin>502</Begin>
+          <End>502</End>
+        </StatusCodeRangeData>
+      </List>
+    </ProxyRequestFailureHttpStatusCodes>
+  </Proxies>
+  <X_EnableKnownRedirectFnfDetection>true</X_EnableKnownRedirectFnfDetection>
+  <AddMemoHeader>true</AddMemoHeader>
+  <RequestHeaders version="1" type="SPI.Net.StateRequestor.Configuration.Data.RequestHeadersData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <IncludeHostHeaderFlag>true</IncludeHostHeaderFlag>
+    <CustomHeaders>
+      <string>Accept: */*</string>
+      <string>Pragma: no-cache</string>
+      <string>Accept-Encoding: gzip, deflate</string>
+      <string>User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:110.0) Gecko/20100101 Firefox/110.0</string>
+    </CustomHeaders>
+    <IncludeRefererHeaderFlag>true</IncludeRefererHeaderFlag>
+  </RequestHeaders>
+  <CompressResponse>true</CompressResponse>
+  <MaxResponseSizeBytes>1024000</MaxResponseSizeBytes>
+  <MaxRequestRetryCount>1</MaxRequestRetryCount>
+  <RequestTimeoutSeconds>20</RequestTimeoutSeconds>
+  <MaxRequestRecursionDepth>10</MaxRequestRecursionDepth>
+  <RunScriptLoadToDetermineRedirect>false</RunScriptLoadToDetermineRedirect>
+  <DisableForceScriptRedirect>false</DisableForceScriptRedirect>
+  <StateRequestor version="1" type="SPI.Net.StateRequestor.Configuration.Data.StateRequestorData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+    <ThreadCount>0</ThreadCount>
+    <MaxStackSize>0</MaxStackSize>
+    <ShareThreadState>false</ShareThreadState>
+    <QueueSize>5</QueueSize>
+  </StateRequestor>
+  <SystemSessionSaveFlags version="1" type="SPI.Scanners.Web.Configuration.Data.SystemSessionSaveFlagsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <FileNotFoundAttackSessions>false</FileNotFoundAttackSessions>
+    <NonVulnerableAttackSessions>false</NonVulnerableAttackSessions>
+    <SaveDuplicateSessions>true</SaveDuplicateSessions>
+    <FileNotFoundProbe>false</FileNotFoundProbe>
+  </SystemSessionSaveFlags>
+  <StateManagement version="1" type="SPI.Configuration.Data.StateManagementData" assembly="SPI.Configuration.Settings" fips="false">
+    <StateManagerLockTimoutErrorMS>60000</StateManagerLockTimoutErrorMS>
+    <LogLogoutMatchRequestResponse>false</LogLogoutMatchRequestResponse>
+    <EnableLogoutTestResponse>false</EnableLogoutTestResponse>
+    <EnableLogoutTestProbe>false</EnableLogoutTestProbe>
+    <EnableResponseStateManagement>true</EnableResponseStateManagement>
+    <EnableUrlStateManagement>true</EnableUrlStateManagement>
+    <EnableParameterStateManagement>true</EnableParameterStateManagement>
+    <InitialCookies>
+      <string>CustomCookie=WebInspect;path=/</string>
+    </InitialCookies>
+    <StatefulQueryParamNames />
+    <StatefulCustomParamNames />
+    <StatefulPostParamNames />
+    <StatefulQueryParamRegexes />
+    <StatefulCustomParamRegexes />
+    <StatefulPostParamRegexes />
+    <StatelessCookieParamNames />
+    <StatefulParamValueRegexes />
+    <StatefulParamOrigins />
+    <EnableUrlStatePatterns>false</EnableUrlStatePatterns>
+    <UrlStatePatterns>
+      <KeyPairOfStringString>
+        <Key>\([^\(\)]{24}\)</Key>
+        <Value>ASP.NET 1.1 cookieless session IDs</Value>
+      </KeyPairOfStringString>
+      <KeyPairOfStringString>
+        <Key>\(([SFA]\([^\(\)]*\)){1,3}\)</Key>
+        <Value>ASP.NET 2.0 cookieless session IDs and forms authentication</Value>
+      </KeyPairOfStringString>
+      <KeyPairOfStringString>
+        <Key>;?jsessionid=(?:.)*?(?=[\?&amp;\r\n;\/]|$)</Key>
+        <Value />
+      </KeyPairOfStringString>
+    </UrlStatePatterns>
+    <EnableResponseStatePatterns>false</EnableResponseStatePatterns>
+    <EnableAutomaticResponseState>true</EnableAutomaticResponseState>
+    <ResponseStatePatternsCrossHost>true</ResponseStatePatternsCrossHost>
+    <ResponseStatePatterns />
+    <ResetStateOnLogoutDetection>true</ResetStateOnLogoutDetection>
+    <UserDefinedCSRFRegexes />
+  </StateManagement>
+  <ResourceParams />
+  <ParamsExcludedFromSessionHash>
+    <string>__VIEWSTATE</string>
+    <string>__EVENTVALIDATION</string>
+    <string>__PREVIOUSPAGE</string>
+  </ParamsExcludedFromSessionHash>
+  <ScanIterationLimit>0</ScanIterationLimit>
+  <CaseSensitiveURLs>false</CaseSensitiveURLs>
+  <DefaultEncoding>windows-1252</DefaultEncoding>
+  <EnableCSRFDiscovery>false</EnableCSRFDiscovery>
+  <EnableCSRFDiscoveryInScriptIncludes>false</EnableCSRFDiscoveryInScriptIncludes>
+  <RejectShortCircuitEvaluation>false</RejectShortCircuitEvaluation>
+  <RejectSaveFlags version="1" type="SPI.Scanners.Web.Configuration.Data.RejectSaveFlagsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <InvalidHost>false</InvalidHost>
+    <ExcludedURL>false</ExcludedURL>
+    <OutsideRootURL>false</OutsideRootURL>
+    <MaxFolderDepthExceeded>false</MaxFolderDepthExceeded>
+    <ExcludedFileExtension>false</ExcludedFileExtension>
+    <MaxDirectoryHits>false</MaxDirectoryHits>
+    <MaxURLHits>false</MaxURLHits>
+    <RequestRegex>false</RequestRegex>
+    <FnfDisallowedRedirect>false</FnfDisallowedRedirect>
+    <FnfStatusCode>false</FnfStatusCode>
+    <FnfSolicited>false</FnfSolicited>
+    <FnfCustomSignature>false</FnfCustomSignature>
+    <RejectedResponse>false</RejectedResponse>
+    <FnfDisallowedRedirectSaveResponse>false</FnfDisallowedRedirectSaveResponse>
+    <FnfStatusCodeSaveResponse>false</FnfStatusCodeSaveResponse>
+    <FnfSolicitedSaveResponse>false</FnfSolicitedSaveResponse>
+    <FnfCustomSignatureSaveResponse>false</FnfCustomSignatureSaveResponse>
+    <InvalidResponse_ResponseData>false</InvalidResponse_ResponseData>
+    <RejectedResponse_ResponseData>false</RejectedResponse_ResponseData>
+  </RejectSaveFlags>
+  <ExcludeFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ExcludeFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <SessionMatch>&lt;or&gt;&lt;and&gt;&lt;metadata&gt;&lt;ArrayOfKeyValueOfstringstring xmlns="http://schemas.microsoft.com/2003/10/Serialization/Arrays" xmlns:i="http://www.w3.org/2001/XMLSchema-instance"&gt;&lt;KeyValueOfstringstring&gt;&lt;Key&gt;Name&lt;/Key&gt;&lt;Value&gt;signalr&lt;/Value&gt;&lt;/KeyValueOfstringstring&gt;&lt;KeyValueOfstringstring&gt;&lt;Key&gt;__type&lt;/Key&gt;&lt;Value&gt;Simpilfied&lt;/Value&gt;&lt;/KeyValueOfstringstring&gt;&lt;/ArrayOfKeyValueOfstringstring&gt;&lt;/metadata&gt;&lt;containsstring&gt;&lt;string&gt;/signalr/&lt;/string&gt;&lt;selectrequest ref="Url" /&gt;&lt;/containsstring&gt;&lt;/and&gt;&lt;/or&gt;</SessionMatch>
+    <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+        <IgnoreCase>true</IgnoreCase>
+        <LookupList />
+      </Extensions>
+      <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList>
+          <string>logout</string>
+          <string>logoff</string>
+          <string>exit</string>
+          <string>signout</string>
+          <string>signoff</string>
+        </RegexList>
+      </UrlRegularExpressionSet>
+      <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </HostRegularExpressionSet>
+      <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </RequestRegularExpressionSet>
+    </RequestFilters>
+    <ResponseFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ResponseFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <MimeTypes version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+        <IgnoreCase>true</IgnoreCase>
+        <LookupList>
+          <string>image/bmp</string>
+          <string>image/fif</string>
+          <string>image/gif</string>
+          <string>image/ief</string>
+          <string>image/jpeg</string>
+          <string>image/png</string>
+          <string>image/tiff</string>
+          <string>image/vasa</string>
+          <string>image/vnd.rn-realpix</string>
+          <string>image/x-cmu-raster</string>
+          <string>image/x-freehand</string>
+          <string>image/x-jps</string>
+          <string>image/x-portable-anymap</string>
+          <string>image/x-portable-bitmap</string>
+          <string>image/x-portable-graymap</string>
+          <string>image/x-portable-pixmap</string>
+          <string>image/x-rgb</string>
+          <string>image/x-xbitmap</string>
+          <string>image/x-xpixmap</string>
+          <string>image/x-xres</string>
+          <string>image/x-xwindowdump</string>
+          <string>video/animaflex</string>
+          <string>video/x-ms-asf</string>
+          <string>video/x-ms-asf-plugin</string>
+          <string>video/avi</string>
+          <string>video/msvideo</string>
+          <string>video/x-msvideo</string>
+          <string>video/avs-video</string>
+          <string>video/dl</string>
+          <string>video/x-dl</string>
+          <string>video/x-dv</string>
+          <string>video/fli</string>
+          <string>video/x-fli</string>
+          <string>video/x-atomic3d-feature</string>
+          <string>video/gl</string>
+          <string>video/x-gl</string>
+          <string>audio/x-gsm</string>
+          <string>video/x-isvideo</string>
+          <string>audio/nspaudio</string>
+          <string>audio/x-nspaudio</string>
+          <string>audio/mpeg</string>
+          <string>audio/x-mpequrl</string>
+          <string>x-music/x-midi</string>
+          <string>audio/midi</string>
+          <string>audio/x-mid</string>
+          <string>audio/x-midi</string>
+          <string>music/crescendo</string>
+          <string>audio/x-vnd.audioexplosion.mjuicemediafile</string>
+          <string>video/x-motion-jpeg</string>
+          <string>audio/mod</string>
+          <string>audio/x-mod</string>
+          <string>audio/x-mpeg</string>
+          <string>video/mpeg</string>
+          <string>video/x-mpeq2a</string>
+          <string>audio/mpeg3</string>
+          <string>audio/x-mpeg-3</string>
+          <string>video/x-mpeg</string>
+          <string>video/x-sgi-movie</string>
+          <string>audio/make</string>
+          <string>audio/vnd.qcelp</string>
+          <string>video/quicktime</string>
+          <string>video/x-qtc</string>
+          <string>audio/x-pn-realaudio</string>
+          <string>audio/x-pn-realaudio-plugin</string>
+          <string>audio/x-realaudio</string>
+          <string>audio/mid</string>
+          <string>video/vnd.rn-realvideo</string>
+          <string>audio/s3m</string>
+          <string>video/x-scm</string>
+          <string>audio/x-psid</string>
+          <string>audio/basic</string>
+          <string>audio/x-adpcm.tsi</string>
+          <string>audio/tsp-audio</string>
+          <string>audio/tsplayereb</string>
+          <string>video/vivo</string>
+          <string>video/vnd.vivo</string>
+          <string>video/vnd.vivodeo/vdo</string>
+          <string>audio/voc</string>
+          <string>audio/x-voc</string>
+          <string>video/vosaic</string>
+          <string>audio/voxware</string>
+          <string>audio/x-twinvq-plugin</string>
+          <string>audio/x-twinvq</string>
+          <string>audio/wav</string>
+          <string>audio/x-wav</string>
+          <string>video/x-amt-demorun</string>
+          <string>audio/xm</string>
+          <string>video/x-amt-showrun</string>
+          <string>image/webp</string>
+          <string>application/x-shockwave-flash</string>
+        </LookupList>
+      </MimeTypes>
+      <ResponseRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </ResponseRegularExpressionSet>
+    </ResponseFilters>
+  </ExcludeFilters>
+  <RejectFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RejectFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <SessionMatch />
+    <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+        <IgnoreCase>true</IgnoreCase>
+        <LookupList />
+      </Extensions>
+      <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList>
+          <string>logout</string>
+          <string>logoff</string>
+          <string>exit</string>
+          <string>signout</string>
+          <string>signoff</string>
+        </RegexList>
+      </UrlRegularExpressionSet>
+      <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </HostRegularExpressionSet>
+      <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </RequestRegularExpressionSet>
+    </RequestFilters>
+  </RejectFilters>
+  <ScriptIncludeRejectFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RejectFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <SessionMatch />
+    <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+        <IgnoreCase>true</IgnoreCase>
+        <LookupList>
+          <string>ttf</string>
+          <string>woff</string>
+          <string>woff2</string>
+          <string>svg</string>
+        </LookupList>
+      </Extensions>
+      <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </UrlRegularExpressionSet>
+      <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList>
+          <string>youtube</string>
+          <string>facebook</string>
+          <string>twitter</string>
+          <string>linkedin</string>
+          <string>instagram</string>
+          <string>plus\.google\.com</string>
+          <string>pinterest</string>
+          <string>doubleclick</string>
+          <string>addthis\.com</string>
+          <string>serving\-sys\.com</string>
+          <string>nexus\.ensighten\.com</string>
+          <string>thebrighttag</string>
+          <string>ahalogy</string>
+          <string>google\-analytics.com</string>
+          <string>googlesyndication</string>
+          <string>googletagservices</string>
+          <string>ustream\.tv</string>
+          <string>eco-tag\.jp</string>
+          <string>maps\.googleapis\.com</string>
+          <string>maxymiser</string>
+          <string>bluekai</string>
+          <string>optimizely</string>
+          <string>crwdcntrl\.net</string>
+          <string>addthis\.com</string>
+          <string>sharethis\.com</string>
+          <string>addtoany\.com</string>
+          <string>rubiconproject\.com</string>
+          <string>fwmrm\.net</string>
+          <string>mybuys\.com</string>
+          <string>nr\-data\.net</string>
+          <string>serving\-sys\.com</string>
+          <string>liveperson\.net</string>
+          <string>bazaarvoice\.com</string>
+          <string>analytics\.yahoo\.com</string>
+          <string>outbrain\.com</string>
+          <string>massrelevance\.com</string>
+        </RegexList>
+      </HostRegularExpressionSet>
+      <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </RequestRegularExpressionSet>
+    </RequestFilters>
+  </ScriptIncludeRejectFilters>
+  <AgentRejectFilters version="1" type="SPI.Configuration.Data.RequestFilterData" assembly="SPI.Configuration.Settings" fips="false">
+    <Filter version="1" type="SPI.Configuration.Data.FilterData" assembly="SPI.Configuration.Settings" fips="false">
+      <EnableFlag>true</EnableFlag>
+      <Action>Replace</Action>
+      <SearchString />
+      <CaseSensitiveFlag>true</CaseSensitiveFlag>
+      <ActionString />
+    </Filter>
+    <RequestSearchArea>All</RequestSearchArea>
+  </AgentRejectFilters>
+  <HostFolderRules version="1" type="SPI.Scanners.Web.Configuration.Data.HostFolderRulesData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <List>
+      <HostFolderRuleData version="1" type="SPI.Scanners.Web.Configuration.Data.HostFolderRuleData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Name>Restrict To Folder</Name>
+        <Enabled>true</Enabled>
+        <Action>Allow</Action>
+        <HostMatch version="1" type="SPI.Scanners.Web.Configuration.Data.HostMatchData" assembly="SPI.Scanners.Web.Settings" fips="false">
+          <List version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+            <IgnoreCase>true</IgnoreCase>
+            <LookupList>
+              <string>localhost:8888</string>
+            </LookupList>
+          </List>
+          <ListRegularExpressions version="1" type="SPI.Configuration.Data.RegexLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+            <LookupList />
+          </ListRegularExpressions>
+        </HostMatch>
+        <FolderMatch version="1" type="SPI.Scanners.Web.Configuration.Data.FolderMatchData" assembly="SPI.Scanners.Web.Settings" fips="false">
+          <Match>Descendents</Match>
+          <Folders version="1" type="SPI.Configuration.Data.FolderCollectionData" assembly="SPI.Configuration.Settings" fips="false">
+            <List>
+              <string>/</string>
+            </List>
+          </Folders>
+        </FolderMatch>
+      </HostFolderRuleData>
+      <HostFolderRuleData version="1" type="SPI.Scanners.Web.Configuration.Data.HostFolderRuleData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Name>Allowed Host Rule</Name>
+        <Enabled>true</Enabled>
+        <Action>Allow</Action>
+        <HostMatch version="1" type="SPI.Scanners.Web.Configuration.Data.HostMatchData" assembly="SPI.Scanners.Web.Settings" fips="false">
+          <List version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+            <IgnoreCase>true</IgnoreCase>
+            <LookupList />
+          </List>
+          <ListRegularExpressions version="1" type="SPI.Configuration.Data.RegexLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+            <LookupList />
+          </ListRegularExpressions>
+        </HostMatch>
+        <FolderMatch version="1" type="SPI.Scanners.Web.Configuration.Data.FolderMatchData" assembly="SPI.Scanners.Web.Settings" fips="false">
+          <Match>Descendents</Match>
+          <Folders version="1" type="SPI.Configuration.Data.FolderCollectionData" assembly="SPI.Configuration.Settings" fips="false">
+            <List>
+              <string>/</string>
+            </List>
+          </Folders>
+        </FolderMatch>
+      </HostFolderRuleData>
+    </List>
+  </HostFolderRules>
+  <Crawl version="1" type="SPI.Scanners.Web.Configuration.Data.CrawlSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <TraceLevel>0</TraceLevel>
+    <LaunchDebuggerOnDequeueSessionIDMatch />
+    <LaunchDebuggerOnProcessSessionIDMatch />
+    <LaunchDebuggerOnLinkFoundSessionIDMatch />
+    <LaunchDebuggerOnIncludeSessionIDMatch />
+    <FormInputCountLimit>50</FormInputCountLimit>
+    <UseDomBasedLinkParser>true</UseDomBasedLinkParser>
+    <IncludeNormalCommentLinks>true</IncludeNormalCommentLinks>
+    <IncludeConditionalCommentLinks>true</IncludeConditionalCommentLinks>
+    <IncludeEmbeddedUrlLinks>true</IncludeEmbeddedUrlLinks>
+    <IncludeNonRootedLinks>false</IncludeNonRootedLinks>
+    <IncludePlainTextLinks>true</IncludePlainTextLinks>
+    <IncludeJavaScriptStaticLinks>true</IncludeJavaScriptStaticLinks>
+    <TreatFormActionsAsLinks>true</TreatFormActionsAsLinks>
+    <TreatScriptIncludeUrlsAsLinks>true</TreatScriptIncludeUrlsAsLinks>
+    <TreatStyleIncludeUrlsAsLinks>true</TreatStyleIncludeUrlsAsLinks>
+    <TreatNonRootedFormActionsAsLinks>false</TreatNonRootedFormActionsAsLinks>
+    <TreatNonRootedScriptIncludeUrlsAsLinks>false</TreatNonRootedScriptIncludeUrlsAsLinks>
+    <TreatNonRootedStyleIncludeUrlsAsLinks>false</TreatNonRootedStyleIncludeUrlsAsLinks>
+    <UseStaticParserForDynamicFormControls>false</UseStaticParserForDynamicFormControls>
+    <AutomaticSeedCusromParamRulesNotUsed>true</AutomaticSeedCusromParamRulesNotUsed>
+    <DFEnablePathRetraceFlag>false</DFEnablePathRetraceFlag>
+    <DFSimulateBackButtonFlag>false</DFSimulateBackButtonFlag>
+    <CrawlMode>Automatic</CrawlMode>
+    <InteractiveFlag>false</InteractiveFlag>
+    <OnlyTaggedInputsInteractive>false</OnlyTaggedInputsInteractive>
+    <DistanceEngine version="1" type="SPI.Scanners.Web.Configuration.Data.DistanceEngineData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Enable>false</Enable>
+      <LogLevel>0</LogLevel>
+    </DistanceEngine>
+    <EasyScan version="1" type="SPI.Scanners.Web.Configuration.Data.EasyScanData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Enable>false</Enable>
+      <UserID>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</UserID>
+      <UserPassword>__FIPS__0Ej432MRhqQN+LaL4BJaxw==</UserPassword>
+    </EasyScan>
+    <WebForms version="1" type="SPI.Scanners.Web.Configuration.Data.WebFormsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SubmitFormsFlag>true</SubmitFormsFlag>
+      <MaxSubmitCount>3</MaxSubmitCount>
+      <Name />
+      <Values version="1" type="SPI.Scanners.Web.Configuration.Data.WebFormData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Text>&lt;WebFormValues&gt;&lt;Form&gt;&lt;Url&gt;Global&lt;/Url&gt;&lt;Method&gt;Global&lt;/Method&gt;&lt;Name&gt;&lt;/Name&gt;&lt;Action&gt;Global&lt;/Action&gt;&lt;Charset&gt;utf-8&lt;/Charset&gt;&lt;Inputs&gt;&lt;Input&gt;&lt;Name&gt;cc&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;4556094837157224&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Exact&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;name&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Jason&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Exact&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;access&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;19118021&lt;/Value&gt;&lt;MaxLength&gt;8&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;access&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;3344&lt;/Value&gt;&lt;MaxLength&gt;4&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;access&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;532623&lt;/Value&gt;&lt;MaxLength&gt;6&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;address&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;1707 Interdimensional Street&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;age&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;1974&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;areacode&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;770&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;birth_year&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;1968&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;cardnum&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;4556094837157224&lt;/Value&gt;&lt;MaxLength&gt;16&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;city&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Atlanta&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;company&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Widget+Express&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;credit&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;4556094837157224&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;day&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;26&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;email&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;John.Doe@somewhere.com&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;employer&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Widget+Express&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;exp&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;12/2007&lt;/Value&gt;&lt;MaxLength&gt;7&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;exp&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;12/07&lt;/Value&gt;&lt;MaxLength&gt;5&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;expiration&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;12/07&lt;/Value&gt;&lt;MaxLength&gt;5&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;expiration&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;12/2007&lt;/Value&gt;&lt;MaxLength&gt;7&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;fax&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;404-525-0392&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;first&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Peter&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;hinta&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Twinkleberry&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;hintq&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;+dogs+name&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;last&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Gibbons&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;login&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;foo&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;middle&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;X&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;month&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;9&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;mother&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Teresa&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;pass&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;foo&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;Pass2&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;foo&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;password&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;foo&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;Password1&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;foo&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;phone&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;770&lt;/Value&gt;&lt;MaxLength&gt;3&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;phone&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;2600&lt;/Value&gt;&lt;MaxLength&gt;4&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;phone&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;404-555-0392&lt;/Value&gt;&lt;MaxLength&gt;12&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;phone&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;4045551212&lt;/Value&gt;&lt;MaxLength&gt;10&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;postal&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;30346&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;prefix&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;555&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;realname&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Zack&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;sender&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;jfrost@webappsecurity.com&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;Social&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;672-07-4133&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;Default&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;12345&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;SSN&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;672&lt;/Value&gt;&lt;MaxLength&gt;3&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;SSN&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;07&lt;/Value&gt;&lt;MaxLength&gt;2&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;SSN&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;4133&lt;/Value&gt;&lt;MaxLength&gt;4&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;SSN&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;672-07-4133&lt;/Value&gt;&lt;MaxLength&gt;11&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;state&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;GA&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;suffix&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;2600&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;title&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Shipping Clerk&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;xfname&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Jack&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;xlname&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Frost&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;year&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;1969&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;zip&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;30346&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;zip+four&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;30346-1111&lt;/Value&gt;&lt;MaxLength&gt;10&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;zipplus&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;303461111&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;hidden1&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Jack Frost&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;False&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;Input&gt;&lt;Name&gt;hidden2&lt;/Name&gt;&lt;Type&gt;User Defined&lt;/Type&gt;&lt;DisplayType&gt;User Defined&lt;/DisplayType&gt;&lt;Value&gt;Jack X Frost&lt;/Value&gt;&lt;MaxLength&gt;0&lt;/MaxLength&gt;&lt;Values /&gt;&lt;SmartCred&gt;None&lt;/SmartCred&gt;&lt;DisplaySmartCred&gt;None&lt;/DisplaySmartCred&gt;&lt;MatchType&gt;Contains&lt;/MatchType&gt;&lt;SubmitHidden&gt;True&lt;/SubmitHidden&gt;&lt;/Input&gt;&lt;/Inputs&gt;&lt;/Form&gt;&lt;/WebFormValues&gt;</Text>
+      </Values>
+    </WebForms>
+    <SoapValuesSettings version="1" type="SPI.Scanners.Web.Configuration.Data.SoapValuesSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SubmitFormsFlag>false</SubmitFormsFlag>
+      <Name />
+      <Values version="1" type="SPI.Scanners.Web.Configuration.Data.SoapValuesData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Text>&lt;SoapValues&gt;&lt;SoapOperation&gt;&lt;Url&gt;Global&lt;/Url&gt;&lt;Action&gt;Global&lt;/Action&gt;&lt;Method&gt;Global&lt;/Method&gt;&lt;Inputs /&gt;&lt;/SoapOperation&gt;&lt;/SoapValues&gt;</Text>
+      </Values>
+      <MaxArraySize>2</MaxArraySize>
+    </SoapValuesSettings>
+    <WebServiceSettings version="1" type="SPI.Scanners.Web.Configuration.Data.WebServiceSettingsData" assembly="SPI.Scanners.Web.Settings" fips="true">
+      <SubmitFormsFlag>false</SubmitFormsFlag>
+      <DesignData version="1" type="SPI.Scanners.Web.Configuration.Data.WebServiceDesignData" assembly="SPI.Scanners.Web.Settings" fips="true" />
+      <MaxArraySize>2</MaxArraySize>
+    </WebServiceSettings>
+    <PostmanSettings version="1" type="SPI.Scanners.Web.Configuration.Data.PostmanSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <WorkflowCollectionName />
+      <WorkflowCollectionContents />
+      <WorkflowCollectionPath />
+      <AuthCollectionName />
+      <AuthCollectionContents />
+      <EnvironmentCollectionName />
+      <EnvironmentCollectionContents />
+      <EnvironmentCollectionPath />
+    </PostmanSettings>
+    <FormVariationWarningCount>1000</FormVariationWarningCount>
+    <FormVariationAbortCount>0</FormVariationAbortCount>
+    <ParseHTML>true</ParseHTML>
+    <ParseForms>true</ParseForms>
+    <ParseUrlsInRequestParams>true</ParseUrlsInRequestParams>
+    <ParseEmbeddedLinks>true</ParseEmbeddedLinks>
+    <ParseFlash>true</ParseFlash>
+    <ParseScript>true</ParseScript>
+    <ParseSilverlight>true</ParseSilverlight>
+    <UrlParamDetectionEnabled>true</UrlParamDetectionEnabled>
+    <UrlParamPairToken>59</UrlParamPairToken>
+    <UrlParamValueToken>61</UrlParamValueToken>
+    <CustomLinkRegexes />
+    <ScriptTimeoutSeconds>60</ScriptTimeoutSeconds>
+    <ScriptDelaySeconds>0</ScriptDelaySeconds>
+    <ScriptDelayUrls>(ext-all)1000,(sap-ui)1000</ScriptDelayUrls>
+    <UseCachedIncludeResponse>true</UseCachedIncludeResponse>
+    <ApplyRejectRulesToScriptInclude>false</ApplyRejectRulesToScriptInclude>
+    <ApplyRejectRulesToScriptFrameInclude>false</ApplyRejectRulesToScriptFrameInclude>
+    <ApplyRejectRulesToScriptWindowInclude>true</ApplyRejectRulesToScriptWindowInclude>
+    <SmartScriptFrameEventExecution>true</SmartScriptFrameEventExecution>
+    <SmartScriptWindowEventExecution>false</SmartScriptWindowEventExecution>
+    <PrioritizeNewlyVisibleElements>false</PrioritizeNewlyVisibleElements>
+    <MaxDirectoryHitCountMinFolderDepth>1</MaxDirectoryHitCountMinFolderDepth>
+    <MaxDirectoryHitCount>200</MaxDirectoryHitCount>
+    <MaxURLHitCount>5</MaxURLHitCount>
+    <MinRepeatingDirSegmentCount>2</MinRepeatingDirSegmentCount>
+    <MaxCrawlSessionCount>0</MaxCrawlSessionCount>
+    <MaxCrawlFolderDepthCount>15</MaxCrawlFolderDepthCount>
+    <MaxCrawlDepth>15</MaxCrawlDepth>
+    <ExcludeFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ExcludeFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SessionMatch />
+      <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList>
+            <string>woff</string>
+            <string>woff2</string>
+            <string>eot</string>
+            <string>svg</string>
+            <string>gif</string>
+            <string>jpeg</string>
+            <string>jpg</string>
+            <string>jpe</string>
+            <string>png</string>
+            <string>vis</string>
+            <string>tif</string>
+            <string>tiff</string>
+            <string>psd</string>
+            <string>bmp</string>
+            <string>ief</string>
+            <string>wbmp</string>
+            <string>ras</string>
+            <string>pnm</string>
+            <string>pbm</string>
+            <string>pgm</string>
+            <string>ppm</string>
+            <string>rgb</string>
+            <string>xbm</string>
+            <string>xpm</string>
+            <string>xwd</string>
+            <string>djv</string>
+            <string>djvu</string>
+            <string>iw4</string>
+            <string>iw44</string>
+            <string>fif</string>
+            <string>ifs</string>
+            <string>dwg</string>
+            <string>svf</string>
+            <string>wi</string>
+            <string>uff</string>
+            <string>mpg</string>
+            <string>mov</string>
+            <string>mpeg</string>
+            <string>mpeg2</string>
+            <string>avi</string>
+            <string>asf</string>
+            <string>asx</string>
+            <string>wmv</string>
+            <string>qt</string>
+            <string>movie</string>
+            <string>ice</string>
+            <string>viv</string>
+            <string>vivo</string>
+            <string>fvi</string>
+            <string>tar</string>
+            <string>tgz</string>
+            <string>gz</string>
+            <string>zip</string>
+            <string>jar</string>
+            <string>cab</string>
+            <string>hqx</string>
+            <string>arj</string>
+            <string>rar</string>
+            <string>rpm</string>
+            <string>ace</string>
+            <string>wav</string>
+            <string>vox</string>
+            <string>ra</string>
+            <string>rm</string>
+            <string>ram</string>
+            <string>wma</string>
+            <string>au</string>
+            <string>snd</string>
+            <string>mid</string>
+            <string>midi</string>
+            <string>kar</string>
+            <string>mpga</string>
+            <string>mp2</string>
+            <string>mp3</string>
+            <string>mp4</string>
+            <string>aif</string>
+            <string>aiff</string>
+            <string>aifc</string>
+            <string>es</string>
+            <string>esl</string>
+            <string>pac</string>
+            <string>pae</string>
+            <string>a3c</string>
+            <string>pdf</string>
+            <string>doc</string>
+            <string>xls</string>
+            <string>ppt</string>
+            <string>mp</string>
+            <string>msi</string>
+            <string>rmf</string>
+            <string>smi</string>
+            <string>bin</string>
+            <string>m4p</string>
+            <string>m4a</string>
+            <string>PS</string>
+            <string>EPS</string>
+            <string>ico</string>
+            <string>mpg2</string>
+            <string>flv</string>
+            <string>mdb</string>
+            <string>webp</string>
+            <string>swf</string>
+          </LookupList>
+        </Extensions>
+        <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </UrlRegularExpressionSet>
+        <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </HostRegularExpressionSet>
+        <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </RequestRegularExpressionSet>
+      </RequestFilters>
+      <ResponseFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ResponseFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <MimeTypes version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList />
+        </MimeTypes>
+        <ResponseRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ResponseRegularExpressionSet>
+      </ResponseFilters>
+    </ExcludeFilters>
+    <RejectFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RejectFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SessionMatch />
+      <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList>
+            <string>ttf</string>
+            <string>woff</string>
+            <string>woff2</string>
+            <string>eot</string>
+            <string>svg</string>
+            <string>gif</string>
+            <string>jpeg</string>
+            <string>jpg</string>
+            <string>jpe</string>
+            <string>png</string>
+            <string>vis</string>
+            <string>tif</string>
+            <string>tiff</string>
+            <string>psd</string>
+            <string>bmp</string>
+            <string>ief</string>
+            <string>wbmp</string>
+            <string>ras</string>
+            <string>pnm</string>
+            <string>pbm</string>
+            <string>pgm</string>
+            <string>ppm</string>
+            <string>rgb</string>
+            <string>xbm</string>
+            <string>xpm</string>
+            <string>xwd</string>
+            <string>djv</string>
+            <string>djvu</string>
+            <string>iw4</string>
+            <string>iw44</string>
+            <string>fif</string>
+            <string>ifs</string>
+            <string>dwg</string>
+            <string>svf</string>
+            <string>wi</string>
+            <string>uff</string>
+            <string>mpg</string>
+            <string>mov</string>
+            <string>mpeg</string>
+            <string>mpeg2</string>
+            <string>avi</string>
+            <string>asf</string>
+            <string>asx</string>
+            <string>wmv</string>
+            <string>qt</string>
+            <string>movie</string>
+            <string>ice</string>
+            <string>viv</string>
+            <string>vivo</string>
+            <string>fvi</string>
+            <string>tar</string>
+            <string>tgz</string>
+            <string>gz</string>
+            <string>zip</string>
+            <string>jar</string>
+            <string>cab</string>
+            <string>hqx</string>
+            <string>arj</string>
+            <string>rar</string>
+            <string>rpm</string>
+            <string>ace</string>
+            <string>wav</string>
+            <string>vox</string>
+            <string>ra</string>
+            <string>rm</string>
+            <string>ram</string>
+            <string>wma</string>
+            <string>au</string>
+            <string>snd</string>
+            <string>mid</string>
+            <string>midi</string>
+            <string>kar</string>
+            <string>mpga</string>
+            <string>mp2</string>
+            <string>mp3</string>
+            <string>mp4</string>
+            <string>aif</string>
+            <string>aiff</string>
+            <string>aifc</string>
+            <string>es</string>
+            <string>esl</string>
+            <string>pac</string>
+            <string>pae</string>
+            <string>a3c</string>
+            <string>pdf</string>
+            <string>doc</string>
+            <string>xls</string>
+            <string>ppt</string>
+            <string>mp</string>
+            <string>msi</string>
+            <string>rmf</string>
+            <string>smi</string>
+            <string>bin</string>
+            <string>m4p</string>
+            <string>m4a</string>
+            <string>PS</string>
+            <string>EPS</string>
+            <string>ico</string>
+            <string>mpg2</string>
+            <string>flv</string>
+            <string>mdb</string>
+            <string>webp</string>
+            <string>swf</string>
+          </LookupList>
+        </Extensions>
+        <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>\?C=[DMNS];O=[AD]$</string>
+          </RegexList>
+        </UrlRegularExpressionSet>
+        <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </HostRegularExpressionSet>
+        <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </RequestRegularExpressionSet>
+      </RequestFilters>
+    </RejectFilters>
+    <AgentRejectFilters version="1" type="SPI.Scanners.Web.Configuration.Data.AgentRejectFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+        <IgnoreCase>true</IgnoreCase>
+        <LookupList />
+      </Extensions>
+      <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+        <RegexOptions>IgnoreCase Compiled</RegexOptions>
+        <AggregatePatterns>true</AggregatePatterns>
+        <RegexList />
+      </UrlRegularExpressionSet>
+    </AgentRejectFilters>
+    <SessionBatchSize>10</SessionBatchSize>
+    <StateRequestor version="1" type="SPI.Net.StateRequestor.Configuration.Data.StateRequestorData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+      <ThreadCount>5</ThreadCount>
+      <MaxStackSize>0</MaxStackSize>
+      <ShareThreadState>true</ShareThreadState>
+      <QueueSize>5</QueueSize>
+    </StateRequestor>
+    <EnableSessionLinksFlag>true</EnableSessionLinksFlag>
+    <ScriptReplacements />
+    <ScriptExcludedEventsXpath>
+      <string>//*[contains(translate(@id, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'logout')]</string>
+      <string>//*[contains(translate(@name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'logout')]</string>
+      <string>//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'logout']</string>
+      <string>//*[contains(translate(@id, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'signout')]</string>
+      <string>//*[contains(translate(@name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'signout')]</string>
+      <string>//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'signout']</string>
+    </ScriptExcludedEventsXpath>
+    <ScriptPriorityEventsXpath />
+    <ScriptExcludedJQueryUIXpath>
+      <string>//*[@id='ui-datepicker-div']/descendant-or-self::*</string>
+    </ScriptExcludedJQueryUIXpath>
+    <DynamicFormsPerSessionLimit>-1</DynamicFormsPerSessionLimit>
+    <SaveDynamicForms>false</SaveDynamicForms>
+    <UseCachedIncludeResponseInMacroPlayback>false</UseCachedIncludeResponseInMacroPlayback>
+    <GenerateFormVariationsOnFormSession>false</GenerateFormVariationsOnFormSession>
+    <IncludeParametersInHitCount>true</IncludeParametersInHitCount>
+    <ScriptEventClustering>true</ScriptEventClustering>
+    <ScriptEventClusterMinSize>3</ScriptEventClusterMinSize>
+    <ScriptEventClusterDistEngineThresholdWeightMultiplier>25</ScriptEventClusterDistEngineThresholdWeightMultiplier>
+    <ScriptEventClusterLoadOnly>false</ScriptEventClusterLoadOnly>
+    <ScriptEventClusterSaveExtendedData>false</ScriptEventClusterSaveExtendedData>
+    <UICrawlSettings version="1" type="SPI.Scanners.Web.Configuration.UICrawlSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <BrowserTimeoutInSeconds>15</BrowserTimeoutInSeconds>
+      <ElementTimeoutInSeconds>5</ElementTimeoutInSeconds>
+      <NumBrowsers>2</NumBrowsers>
+      <AllPagesAreDifferent>false</AllPagesAreDifferent>
+      <SimHashDistance>3</SimHashDistance>
+      <NavigateTimeout>60000</NavigateTimeout>
+      <EnableDebugFileLogging>false</EnableDebugFileLogging>
+      <EnableBrowserEventsDedup>true</EnableBrowserEventsDedup>
+      <EnableFormCachingInEventDiscovery>true</EnableFormCachingInEventDiscovery>
+    </UICrawlSettings>
+    <ExcludeCrawlCachingForLinkTypes>
+      <CrawlLinkType>WebSocket</CrawlLinkType>
+    </ExcludeCrawlCachingForLinkTypes>
+    <ExcludeLimiterSettingsList>
+      <PlugInSettingsData version="1" type="SPI.Configuration.Data.PlugInSettingsData" assembly="SPI.Configuration.Settings" fips="false">
+        <EnableShadow>true</EnableShadow>
+        <Enable>false</Enable>
+        <ID>20000000-8588-40af-8073-9aaee3220b39</ID>
+        <InstanceID>0</InstanceID>
+        <ConfigurationJson>{ "MaxHitCount": "1",  "Threshold": 95,  "ShingleSize": 95,  "IncludeAttributes": "id,class" }</ConfigurationJson>
+      </PlugInSettingsData>
+    </ExcludeLimiterSettingsList>
+    <RejectLimiterSettingsList />
+  </Crawl>
+  <Audit version="1" type="SPI.Scanners.Web.Configuration.Data.AuditSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+    <RequestParameterInfoAuditMode>Disabled</RequestParameterInfoAuditMode>
+    <RequestParameterInfoFileNames />
+    <DebugAttackDefinitionRegexSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+      <RegexOptions>Compiled</RegexOptions>
+      <AggregatePatterns>false</AggregatePatterns>
+      <RegexList />
+    </DebugAttackDefinitionRegexSet>
+    <DebugAttackDefinitionSeparateLog>false</DebugAttackDefinitionSeparateLog>
+    <AuditLoginSessionsWithState>false</AuditLoginSessionsWithState>
+    <AuditEngineProcessAttackHtmlDecodeOnNoMatch>true</AuditEngineProcessAttackHtmlDecodeOnNoMatch>
+    <RequestModifyAuditEngineTraceLevel>0</RequestModifyAuditEngineTraceLevel>
+    <TraceLevel>0</TraceLevel>
+    <EnginePrivilegeLevel>None</EnginePrivilegeLevel>
+    <PrivilegeEscalationResponseCompareMode>StatusCode</PrivilegeEscalationResponseCompareMode>
+    <PrivilegeEscalationConfigurationInvalid>false</PrivilegeEscalationConfigurationInvalid>
+    <PrivilegeEscalationMode>Disabled</PrivilegeEscalationMode>
+    <PrivilegeEscalationGenerateLowPrivilegeCrawls>false</PrivilegeEscalationGenerateLowPrivilegeCrawls>
+    <PrivilegeEscalationEmbedLowPrivilegeCrawls>true</PrivilegeEscalationEmbedLowPrivilegeCrawls>
+    <PrivilegeEscalationScanIDList />
+    <AttackDuplicateQueryParameters>false</AttackDuplicateQueryParameters>
+    <AttackDuplicatePostParameters>false</AttackDuplicatePostParameters>
+    <IgnoreAppsecThreadSafeAttribute>false</IgnoreAppsecThreadSafeAttribute>
+    <DisabledIAuditCapable version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+      <IgnoreCase>true</IgnoreCase>
+      <LookupList />
+    </DisabledIAuditCapable>
+    <EnableOnlyIAuditCapable version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+      <IgnoreCase>true</IgnoreCase>
+      <LookupList />
+    </EnableOnlyIAuditCapable>
+    <AuditEngineDiagnosticsSettings version="1" type="SPI.Scanners.Web.Configuration.Data.AuditEngineDiagnosticsSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <XSSDiagnosticsSettingsData version="1" type="SPI.Scanners.Web.Configuration.Data.SQLIDiagnosticsSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <SessionID />
+        <ParamName />
+        <Sequence>0</Sequence>
+        <LaunchDebugger>false</LaunchDebugger>
+        <Trace>false</Trace>
+      </XSSDiagnosticsSettingsData>
+      <SQLIDiagnosticsSettingsData version="1" type="SPI.Scanners.Web.Configuration.Data.XSSDiagnosticsSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <SessionID />
+        <ParamName />
+        <Sequence>0</Sequence>
+        <LaunchDebugger>false</LaunchDebugger>
+        <Trace>false</Trace>
+      </SQLIDiagnosticsSettingsData>
+    </AuditEngineDiagnosticsSettings>
+    <LaunchDebuggerOnEngineDrivenThreadStart>false</LaunchDebuggerOnEngineDrivenThreadStart>
+    <LaunchDebuggerOnSessionDrivenThreadStart>false</LaunchDebuggerOnSessionDrivenThreadStart>
+    <LaunchDebuggerOnVerifyThreadStart>false</LaunchDebuggerOnVerifyThreadStart>
+    <LaunchDebuggerOnReflectThreadStart>false</LaunchDebuggerOnReflectThreadStart>
+    <LaunchDebuggerOnDequeueSessionIDMatch />
+    <LaunchDebuggerOnReflectedSessionIDMatch />
+    <LaunchDebuggerOnParamRelationshipProbeAuditSessionIDMatch />
+    <LaunchDebuggerOnProcessAttackSessionIDMatch />
+    <LaunchDebuggerOnRequestAttackSessionIDMatch />
+    <LaunchDebuggerOnRequestAttackSessionRequestContainsString />
+    <SavePreAjaxAttackDom>false</SavePreAjaxAttackDom>
+    <RetestParamDescriptor />
+    <RetestAttackParamIndex>0</RetestAttackParamIndex>
+    <RetestAttackParamSubIndex>0</RetestAttackParamSubIndex>
+    <RetestAttackType>None</RetestAttackType>
+    <EnablePathRetraceFlag>false</EnablePathRetraceFlag>
+    <KeywordSearchOnlyFlag>false</KeywordSearchOnlyFlag>
+    <KeywordSearchOnlyFlagDefaultValue>true</KeywordSearchOnlyFlagDefaultValue>
+    <SuppressOffsiteVulnerabilities>false</SuppressOffsiteVulnerabilities>
+    <ParameterRelationshipThreadCount>1</ParameterRelationshipThreadCount>
+    <MaxReflectionSessionCount>0</MaxReflectionSessionCount>
+    <DisableUrlComponentManipulation>false</DisableUrlComponentManipulation>
+    <RunScriptParserOnParamManipulationAttackResponse>false</RunScriptParserOnParamManipulationAttackResponse>
+    <RunScriptParserOnAjaxAttackParentResponse>true</RunScriptParserOnAjaxAttackParentResponse>
+    <RunScriptParserOnDynamicSubmittedFormAttackParentResponse>false</RunScriptParserOnDynamicSubmittedFormAttackParentResponse>
+    <RunScriptParserOnDynamicFrameAttackParentResponse>false</RunScriptParserOnDynamicFrameAttackParentResponse>
+    <SuppressCrawlOnRedirectParameterAttacks>true</SuppressCrawlOnRedirectParameterAttacks>
+    <AuditMode>SessionDriven</AuditMode>
+    <StateRequestor version="1" type="SPI.Net.StateRequestor.Configuration.Data.StateRequestorData" assembly="SPI.Net.StateRequestor.Configuration" fips="false">
+      <ThreadCount>10</ThreadCount>
+      <MaxStackSize>0</MaxStackSize>
+      <ShareThreadState>false</ShareThreadState>
+      <QueueSize>5</QueueSize>
+    </StateRequestor>
+    <SessionBatchSize>5</SessionBatchSize>
+    <DebugEngineDirectory />
+    <AuditInputs version="1" type="SPI.Scanners.Web.Configuration.Data.AuditInputsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <DefaultEngineSettings version="1" type="SPI.Scanners.Web.Configuration.Data.EngineSettingsData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <ResourceParamAuditMode>Always</ResourceParamAuditMode>
+        <ResourceParamAuditModeUseDefault>true</ResourceParamAuditModeUseDefault>
+        <AttackOnlyUniqueQueryParams>false</AttackOnlyUniqueQueryParams>
+        <AttackOnlyUniquePostParams>false</AttackOnlyUniquePostParams>
+        <AttackOnlyAllowedParams version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </AttackOnlyAllowedParams>
+        <AttackOnlyUniqueParamsUnless version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </AttackOnlyUniqueParamsUnless>
+        <MergeSimilarQueryParams version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </MergeSimilarQueryParams>
+        <MergeSimilarPostParams version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </MergeSimilarPostParams>
+        <HeaderAuditMode>Once</HeaderAuditMode>
+        <HeaderAuditModeUseDefault>true</HeaderAuditModeUseDefault>
+        <CookieAuditMode>SetCookieChildrenCookiesSet</CookieAuditMode>
+        <CookieAuditModeUseDefault>true</CookieAuditModeUseDefault>
+        <ExcludedQuerySubParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ExcludedQuerySubParameters>
+        <ExcludedQuerySubParametersMerge>true</ExcludedQuerySubParametersMerge>
+        <ExcludedQueryParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>__VIEWSTATE</string>
+            <string>__EVENTVALIDATION</string>
+            <string>__EVENTTARGET</string>
+            <string>__EVENTARGUMENT</string>
+            <string>__PREVIOUSPAGE</string>
+            <string>__PREVIOUSPAGE</string>
+            <string>jsessionid</string>
+            <string>sessionid</string>
+            <string>CFTOKEN</string>
+            <string>PHPSESSID</string>
+          </RegexList>
+        </ExcludedQueryParameters>
+        <ExcludedQueryParametersMerge>true</ExcludedQueryParametersMerge>
+        <ExcludedCustomParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ExcludedCustomParameters>
+        <ExcludedCustomParametersMerge>true</ExcludedCustomParametersMerge>
+        <IncludedPostdataParamsValueInAttackHash version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>__EVENTTARGET</string>
+            <string>__EVENTARGUMENT</string>
+          </RegexList>
+        </IncludedPostdataParamsValueInAttackHash>
+        <IncludedPostdataParamsValueInAttackHashMerge>true</IncludedPostdataParamsValueInAttackHashMerge>
+        <IncludedQueryParamsValueInAttackHash version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </IncludedQueryParamsValueInAttackHash>
+        <IncludedQueryParamsValueInAttackHashMerge>true</IncludedQueryParamsValueInAttackHashMerge>
+        <IncludedCustomParamsValueInAttackHash version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </IncludedCustomParamsValueInAttackHash>
+        <IncludedCustomParamsValueInAttackHashMerge>true</IncludedCustomParamsValueInAttackHashMerge>
+        <ExcludedPostdataSubParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ExcludedPostdataSubParameters>
+        <ExcludedPostdataSubParametersMerge>true</ExcludedPostdataSubParametersMerge>
+        <ExcludedPostdataParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>__VIEWSTATE</string>
+            <string>__EVENTVALIDATION</string>
+            <string>__EVENTTARGET</string>
+            <string>__EVENTARGUMENT</string>
+            <string>__PREVIOUSPAGE</string>
+            <string>jsessionid</string>
+            <string>sessionid</string>
+            <string>CFTOKEN</string>
+            <string>PHPSESSID</string>
+          </RegexList>
+        </ExcludedPostdataParameters>
+        <ExcludedPostParametersMerge>true</ExcludedPostParametersMerge>
+        <ExcludedHeaders version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>Content-Type</string>
+            <string>Content-Length</string>
+            <string>Connection</string>
+            <string>Pragma</string>
+            <string>Referer</string>
+            <string>Host</string>
+            <string>X-AscRawUrl</string>
+            <string>Sec-Fetch-.+</string>
+          </RegexList>
+        </ExcludedHeaders>
+        <ExcludedHeadersMerge>true</ExcludedHeadersMerge>
+        <ExcludedCookies version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList>
+            <string>ASPSESSIONID[A-Z]{0,8}</string>
+            <string>PHPSESSID</string>
+            <string>PHPSESSIONID</string>
+            <string>CFTOKEN</string>
+            <string>CustomCookie</string>
+            <string>BV_SESSIONID</string>
+            <string>BV_EngineID</string>
+            <string>jsessionid</string>
+            <string>sessionid</string>
+            <string>FORMCRED</string>
+            <string>SMSESSION</string>
+            <string>ASP.NET_SessionId</string>
+          </RegexList>
+        </ExcludedCookies>
+        <ExcludedWebServiceParameters version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ExcludedWebServiceParameters>
+        <ExcludedCookiesMerge>true</ExcludedCookiesMerge>
+        <ExcludedWebServiceParametersMerge>true</ExcludedWebServiceParametersMerge>
+        <VirtualRootRules version="1" type="SPI.Scanners.Web.Configuration.Data.VirtualRootRulesData" assembly="SPI.Scanners.Web.Settings" fips="false">
+          <List>
+            <VirtualRootRuleData version="1" type="SPI.Scanners.Web.Configuration.Data.VirtualRootRuleData" assembly="SPI.Scanners.Web.Settings" fips="false">
+              <HostMatch version="1" type="SPI.Scanners.Web.Configuration.Data.HostMatchData" assembly="SPI.Scanners.Web.Settings" fips="false">
+                <List version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+                  <IgnoreCase>true</IgnoreCase>
+                  <LookupList>
+                    <string />
+                  </LookupList>
+                </List>
+                <ListRegularExpressions version="1" type="SPI.Configuration.Data.RegexLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+                  <LookupList />
+                </ListRegularExpressions>
+              </HostMatch>
+              <Folders version="1" type="SPI.Configuration.Data.FolderCollectionData" assembly="SPI.Configuration.Settings" fips="false">
+                <List>
+                  <string>/</string>
+                </List>
+              </Folders>
+            </VirtualRootRuleData>
+          </List>
+        </VirtualRootRules>
+        <VirtualRootRulesMerge>true</VirtualRootRulesMerge>
+        <SkipManipulationCheckIfTriggerMatchesRegex>true</SkipManipulationCheckIfTriggerMatchesRegex>
+        <ScanHealthSlowAuditParamCount>100</ScanHealthSlowAuditParamCount>
+      </DefaultEngineSettings>
+      <EngineSettings />
+      <CheckInputs />
+    </AuditInputs>
+    <RunPXSSDuringMainAudit>false</RunPXSSDuringMainAudit>
+    <ParemeterRelationshipParentDepth>-1</ParemeterRelationshipParentDepth>
+    <ParameterRelationshipChildDepth>1</ParameterRelationshipChildDepth>
+    <SqlTableExclusions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+      <IgnoreCase>true</IgnoreCase>
+      <LookupList>
+        <string>ASPStateTempApplications</string>
+        <string>ASPStateTempSessions</string>
+      </LookupList>
+    </SqlTableExclusions>
+    <MaxVerificationRequestsPerProbe>15</MaxVerificationRequestsPerProbe>
+    <PRProbeWithSSConfirmation>true</PRProbeWithSSConfirmation>
+    <ExcludeFromAuditHttpStatusCodes version="1" type="SPI.Configuration.Data.StatusCodeRangesData" assembly="SPI.Configuration.Settings" fips="false">
+      <List />
+    </ExcludeFromAuditHttpStatusCodes>
+    <ExcludeFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ExcludeFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SessionMatch />
+      <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList>
+            <string>woff</string>
+            <string>woff2</string>
+            <string>eot</string>
+            <string>svg</string>
+            <string>gif</string>
+            <string>jpeg</string>
+            <string>jpg</string>
+            <string>jpe</string>
+            <string>png</string>
+            <string>vis</string>
+            <string>tif</string>
+            <string>tiff</string>
+            <string>psd</string>
+            <string>bmp</string>
+            <string>ief</string>
+            <string>wbmp</string>
+            <string>ras</string>
+            <string>pnm</string>
+            <string>pbm</string>
+            <string>pgm</string>
+            <string>ppm</string>
+            <string>rgb</string>
+            <string>xbm</string>
+            <string>xpm</string>
+            <string>xwd</string>
+            <string>djv</string>
+            <string>djvu</string>
+            <string>iw4</string>
+            <string>iw44</string>
+            <string>fif</string>
+            <string>ifs</string>
+            <string>dwg</string>
+            <string>svf</string>
+            <string>wi</string>
+            <string>uff</string>
+            <string>mpg</string>
+            <string>mov</string>
+            <string>mpeg</string>
+            <string>mpeg2</string>
+            <string>avi</string>
+            <string>asf</string>
+            <string>asx</string>
+            <string>wmv</string>
+            <string>qt</string>
+            <string>movie</string>
+            <string>ice</string>
+            <string>viv</string>
+            <string>vivo</string>
+            <string>fvi</string>
+            <string>tar</string>
+            <string>tgz</string>
+            <string>gz</string>
+            <string>zip</string>
+            <string>jar</string>
+            <string>cab</string>
+            <string>hqx</string>
+            <string>arj</string>
+            <string>rar</string>
+            <string>rpm</string>
+            <string>ace</string>
+            <string>wav</string>
+            <string>vox</string>
+            <string>ra</string>
+            <string>rm</string>
+            <string>ram</string>
+            <string>wma</string>
+            <string>au</string>
+            <string>snd</string>
+            <string>mid</string>
+            <string>midi</string>
+            <string>kar</string>
+            <string>mpga</string>
+            <string>mp2</string>
+            <string>mp3</string>
+            <string>mp4</string>
+            <string>aif</string>
+            <string>aiff</string>
+            <string>aifc</string>
+            <string>es</string>
+            <string>esl</string>
+            <string>pac</string>
+            <string>pae</string>
+            <string>a3c</string>
+            <string>pdf</string>
+            <string>doc</string>
+            <string>xls</string>
+            <string>ppt</string>
+            <string>mp</string>
+            <string>msi</string>
+            <string>rmf</string>
+            <string>smi</string>
+            <string>bin</string>
+            <string>m4p</string>
+            <string>m4a</string>
+            <string>PS</string>
+            <string>EPS</string>
+            <string>ico</string>
+            <string>mpg2</string>
+            <string>flv</string>
+            <string>mdb</string>
+            <string>txt</string>
+            <string>css</string>
+            <string>axd</string>
+            <string>webp</string>
+            <string>swf</string>
+          </LookupList>
+        </Extensions>
+        <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </UrlRegularExpressionSet>
+        <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </HostRegularExpressionSet>
+        <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </RequestRegularExpressionSet>
+      </RequestFilters>
+      <ResponseFilters version="1" type="SPI.Scanners.Web.Configuration.Data.ResponseFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <MimeTypes version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList />
+        </MimeTypes>
+        <ResponseRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </ResponseRegularExpressionSet>
+      </ResponseFilters>
+    </ExcludeFilters>
+    <RejectFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RejectFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+      <SessionMatch />
+      <RequestFilters version="1" type="SPI.Scanners.Web.Configuration.Data.RequestFiltersData" assembly="SPI.Scanners.Web.Settings" fips="false">
+        <Extensions version="1" type="SPI.Configuration.Data.StringLookupListData" assembly="SPI.Configuration.Settings" fips="false">
+          <IgnoreCase>true</IgnoreCase>
+          <LookupList />
+        </Extensions>
+        <UrlRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </UrlRegularExpressionSet>
+        <HostRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>IgnoreCase Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </HostRegularExpressionSet>
+        <RequestRegularExpressionSet version="1" type="SPI.Configuration.Data.RegularExpressionSetData" assembly="SPI.Configuration.Settings" fips="false">
+          <RegexOptions>Compiled</RegexOptions>
+          <AggregatePatterns>true</AggregatePatterns>
+          <RegexList />
+        </RequestRegularExpressionSet>
+      </RequestFilters>
+    </RejectFilters>
+    <AdditionalRegexLanguages />
+    <CheckInputsOverrideXML />
+    <RunScriptParserOnParamManipulationAttackResponse2>NoScript</RunScriptParserOnParamManipulationAttackResponse2>
+    <CacheDomsOnParamManipulationAttackResponse>true</CacheDomsOnParamManipulationAttackResponse>
+    <AuditAjaxSessionRaw>true</AuditAjaxSessionRaw>
+    <SQLInjectionSpaceDelimiter>%09</SQLInjectionSpaceDelimiter>
+    <SQLInjectionWSSpaceDelimiter>%20</SQLInjectionWSSpaceDelimiter>
+    <JSONSpaceDelimiter>%20</JSONSpaceDelimiter>
+    <RefreshResponseBeforeRunScript>false</RefreshResponseBeforeRunScript>
+    <AuditAjaxNormalWhenAggressiveFails>true</AuditAjaxNormalWhenAggressiveFails>
+    <BlindSqlDetection>TimeBased_WhenUnreliableUseInferential</BlindSqlDetection>
+    <BlindSqlExtractionDbChars>0</BlindSqlExtractionDbChars>
+    <XSSCanReplace>true</XSSCanReplace>
+    <XSSValidationRunAllUserEvents>false</XSSValidationRunAllUserEvents>
+    <DoubleEncodeUrlParameters>false</DoubleEncodeUrlParameters>
+    <AttackTypeAllow />
+    <AttackTypeDeny />
+  </Audit>
+  <ManualScanSelectedBrowser>Firefox</ManualScanSelectedBrowser>
+  <UserAgentIE>Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)</UserAgentIE>
+  <UseNewScriptServer>true</UseNewScriptServer>
+  <PassUserAgentInInputParams>true</PassUserAgentInInputParams>
+  <ScriptyCrawlType>TandemUICrawl</ScriptyCrawlType>
+  <SPAOptions>Auto</SPAOptions>
+  <ShowScriptyConsole>false</ShowScriptyConsole>
+  <ScriptEngineType>Gecko</ScriptEngineType>
+  <NewScriptServerRemoteDesktop>true</NewScriptServerRemoteDesktop>
+  <NewScriptServerUseTokens>true</NewScriptServerUseTokens>
+  <NewScriptServerTokenizerTokens />
+  <NewScriptServerOverrideEventsWithTokens>false</NewScriptServerOverrideEventsWithTokens>
+  <RemoteScriptExecution>true</RemoteScriptExecution>
+  <JavascriptFireClickEventOnAllDescendents>false</JavascriptFireClickEventOnAllDescendents>
+  <LogJavascriptErrors>false</LogJavascriptErrors>
+  <EnableJSFrameworkUIExclusions>true</EnableJSFrameworkUIExclusions>
+  <ShutdownScriptServerAtMaxMemory>true</ShutdownScriptServerAtMaxMemory>
+  <ScriptServerMaxMemory>536870912</ScriptServerMaxMemory>
+  <MonitorScriptServerHangState>true</MonitorScriptServerHangState>
+  <RestartRemotingScriptServer>true</RestartRemotingScriptServer>
+  <ScriptServerInactivityProbeCount>3</ScriptServerInactivityProbeCount>
+  <ScriptServerInactivityProbeIntervalSeconds>10</ScriptServerInactivityProbeIntervalSeconds>
+  <RunScriptCrawlOnFrameSessions>true</RunScriptCrawlOnFrameSessions>
+  <NewScriptServerMaxMemory>536870912</NewScriptServerMaxMemory>
+  <CreateDomSnapshots>false</CreateDomSnapshots>
+  <CreateDomSessions>false</CreateDomSessions>
+  <MaxScriptEventsPerPage>1000</MaxScriptEventsPerPage>
+  <RunScriptEventsOnClobberedElements>true</RunScriptEventsOnClobberedElements>
+  <MaxRetryScriptCountForPagesWithClobberedElements>0</MaxRetryScriptCountForPagesWithClobberedElements>
+  <VerboseScriptParserDebugLogging>false</VerboseScriptParserDebugLogging>
+  <MaxScriptEventLevel>5</MaxScriptEventLevel>
+  <CaptureWsEvents>false</CaptureWsEvents>
+  <AggressiveAjaxAuditing>true</AggressiveAjaxAuditing>
+  <DiffEngineRetryPerSession>1</DiffEngineRetryPerSession>
+  <DuplicateEventDetection>true</DuplicateEventDetection>
+  <MaxRerunDuplicateEvents>0</MaxRerunDuplicateEvents>
+  <RequestWindowDotOpenUrlsInScript>false</RequestWindowDotOpenUrlsInScript>
+  <ParamsToRefreshInScriptInclude />
+  <RunScriptOnMacroPlayback>ScriptLoadEvent</RunScriptOnMacroPlayback>
+  <SafeActiveXProgIDs />
+  <SafeActiveXCLSIDs />
+  <CollectStateFromScriptAfterLoad>false</CollectStateFromScriptAfterLoad>
+  <URLRewrites version="1" type="SPI.Configuration.Data.URLRewritesData" assembly="SPI.Configuration.Settings" fips="false">
+    <List />
+  </URLRewrites>
+  <CrawlFnF>true</CrawlFnF>
+  <RunScriptOnFnf>false</RunScriptOnFnf>
+  <UseFastWirtTriggerHash>true</UseFastWirtTriggerHash>
+  <WebSpherePortalCrawl>false</WebSpherePortalCrawl>
+  <WebSpherePortalNavigationStateRegex>(?&lt;path&gt;.+)(?&lt;poc&gt;!ut/p/.*)(?&lt;file&gt;:RN:.*?)(?&lt;params&gt;:.*|$)</WebSpherePortalNavigationStateRegex>
+  <WebSpherePortalPOCDecoderPath>/wps/poc?uri=state:{0}&amp;mode=download</WebSpherePortalPOCDecoderPath>
+  <DiscoverExtendedSiteSurface>true</DiscoverExtendedSiteSurface>
+  <CorrelationIdProviders version="1" type="SPI.Configuration.Data.CorrelationIDProviderData" assembly="SPI.Configuration.Settings" fips="false">
+    <SynchronizeWithSSC>82767ad9-1909-40fd-bae0-76fe828c4e1d</SynchronizeWithSSC>
+    <ScanComparisonProvider>09857cf3-6b5e-454f-9efc-23cb81404897</ScanComparisonProvider>
+    <FalsePositiveProvider>09857cf3-6b5e-454f-9efc-23cb81404897</FalsePositiveProvider>
+    <RedundantPage>eae9476b-1934-49e2-aa5e-2a3a640945e9</RedundantPage>
+    <ResourceRewriteValue>29cd8daa-15f5-46f7-a4ad-fb9938e47bb7</ResourceRewriteValue>
+  </CorrelationIdProviders>
+  <NativeMobileProfileType>None</NativeMobileProfileType>
+  <UserAgentHeader>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:110.0) Gecko/20100101 Firefox/110.0</UserAgentHeader>
+  <UserAgentAppName>Netscape</UserAgentAppName>
+  <UserAgentAppVersion>5.0 (Windows)</UserAgentAppVersion>
+  <UserAgentPlatform>Win64</UserAgentPlatform>
+  <FodConnectUserId />
+  <RootPathsForPathSegmentsAttack />
+  <ServerSettingsList />
+  <DefaultGSBrowserType>TruClient</DefaultGSBrowserType>
+  <UserAgentFirefox>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:110.0) Gecko/20100101 Firefox/110.0</UserAgentFirefox>
+</ScanSettings>

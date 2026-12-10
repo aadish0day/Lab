@@ -1,0 +1,7 @@
+services:
+  hackthespace:
+    build: .
+    container_name: hackthespace
+    restart: unless-stopped
+    volumes:
+      - ./config/prod.toml:/app/prod.toml:ro

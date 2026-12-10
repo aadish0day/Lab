@@ -1,0 +1,13 @@
+# Overlay used only by scripts/verify.sh. It grants the app container the
+# personality syscall needed by setarch(1), while retaining the internal-only
+# network and all other constraints from compose.yaml.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.noaslr
+      args:
+        BASE_IMAGE: ${NOASLR_BASE_IMAGE:-libheif-cve-2026-84383-lab:vulnerable}
+    image: ${NOASLR_IMAGE:-libheif-cve-2026-84383-lab:deterministic-vulnerable}
+    security_opt:
+      - seccomp=unconfined

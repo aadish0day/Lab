@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!Dockerfile.patched
+!Dockerfile.noaslr
+!scripts/magick-noaslr-wrapper

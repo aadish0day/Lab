@@ -1,0 +1,62 @@
+# syntax=docker/dockerfile:1.7
+# Causal control: identical application runtime with fixed libheif 1.23.2.
+
+ARG DISCOURSE_IMAGE=discourse/discourse@sha256:709c40fed5ea6fc8d2945aff57fd9bd4b11629195d1bda03eb3ec55b92e3e44a
+ARG VULNERABLE_IMAGE=libheif-cve-2026-84383-lab:vulnerable
+ARG LIBHEIF_VERSION=1.23.2
+ARG LIBHEIF_SHA256=8bd5d41d19dc84536d118b04774709f244df6104ef66d623dad5fa4650143405
+
+FROM ${DISCOURSE_IMAGE} AS patched_builder
+
+ARG LIBHEIF_VERSION
+ARG LIBHEIF_SHA256
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates cmake curl ninja-build pkg-config \
+      libaom-dev libdav1d-dev libde265-dev libjpeg-dev libpng-dev \
+      libwebp-dev libx265-dev zlib1g-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    curl -fsSL --retry 3 \
+      "https://github.com/strukturag/libheif/releases/download/v${LIBHEIF_VERSION}/libheif-${LIBHEIF_VERSION}.tar.gz" \
+      -o /tmp/libheif.tar.gz; \
+    echo "${LIBHEIF_SHA256}  /tmp/libheif.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/libheif.tar.gz -C /tmp; \
+    cmake -S "/tmp/libheif-${LIBHEIF_VERSION}" -B /tmp/libheif-build -G Ninja \
+      -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DBUILD_SHARED_LIBS=ON \
+      -DBUILD_TESTING=OFF \
+      -DWITH_EXAMPLES=OFF \
+      -DWITH_UNCOMPRESSED_CODEC=ON \
+      -DWITH_LIBDE265=ON \
+      -DWITH_X265=ON \
+      -DWITH_DAV1D=ON \
+      -DWITH_RAV1E=OFF \
+      -DENABLE_PLUGIN_LOADING=OFF \
+      -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O1 -g -DNDEBUG -fno-omit-frame-pointer" \
+      -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O1 -g -DNDEBUG -fno-omit-frame-pointer"; \
+    cmake --build /tmp/libheif-build --target heif -j"$(nproc)"; \
+    install -D -m 0755 "/tmp/libheif-build/libheif/libheif.so.${LIBHEIF_VERSION}" \
+      "/opt/libheif/lib/libheif.so.${LIBHEIF_VERSION}"
+
+FROM ${VULNERABLE_IMAGE}
+
+ARG LIBHEIF_VERSION
+USER root
+
+COPY --from=patched_builder /opt/libheif/lib/libheif.so.${LIBHEIF_VERSION} \
+  /usr/lib/x86_64-linux-gnu/libheif.so.${LIBHEIF_VERSION}
+
+RUN set -eux; \
+    ln -sfn "libheif.so.${LIBHEIF_VERSION}" /usr/lib/x86_64-linux-gnu/libheif.so.1; \
+    ldconfig; \
+    test "$(readlink -f /usr/lib/x86_64-linux-gnu/libheif.so.1)" = \
+      "/usr/lib/x86_64-linux-gnu/libheif.so.${LIBHEIF_VERSION}"; \
+    ldd /usr/local/bin/magick | grep -F libheif.so.1
+
+LABEL org.opencontainers.image.title="CVE-2026-84383 patched control" \
+      org.opencontainers.image.version="libheif-1.23.2"

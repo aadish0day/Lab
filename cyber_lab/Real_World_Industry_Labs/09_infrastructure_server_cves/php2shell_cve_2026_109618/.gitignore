@@ -1,0 +1,15 @@
+# upstream PHP source (public, 446M) — cloned for the diff, never versioned here
+php-src/
+
+# local artifacts
+*.log
+sess/
+harness/__pycache__/
+# local working notes — never versioned
+[d]raft-*.md
+[p]ost-*.md
+wordpress-demo/wordpress/
+wordpress-demo/bin/
+php-fixed/
+asan-local/
+.env

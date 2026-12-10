@@ -1,0 +1,45 @@
+# Default ignored files
+.idea
+*.iml
+*.fpr
+*.zip
+*.pdf
+.fod/
+.fortify/
+/target/
+/.classpath
+/.project
+/.settings/
+/.env
+/iqReport.json
+/etc/WSD/
+/installs/
+/fortify-sca.settings
+.venv
+**/*.cpython-*
+**/*.pyo
+**/*.pyd
+
+# Ignore Gradle project-specific cache directory
+.gradle
+
+# Ignore Gradle build output directory
+build
+
+/.debricked.multiprojects.txt
+/.gradle.debricked.lock
+/.gradle-init-script.debricked.groovy
+.vscode/settings.json
+.history
+dependencies.txt
+bin/main
+bin/test
+gradle.debricked.lock
+sc.gradle.debricked.lock
+debricked.fingerprints.txt
+fcli.env
+/tools/ps_syntax_check.ps1
+aviator_token.txt
+UserRepositoryImpl_insecure_examples.txt
+/.sfdx/
+*.sarif

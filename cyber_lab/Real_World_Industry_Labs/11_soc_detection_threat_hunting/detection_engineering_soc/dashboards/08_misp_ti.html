@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP Threat Intelligence — SOC Lab v2</title>
+  <link rel="stylesheet" href="soc-theme.css">
+  <style>
+    .galaxy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-icon" style="text-decoration:none;font-size:15px;">🛡️</a>
+      <div class="brand-text">
+        <span class="brand-title">SOC Lab v2</span>
+        <span class="brand-sub">COMMAND CENTER</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Dashboards</div>
+                        <ul class="sidebar-nav">
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:8px 12px 4px;">Enterprise SOC Tiers</li>
+        <li class="nav-item"><a href="01_soc_command_center.html"><span class="nav-icon">📊</span><span>01 SOC Command Center</span></a></li>
+        <li class="nav-item"><a href="02_incident_operations.html"><span class="nav-icon">🚨</span><span>02 Incident Operations</span></a></li>
+        <li class="nav-item"><a href="03_detection_engineering.html"><span class="nav-icon">🛠️</span><span>03 Detection Engineering</span></a></li>
+        <li class="nav-item"><a href="04_mitre_attack.html"><span class="nav-icon">⚡</span><span>04 MITRE ATT&CK Matrix</span></a></li>
+        <li class="nav-item"><a href="05_threat_hunting.html"><span class="nav-icon">🔎</span><span>05 Threat Hunting Sandbox</span></a></li>
+        <li class="nav-item"><a href="06_network_security.html"><span class="nav-icon">🌐</span><span>06 Network Security & NSM</span></a></li>
+        <li class="nav-item"><a href="07_endpoint_security.html"><span class="nav-icon">🖥️</span><span>07 Endpoint Security</span></a></li>
+        <li class="nav-item"><a href="08_ai_soc.html"><span class="nav-icon">🤖</span><span>08 Autonomous AI SOC</span></a></li>
+        <li class="nav-item"><a href="09_platform_health.html"><span class="nav-icon">💚</span><span>09 Platform Health</span></a></li>
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:12px 12px 4px;border-top:1px solid var(--border);margin-top:8px;">Specialized Engines</li>
+        <li class="nav-item"><a href="02_opensearch_siem.html"><span class="nav-icon">🔍</span><span>OpenSearch SIEM</span></a></li>
+        <li class="nav-item"><a href="03_zeek_network.html"><span class="nav-icon">📡</span><span>Zeek NSM Evidence</span></a></li>
+        <li class="nav-item"><a href="04_suricata_ids.html"><span class="nav-icon">🛡️</span><span>Suricata IDS / IPS</span></a></li>
+        <li class="nav-item"><a href="05_ai_agents.html"><span class="nav-icon">🧠</span><span>CrewAI Multi-Agent</span></a></li>
+        <li class="nav-item"><a href="06_iris_cases.html"><span class="nav-icon">📋</span><span>DFIR-IRIS Cases</span></a></li>
+        <li class="nav-item"><a href="07_caldera_attack.html"><span class="nav-icon">⚔️</span><span>Caldera Adversary Sim</span></a></li>
+        <li class="nav-item"><a href="08_misp_ti.html" class="active"><span class="nav-icon">🌍</span><span>MISP Threat Intel</span></a></li>
+        <li class="nav-item"><a href="09_velociraptor.html"><span class="nav-icon">🦖</span><span>Velociraptor VQL</span></a></li>
+        <li class="nav-item"><a href="10_responder_redteam.html"><span class="nav-icon">🎭</span><span>Responder Red Team</span></a></li>
+        <li class="nav-item"><a href="12_purple_team.html"><span class="nav-icon">🎯</span><span>Purple Team Matrix</span></a></li>
+        <li class="nav-item"><a href="14_cloud_security.html"><span class="nav-icon">☁️</span><span>Cloud Security SOC</span></a></li>
+        <li class="nav-item"><a href="15_malware_analysis.html"><span class="nav-icon">🧬</span><span>Malware & YARA</span></a></li>
+        <li class="nav-item"><a href="16_d3fend_matrix.html"><span class="nav-icon">🛡️</span><span>MITRE D3FEND</span></a></li>
+        <li class="nav-item"><a href="17_asset_inventory.html"><span class="nav-icon">🖥️</span><span>Asset Inventory</span></a></li>
+        <li class="nav-item"><a href="18_threat_intel_feeds.html"><span class="nav-icon">📡</span><span>Threat Feeds Hub</span></a></li>
+        <li class="nav-item"><a href="19_network_topology.html"><span class="nav-icon">🗺️</span><span>Network Topology</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <span>SOC Lab v2.0</span>
+      <button onclick="window.openSocThemeModal()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-accent);padding:2px 8px;border-radius:4px;font-size:10px;cursor:pointer;">🎨 Theme</button>
+    </div>
+  </nav>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title"><span class="page-icon">🌍</span> MISP Threat Intelligence &amp; Attribution Platform</div>
+    <span class="topbar-meta">MISP 2.4 Core • REST API Active • Port :8081</span>
+    <div class="topbar-right">
+      <button class="btn btn-primary btn-sm" onclick="exportMispAttributes()">📥 Export Suricata IP Rules</button>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Portal</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- KPIs -->
+    <div class="grid-4" style="margin-bottom:var(--space-4);">
+      <div class="kpi-card low"><div class="kpi-label">Active Events</div><div class="kpi-value">14</div><div class="kpi-sub">Threat Actor Campaigns</div></div>
+      <div class="kpi-card high"><div class="kpi-label">Correlated Attributes</div><div class="kpi-value">2,840</div><div class="kpi-sub">IPs, Hashes, Domains</div></div>
+      <div class="kpi-card critical"><div class="kpi-label">Live Telemetry Sightings</div><div class="kpi-value">19</div><div class="kpi-sub">Matches in Zeek/OpenSearch</div></div>
+      <div class="kpi-card info"><div class="kpi-label">Taxonomies &amp; Galaxies</div><div class="kpi-value">18</div><div class="kpi-sub">MITRE ATT&amp;CK, CISA</div></div>
+    </div>
+
+    <!-- IOC Search Bar -->
+    <div class="card" style="margin-bottom:var(--space-4);">
+      <div class="card-body" style="padding:var(--space-4);">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input type="text" id="mispSearchInput" placeholder="Search MISP attributes: IP (e.g. 192.168.1.105), domain, hash, or malware family..." style="flex:1;padding:8px 12px;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);border-radius:4px;font-family:var(--font-mono);font-size:12px;">
+          <button class="btn btn-primary btn-sm" onclick="searchMisp()">🔍 Search MISP</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetMispSearch()">Reset</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-muted);">Quick Lookups:</span>
+          <button class="btn btn-ghost btn-sm" style="font-size:10px;" onclick="applyMispQuery('192.168.1.105')">IP: 192.168.1.105</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:10px;" onclick="applyMispQuery('cdn-update-sync.com')">Domain: cdn-update-sync.com</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:10px;" onclick="applyMispQuery('APT29')">Actor: APT29</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:10px;" onclick="applyMispQuery('Cobalt Strike')">Malware: Cobalt Strike</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Threat Events Table -->
+    <div class="card" style="margin-bottom:var(--space-4);">
+      <div class="card-header">
+        <span class="card-title">📁 Published MISP Threat Events &amp; Campaign Attribution</span>
+        <span class="badge badge-accent">3 Core Events</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table" id="mispEventTable">
+          <thead><tr><th>Event ID</th><th>Event Title</th><th>Threat Level</th><th>Galaxy Attribution</th><th>Attributes</th><th>Sightings</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono">#1042</td>
+              <td><b>APT-TI-2026-04 — Cozy Bear Cobalt Strike C2 Infrastructure</b></td>
+              <td><span class="badge badge-critical">High (Level 1)</span></td>
+              <td><span class="galaxy-badge">misp-galaxy:threat-actor="APT29"</span></td>
+              <td class="mono">42 IOCs</td>
+              <td><span class="badge badge-critical">14 Sightings</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Exported STIX bundle for Event #1042.')">Export STIX</button></td>
+            </tr>
+            <tr>
+              <td class="mono">#1038</td>
+              <td><b>FIN7 / Carbanak Point-of-Sale Scraper &amp; Memory Injection</b></td>
+              <td><span class="badge badge-high">Medium (Level 2)</span></td>
+              <td><span class="galaxy-badge">misp-galaxy:threat-actor="FIN7"</span></td>
+              <td class="mono">18 IOCs</td>
+              <td><span class="badge badge-low">0 Sightings</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Exported STIX bundle for Event #1038.')">Export STIX</button></td>
+            </tr>
+            <tr>
+              <td class="mono">#1035</td>
+              <td><b>Internal Red Team Responder &amp; NBT-NS Poisoning Artifacts</b></td>
+              <td><span class="badge badge-medium">Low (Level 3)</span></td>
+              <td><span class="galaxy-badge">misp-galaxy:tool="Responder"</span></td>
+              <td class="mono">9 IOCs</td>
+              <td><span class="badge badge-high">5 Sightings</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Exported STIX bundle for Event #1035.')">Export STIX</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Active Indicators Breakdown -->
+    <div class="grid-2">
+      <!-- Indicators Table -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🏷️ Active Threat Indicators (IOCs)</span></div>
+        <div class="card-body" style="padding:0;">
+          <table class="data-table" id="mispIocTable">
+            <thead><tr><th>Type</th><th>Value</th><th>Category</th><th>IDS Export</th></tr></thead>
+            <tbody>
+              <tr><td>ip-dst</td><td class="mono">198.51.100.42</td><td>Network Activity</td><td><span class="badge badge-low">Exported (Suricata)</span></td></tr>
+              <tr><td>domain</td><td class="mono">cdn-update-sync.com</td><td>Network Activity</td><td><span class="badge badge-low">Exported (Zeek)</span></td></tr>
+              <tr><td>sha256</td><td class="mono" style="font-size:10px;">e3b0c44298fc1c149afbf4c8...</td><td>Payload Delivery</td><td><span class="badge badge-low">Exported (YARA)</span></td></tr>
+              <tr><td>named-pipe</td><td class="mono">\\.\pipe\msse-3912</td><td>System Artifact</td><td><span class="badge badge-low">Exported (Sigma)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Threat Actor Galaxy Card -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🕵️ Threat Actor Profile: APT29 (Cozy Bear / Nobelium)</span></div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;line-height:1.5;">
+            <b>Nation-State Sponsor:</b> Russian Foreign Intelligence Service (SVR)<br>
+            <b>Target Sectors:</b> Government, Defense, Think Tanks, Enterprise IT Infrastructure<br>
+            <b>Primary TTPs:</b> Token Impersonation (T1134), LSASS Memory Dumping (T1003.001), Cobalt Strike Named Pipe C2 (T1055, T1071.001).
+          </div>
+          <div style="background:var(--bg-base);padding:10px;border-radius:4px;border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--text-accent);">
+            • Connected MISP Events: <b>4</b><br>
+            • Active Detections in Lab: <b>8 Sigma Rules &amp; 3 Suricata Signatures</b><br>
+            • Caldera Adversary Profile: <code>apt29_cozy_bear.yml</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function applyMispQuery(q) {
+  document.getElementById('mispSearchInput').value = q;
+  searchMisp();
+}
+
+function searchMisp() {
+  const q = document.getElementById('mispSearchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#mispEventTable tbody tr, #mispIocTable tbody tr');
+  rows.forEach(r => {
+    r.style.display = (!q || r.innerText.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+function resetMispSearch() {
+  document.getElementById('mispSearchInput').value = '';
+  searchMisp();
+}
+
+function exportMispAttributes() {
+  alert('Exported 142 malicious IP indicators formatted as Suricata drop rules (/etc/suricata/rules/misp_feed.rules).');
+}
+</script>
+<script src="soc-copilot.js"></script>
+</body>
+</html>

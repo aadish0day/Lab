@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.7
+# Deterministic marker-only wrapper. This is intentionally mitigation-relaxed.
+
+ARG BASE_IMAGE=libheif-cve-2026-84383-lab:vulnerable
+FROM ${BASE_IMAGE}
+
+USER root
+
+RUN set -eux; \
+    test -x /usr/local/bin/magick; \
+    mv /usr/local/bin/magick /usr/local/bin/magick.real
+
+COPY scripts/magick-noaslr-wrapper /usr/local/bin/magick
+
+RUN set -eux; \
+    chmod 0755 /usr/local/bin/magick; \
+    test -x /usr/bin/setarch; \
+    test -r /usr/lib/libjemalloc.so.1; \
+    test "$(sha256sum /usr/lib/libjemalloc.so.1 | cut -d ' ' -f 1)" = \
+      "853fc6c3244be4287adf69bfde6b37de18d821f073859b24f20ef1dca533efdf"
+
+LABEL org.opencontainers.image.title="CVE-2026-84383 deterministic marker lab" \
+      org.opencontainers.image.description="Lab only: jemalloc plus ASLR-disabled ImageMagick child"

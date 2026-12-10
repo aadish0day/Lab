@@ -1,0 +1,12 @@
+version: '3'
+services:
+  web:
+    container_name: xss_vulnerability_challenges
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:10025:80"
+    volumes:
+       - ./src/:/var/www/html/
+    image: moeinfatehi/xss_vulnerability_challenges:latest

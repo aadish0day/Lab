@@ -1,0 +1,58 @@
+services:
+
+  nginx:
+    image: nginx:1.15-alpine
+    container_name: nginx
+    restart: "no"
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:10005:80"
+      - "${LAB_BIND:-127.0.0.1}:10006:443"
+    volumes:
+      - ./data/nginx:/etc/nginx/conf.d
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+    networks:
+      - iwa-net
+    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    restart: "no"
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+    networks:
+      - iwa-net
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+  iwajava:
+    image: iwajava:latest
+    container_name: iwajava
+    #depends_on:
+    #  - greenmail
+    restart: "no"
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:10007:8080"
+    networks:
+      - iwa-net
+
+  # used to restart iwa daily to reset test data
+  restarter:
+    image: docker:cli
+    restart: "no"
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        while true; do
+          if [ "$$(date +'%H:%M')" = '23:00' ]; then
+            docker restart iwajava
+          fi
+          sleep 60
+        done
+    networks:
+      - iwa-net
+
+networks:
+  iwa-net:

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeek Network Monitor — SOC Lab</title>
+  <link rel="stylesheet" href="soc-theme.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .proto-btn {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-secondary); padding: 4px 10px; border-radius: 4px;
+      font-size: 11px; cursor: pointer; font-family: var(--font-mono); transition: var(--transition);
+    }
+    .proto-btn:hover, .proto-btn.active {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--text-accent);
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-icon" style="text-decoration:none;font-size:15px;">🛡️</a>
+      <div class="brand-text"><span class="brand-title">SOC Lab v2</span><span class="brand-sub">COMMAND CENTER</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Dashboards</div>
+                              <ul class="sidebar-nav">
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:8px 12px 4px;">Enterprise SOC Tiers</li>
+        <li class="nav-item"><a href="01_soc_command_center.html"><span class="nav-icon">📊</span><span>01 SOC Command Center</span></a></li>
+        <li class="nav-item"><a href="02_incident_operations.html"><span class="nav-icon">🚨</span><span>02 Incident Operations</span></a></li>
+        <li class="nav-item"><a href="03_detection_engineering.html"><span class="nav-icon">🛠️</span><span>03 Detection Engineering</span></a></li>
+        <li class="nav-item"><a href="04_mitre_attack.html"><span class="nav-icon">⚡</span><span>04 MITRE ATT&CK Matrix</span></a></li>
+        <li class="nav-item"><a href="05_threat_hunting.html"><span class="nav-icon">🔎</span><span>05 Threat Hunting Sandbox</span></a></li>
+        <li class="nav-item"><a href="06_network_security.html"><span class="nav-icon">🌐</span><span>06 Network Security & NSM</span></a></li>
+        <li class="nav-item"><a href="07_endpoint_security.html"><span class="nav-icon">🖥️</span><span>07 Endpoint Security</span></a></li>
+        <li class="nav-item"><a href="08_ai_soc.html"><span class="nav-icon">🤖</span><span>08 Autonomous AI SOC</span></a></li>
+        <li class="nav-item"><a href="09_platform_health.html"><span class="nav-icon">💚</span><span>09 Platform Health</span></a></li>
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:12px 12px 4px;border-top:1px solid var(--border);margin-top:8px;">Specialized Engines</li>
+        <li class="nav-item"><a href="02_opensearch_siem.html"><span class="nav-icon">🔍</span><span>OpenSearch SIEM</span></a></li>
+        <li class="nav-item"><a href="03_zeek_network.html" class="active"><span class="nav-icon">📡</span><span>Zeek NSM Evidence</span></a></li>
+        <li class="nav-item"><a href="04_suricata_ids.html"><span class="nav-icon">🛡️</span><span>Suricata IDS / IPS</span></a></li>
+        <li class="nav-item"><a href="05_ai_agents.html"><span class="nav-icon">🧠</span><span>CrewAI Multi-Agent</span></a></li>
+        <li class="nav-item"><a href="06_iris_cases.html"><span class="nav-icon">📋</span><span>DFIR-IRIS Cases</span></a></li>
+        <li class="nav-item"><a href="07_caldera_attack.html"><span class="nav-icon">⚔️</span><span>Caldera Adversary Sim</span></a></li>
+        <li class="nav-item"><a href="08_misp_ti.html"><span class="nav-icon">🌍</span><span>MISP Threat Intel</span></a></li>
+        <li class="nav-item"><a href="09_velociraptor.html"><span class="nav-icon">🦖</span><span>Velociraptor VQL</span></a></li>
+        <li class="nav-item"><a href="10_responder_redteam.html"><span class="nav-icon">🎭</span><span>Responder Red Team</span></a></li>
+        <li class="nav-item"><a href="12_purple_team.html"><span class="nav-icon">🎯</span><span>Purple Team Matrix</span></a></li>
+        <li class="nav-item"><a href="14_cloud_security.html"><span class="nav-icon">☁️</span><span>Cloud Security SOC</span></a></li>
+        <li class="nav-item"><a href="15_malware_analysis.html"><span class="nav-icon">🧬</span><span>Malware & YARA</span></a></li>
+        <li class="nav-item"><a href="16_d3fend_matrix.html"><span class="nav-icon">🛡️</span><span>MITRE D3FEND</span></a></li>
+        <li class="nav-item"><a href="17_asset_inventory.html"><span class="nav-icon">🖥️</span><span>Asset Inventory</span></a></li>
+        <li class="nav-item"><a href="18_threat_intel_feeds.html"><span class="nav-icon">📡</span><span>Threat Feeds Hub</span></a></li>
+        <li class="nav-item"><a href="19_network_topology.html"><span class="nav-icon">🗺️</span><span>Network Topology</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <span>SOC Lab v2.0</span>
+      <button onclick="window.openSocThemeModal()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-accent);padding:2px 8px;border-radius:4px;font-size:10px;cursor:pointer;">🎨 Theme</button>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="page-icon">🌐</span> Zeek 8.2 Network Security Monitor</div>
+    <span class="topbar-meta">Zeek NSM · mode: host · interface: eth0 · soc-detections.zeek</span>
+    <div class="topbar-right">
+      <button class="btn btn-primary btn-sm" onclick="simulateConnFlow()">+ Inject Flow</button>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Portal</a>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <div class="grid-4 mb-4">
+      <div class="kpi-card info">
+        <div class="kpi-label">Connections</div>
+        <div class="kpi-value" id="kpiConn">3,847</div>
+        <div class="kpi-sub">last 1 h</div>
+      </div>
+      <div class="kpi-card high">
+        <div class="kpi-label">Notices</div>
+        <div class="kpi-value">14</div>
+        <div class="kpi-sub">policy violations</div>
+      </div>
+      <div class="kpi-card medium">
+        <div class="kpi-label">DNS Queries</div>
+        <div class="kpi-value">621</div>
+        <div class="kpi-sub">unique FQDNs</div>
+      </div>
+      <div class="kpi-card critical">
+        <div class="kpi-label">LLMNR/NBNS</div>
+        <div class="kpi-value">31</div>
+        <div class="kpi-sub">poison attempts</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1 mb-4">
+      <!-- conn.log stream -->
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap; gap:8px;">
+          <span class="card-title">📡 conn.log — Live Protocol Stream</span>
+          <div style="display:flex; gap:4px;">
+            <button class="proto-btn active" onclick="filterProto('ALL', this)">ALL</button>
+            <button class="proto-btn" onclick="filterProto('DNS', this)">DNS</button>
+            <button class="proto-btn" onclick="filterProto('HTTP', this)">HTTP</button>
+            <button class="proto-btn" onclick="filterProto('SSL', this)">SSL</button>
+            <button class="proto-btn" onclick="filterProto('SMB', this)">SMB</button>
+          </div>
+        </div>
+        <div class="log-block" id="conn-log" style="max-height:320px;overflow-y:auto;border:none;border-radius:0;padding:var(--space-3) var(--space-4)"></div>
+      </div>
+
+      <!-- Protocol distribution -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 Protocol Mix</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:270px">
+            <canvas id="protocolChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- DNS anomalies -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔎 DNS Tunneling &amp; High Entropy Queries</span>
+          <span class="badge badge-high">6 flagged</span>
+        </div>
+        <div class="card-body" style="padding-top:var(--space-3)">
+          <table class="data-table">
+            <thead><tr><th>Query Domain</th><th>Entropy</th><th>Bytes Out</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">a9f8b7c6d5e4.c2.tunnel.net</td><td class="mono">4.82</td><td class="mono">14.2 KB</td><td><span class="badge badge-critical">FLAGGED</span></td></tr>
+              <tr><td class="mono">sync-stage-419.exfil-data.org</td><td class="mono">4.61</td><td class="mono">8.9 KB</td><td><span class="badge badge-critical">FLAGGED</span></td></tr>
+              <tr><td class="mono">beacon-heartbeat-v2.org</td><td class="mono">3.91</td><td class="mono">512 B</td><td><span class="badge badge-high">MONITOR</span></td></tr>
+              <tr><td class="mono">wpad.localdomain</td><td class="mono">2.10</td><td class="mono">64 B</td><td><span class="badge badge-medium">LLMNR</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zeek Notices -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🚨 Zeek Notice.log Events</span>
+          <span class="badge badge-critical">T1046 / T1557</span>
+        </div>
+        <div class="card-body" style="padding-top:var(--space-3)">
+          <table class="data-table">
+            <thead><tr><th>Notice Type</th><th>Source</th><th>Message</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-critical">Scan::Port_Scan</span></td><td class="mono">10.0.0.55</td><td>Scanned 254 unique ports in 3s</td></tr>
+              <tr><td><span class="badge badge-critical">Net::LLMNR_Poison</span></td><td class="mono">192.168.1.105</td><td>Spoofed responses to WPAD broadcast</td></tr>
+              <tr><td><span class="badge badge-high">SMB::PassTheHash</span></td><td class="mono">10.0.1.50</td><td>NTLM Auth without Kerberos ticket</td></tr>
+              <tr><td><span class="badge badge-medium">HTTP::Executable</span></td><td class="mono">10.0.1.50</td><td>Binary download cradle detected</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const CONN_EVENTS = [
+  {ts:'02:14:01', proto:'HTTP', src:'10.0.1.50:51402', dst:'185.220.101.45:80', state:'SF', bytes:'1.4 KB', label:'Download cradle (IEX)'},
+  {ts:'02:14:04', proto:'SSL',  src:'10.0.1.50:51410', dst:'185.220.101.45:443', state:'SF', bytes:'4.2 GB', label:'C2 Exfiltration channel'},
+  {ts:'02:14:10', proto:'DNS',  src:'10.0.1.50:60114', dst:'1.1.1.1:53', state:'SF', bytes:'240 B', label:'High entropy TXT query'},
+  {ts:'02:14:15', proto:'SMB',  src:'10.0.1.50:445', dst:'10.0.1.10:445', state:'SF', bytes:'18.5 KB', label:'Lateral movement PsExec'},
+  {ts:'02:14:20', proto:'LLMNR',src:'192.168.1.105:5355', dst:'224.0.0.252:5355', state:'SF', bytes:'84 B', label:'Responder spoof reply'}
+];
+
+function renderConnLog(filter) {
+  const container = document.getElementById('conn-log');
+  container.innerHTML = '';
+  CONN_EVENTS.forEach(ev => {
+    if (filter === 'ALL' || ev.proto === filter) {
+      const line = document.createElement('div');
+      line.style.padding = '4px 0';
+      line.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+      line.innerHTML = `<span style="color:var(--text-muted)">[${ev.ts}]</span> <span class="badge badge-info" style="font-size:9px">${ev.proto}</span> <span class="mono" style="color:var(--text-accent)">${ev.src} → ${ev.dst}</span> <span style="color:var(--text-secondary)">(${ev.bytes})</span> — <span style="color:var(--text-primary)">${ev.label}</span>`;
+      container.appendChild(line);
+    }
+  });
+}
+
+function filterProto(proto, btn) {
+  document.querySelectorAll('.proto-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderConnLog(proto);
+}
+
+function simulateConnFlow() {
+  const now = new Date().toISOString().slice(11, 19);
+  CONN_EVENTS.unshift({
+    ts: now, proto: 'DNS', src: '10.0.1.50:54999', dst: '8.8.8.8:53',
+    state: 'SF', bytes: '128 B', label: 'Simulated DNS query (Zeek parser)'
+  });
+  renderConnLog('ALL');
+  document.getElementById('kpiConn').textContent = parseInt(document.getElementById('kpiConn').textContent.replace(',', '')) + 1;
+}
+
+renderConnLog('ALL');
+
+// Protocol Chart
+new Chart(document.getElementById('protocolChart'), {
+  type:'doughnut',
+  data:{
+    labels:['HTTPS / TLS','DNS','HTTP','SMB / DCE-RPC','SSH','LLMNR / NBNS'],
+    datasets:[{
+      data:[48, 22, 14, 9, 4, 3],
+      backgroundColor:['#3b82f6','#06b6d4','#f97316','#8b5cf6','#22c55e','#ef4444'],
+      borderWidth:0
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10}}}}
+  }
+});
+</script>
+<script src="soc-copilot.js"></script>
+</body>
+</html>

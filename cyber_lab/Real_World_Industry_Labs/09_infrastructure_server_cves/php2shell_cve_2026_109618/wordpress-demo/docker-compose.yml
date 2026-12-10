@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wpdemo
+      MARIADB_USER: wpdemo
+      MARIADB_PASSWORD: demo-notsecret
+      MARIADB_ROOT_PASSWORD: demo-root-notsecret
+    networks: [internal]
+
+  fpm:
+    # Derived image: frozen vulnerable PHP core (digest-pinned parent) + mysqli.
+    build: ./fpm-image
+    command:
+      - sh
+      - -c
+      - mkdir -p /tmp/sess /var/www/html/wp-content/uploads && chown -R www-data:www-data /tmp/sess /var/www/html && exec php-fpm --nodaemonize
+    volumes:
+      - ./wordpress:/var/www/html
+      - ./php/zz-defaults.ini:/usr/local/etc/php/conf.d/zz-defaults.ini:ro
+      - ./bin/wp-cli.phar:/wp-cli.phar:ro
+      - ./impact:/opt/impact:ro
+    networks: [internal]
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"   # host-only until the deployment decision (see README)
+    volumes:
+      - ./wordpress:/var/www/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [internal, frontend]
+    depends_on: [fpm]
+
+networks:
+  internal:
+    # fpm and db live here: NO egress, NO route to anything but each other and nginx.
+    internal: true
+  frontend:
+    # only nginx is published (bound to 127.0.0.1 for now)

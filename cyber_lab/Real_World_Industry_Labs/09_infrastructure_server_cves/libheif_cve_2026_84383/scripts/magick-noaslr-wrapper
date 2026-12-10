@@ -1,0 +1,5 @@
+#!/bin/sh
+# This wrapper deliberately relaxes two mitigations for one child process in
+# the isolated lab: it preloads the bundled jemalloc and disables ASLR.
+export LD_PRELOAD=/usr/lib/libjemalloc.so.1
+exec /usr/bin/setarch x86_64 -R /usr/local/bin/magick.real "$@"

@@ -1,0 +1,10 @@
+version: '2.1'
+
+services:
+  web:
+    image: sqlite-lab
+    hostname: sqliteweb
+    build:
+      context: .
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:10026:80"

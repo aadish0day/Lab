@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Velociraptor Live DFIR &amp; VQL Hunts — SOC Lab v2</title>
+  <link rel="stylesheet" href="soc-theme.css">
+  <style>
+    .hunt-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .hunt-running { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .hunt-done { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-icon" style="text-decoration:none;font-size:15px;">🛡️</a>
+      <div class="brand-text">
+        <span class="brand-title">SOC Lab v2</span>
+        <span class="brand-sub">COMMAND CENTER</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Dashboards</div>
+                        <ul class="sidebar-nav">
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:8px 12px 4px;">Enterprise SOC Tiers</li>
+        <li class="nav-item"><a href="01_soc_command_center.html"><span class="nav-icon">📊</span><span>01 SOC Command Center</span></a></li>
+        <li class="nav-item"><a href="02_incident_operations.html"><span class="nav-icon">🚨</span><span>02 Incident Operations</span></a></li>
+        <li class="nav-item"><a href="03_detection_engineering.html"><span class="nav-icon">🛠️</span><span>03 Detection Engineering</span></a></li>
+        <li class="nav-item"><a href="04_mitre_attack.html"><span class="nav-icon">⚡</span><span>04 MITRE ATT&CK Matrix</span></a></li>
+        <li class="nav-item"><a href="05_threat_hunting.html"><span class="nav-icon">🔎</span><span>05 Threat Hunting Sandbox</span></a></li>
+        <li class="nav-item"><a href="06_network_security.html"><span class="nav-icon">🌐</span><span>06 Network Security & NSM</span></a></li>
+        <li class="nav-item"><a href="07_endpoint_security.html"><span class="nav-icon">🖥️</span><span>07 Endpoint Security</span></a></li>
+        <li class="nav-item"><a href="08_ai_soc.html"><span class="nav-icon">🤖</span><span>08 Autonomous AI SOC</span></a></li>
+        <li class="nav-item"><a href="09_platform_health.html"><span class="nav-icon">💚</span><span>09 Platform Health</span></a></li>
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:12px 12px 4px;border-top:1px solid var(--border);margin-top:8px;">Specialized Engines</li>
+        <li class="nav-item"><a href="02_opensearch_siem.html"><span class="nav-icon">🔍</span><span>OpenSearch SIEM</span></a></li>
+        <li class="nav-item"><a href="03_zeek_network.html"><span class="nav-icon">📡</span><span>Zeek NSM Evidence</span></a></li>
+        <li class="nav-item"><a href="04_suricata_ids.html"><span class="nav-icon">🛡️</span><span>Suricata IDS / IPS</span></a></li>
+        <li class="nav-item"><a href="05_ai_agents.html"><span class="nav-icon">🧠</span><span>CrewAI Multi-Agent</span></a></li>
+        <li class="nav-item"><a href="06_iris_cases.html"><span class="nav-icon">📋</span><span>DFIR-IRIS Cases</span></a></li>
+        <li class="nav-item"><a href="07_caldera_attack.html"><span class="nav-icon">⚔️</span><span>Caldera Adversary Sim</span></a></li>
+        <li class="nav-item"><a href="08_misp_ti.html"><span class="nav-icon">🌍</span><span>MISP Threat Intel</span></a></li>
+        <li class="nav-item"><a href="09_velociraptor.html" class="active"><span class="nav-icon">🦖</span><span>Velociraptor VQL</span></a></li>
+        <li class="nav-item"><a href="10_responder_redteam.html"><span class="nav-icon">🎭</span><span>Responder Red Team</span></a></li>
+        <li class="nav-item"><a href="12_purple_team.html"><span class="nav-icon">🎯</span><span>Purple Team Matrix</span></a></li>
+        <li class="nav-item"><a href="14_cloud_security.html"><span class="nav-icon">☁️</span><span>Cloud Security SOC</span></a></li>
+        <li class="nav-item"><a href="15_malware_analysis.html"><span class="nav-icon">🧬</span><span>Malware & YARA</span></a></li>
+        <li class="nav-item"><a href="16_d3fend_matrix.html"><span class="nav-icon">🛡️</span><span>MITRE D3FEND</span></a></li>
+        <li class="nav-item"><a href="17_asset_inventory.html"><span class="nav-icon">🖥️</span><span>Asset Inventory</span></a></li>
+        <li class="nav-item"><a href="18_threat_intel_feeds.html"><span class="nav-icon">📡</span><span>Threat Feeds Hub</span></a></li>
+        <li class="nav-item"><a href="19_network_topology.html"><span class="nav-icon">🗺️</span><span>Network Topology</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <span>SOC Lab v2.0</span>
+      <button onclick="window.openSocThemeModal()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-accent);padding:2px 8px;border-radius:4px;font-size:10px;cursor:pointer;">🎨 Theme</button>
+    </div>
+  </nav>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title"><span class="page-icon">🦖</span> Velociraptor Live DFIR &amp; VQL Artifact Engine</div>
+    <span class="topbar-meta">Server: <span style="color:var(--low);">● Online</span> • HTTPS GUI :8889 • gRPC Active</span>
+    <div class="topbar-right">
+      <button class="btn btn-primary btn-sm" onclick="dispatchNewHunt()">+ Launch New Hunt</button>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Portal</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- KPIs -->
+    <div class="grid-4" style="margin-bottom:var(--space-4);">
+      <div class="kpi-card low"><div class="kpi-label">Connected Clients</div><div class="kpi-value">18 / 18</div><div class="kpi-sub">100% Online</div></div>
+      <div class="kpi-card critical"><div class="kpi-label">Suspicious Detections</div><div class="kpi-value">2</div><div class="kpi-sub">Injected Threads (malfind)</div></div>
+      <div class="kpi-card high"><div class="kpi-label">Active Forensic Hunts</div><div class="kpi-value">3</div><div class="kpi-sub">1 Running • 2 Completed</div></div>
+      <div class="kpi-card info"><div class="kpi-label">VQL Artifacts Loaded</div><div class="kpi-value">340</div><div class="kpi-sub">Windows, Linux, MacOS</div></div>
+    </div>
+
+    <!-- Active Forensic Hunts Table -->
+    <div class="card" style="margin-bottom:var(--space-4);">
+      <div class="card-header">
+        <span class="card-title">🏹 Active Fleet Forensic Hunts (Artifact Collections)</span>
+        <span class="badge badge-low">3 Hunts</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Hunt ID</th><th>Artifact Name</th><th>Target Fleet</th><th>Progress</th><th>Matches</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr class="row-suspicious">
+              <td class="mono">H.C812A4</td>
+              <td><b>Windows.Detection.Malfind (Process Injection Scan)</b></td>
+              <td class="mono">All Windows 11/2022</td>
+              <td class="mono">18 / 18 (100%)</td>
+              <td><span class="badge badge-critical">1 Host Hit (PID 3912)</span></td>
+              <td><span class="hunt-status hunt-done">Completed</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Downloading memory dump tarball for PID 3912.')">💾 Download Tar</button></td>
+            </tr>
+            <tr>
+              <td class="mono">H.D904B1</td>
+              <td><b>Windows.EventLogs.AlternateLogonFailures (4625 Spray)</b></td>
+              <td class="mono">Domain Controllers</td>
+              <td class="mono">2 / 2 (100%)</td>
+              <td><span class="badge badge-high">128 Failed Logins</span></td>
+              <td><span class="hunt-status hunt-done">Completed</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Exporting event log CSV.')">Export CSV</button></td>
+            </tr>
+            <tr>
+              <td class="mono">H.F319C2</td>
+              <td><b>Windows.System.ScheduledTasks (Persistence Audit)</b></td>
+              <td class="mono">All Endpoints</td>
+              <td class="mono">14 / 18 (78%)</td>
+              <td><span class="badge badge-low">0 Anomalies</span></td>
+              <td><span class="hunt-status hunt-running">● Running</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Hunt paused.')">Pause</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Live Interactive VQL Query Console -->
+    <div class="card" style="margin-bottom:var(--space-4);">
+      <div class="card-header">
+        <span class="card-title">💻 Interactive VQL (Velociraptor Query Language) Console</span>
+        <div>
+          <button class="btn btn-ghost btn-sm" onclick="loadVqlTemplate('pslist')">Process List</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadVqlTemplate('malfind')">Malfind Injections</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadVqlTemplate('tasks')">Scheduled Tasks</button>
+          <button class="btn btn-primary btn-sm" onclick="runVqlQuery()">Execute VQL</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <textarea id="vqlEditor" class="input" style="width:100%;height:100px;font-family:var(--font-mono);font-size:11px;resize:vertical;" spellcheck="false">SELECT Pid, Name, CommandLine, Exe, Username,
+       format(format="%x", args=PebBaseAddress) AS PebHex
+FROM pslist()
+WHERE Name =~ "explorer|rundll32|powershell"</textarea>
+        <div id="vqlResult" style="margin-top:10px;padding:10px;background:var(--bg-base);border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);display:none;max-height:160px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Client Fleet Health -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🖥️ Connected Velociraptor Endpoints (Telemetry Agents)</span>
+        <span class="badge badge-low">18 Online</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Client ID</th><th>Hostname</th><th>IP Address</th><th>OS &amp; Kernel</th><th>Agent Version</th><th>Last Heartbeat</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr class="row-suspicious">
+              <td class="mono">C.1054a8b2</td>
+              <td><b>WORKSTATION-12</b></td>
+              <td class="mono">192.168.1.105</td>
+              <td>Windows 11 Pro (10.0.22631)</td>
+              <td class="mono">v0.7.2-linux</td>
+              <td class="mono" style="color:var(--low);">4s ago</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Opening interactive live shell on WORKSTATION-12...')">⚡ Open VQL Shell</button></td>
+            </tr>
+            <tr>
+              <td class="mono">C.9841c2d0</td>
+              <td><b>DC-CORP-01</b></td>
+              <td class="mono">192.168.1.10</td>
+              <td>Windows Server 2022 (10.0.20348)</td>
+              <td class="mono">v0.7.2-linux</td>
+              <td class="mono" style="color:var(--low);">8s ago</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Opening interactive live shell on DC-CORP-01...')">⚡ Open VQL Shell</button></td>
+            </tr>
+            <tr>
+              <td class="mono">C.7142f9e3</td>
+              <td><b>SRV-UBUNTU-PROD</b></td>
+              <td class="mono">192.168.1.50</td>
+              <td>Ubuntu 24.04 (Linux 6.8.0)</td>
+              <td class="mono">v0.7.2-linux</td>
+              <td class="mono" style="color:var(--low);">12s ago</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="alert('Opening interactive live shell on SRV-UBUNTU-PROD...')">⚡ Open VQL Shell</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function loadVqlTemplate(type) {
+  const ed = document.getElementById('vqlEditor');
+  if (type === 'pslist') {
+    ed.value = `SELECT Pid, Name, CommandLine, Exe, Username,
+       format(format="%x", args=PebBaseAddress) AS PebHex
+FROM pslist()
+WHERE Name =~ "explorer|rundll32|powershell"`;
+  } else if (type === 'malfind') {
+    ed.value = `SELECT Pid, ProcessName, Address, HexDump, Protection
+FROM Artifact.Windows.Detection.Malfind()
+WHERE Protection =~ "EXECUTE_READWRITE"`;
+  } else if (type === 'tasks') {
+    ed.value = `SELECT Name, Command, Arguments, Enabled, Author
+FROM Artifact.Windows.System.ScheduledTasks()
+WHERE Command =~ "\\.exe|powershell|cmd"`;
+  }
+}
+
+function runVqlQuery() {
+  const res = document.getElementById('vqlResult');
+  res.style.display = 'block';
+  res.innerHTML = `<b>VQL Execution Result (Host: WORKSTATION-12):</b><br>
+✓ Query completed in <b>42ms</b>. Returned 2 rows.<br>
+• Row 1: <code>{ "Pid": 3912, "Name": "explorer.exe", "Protection": "PAGE_EXECUTE_READWRITE", "Address": "0x18a4d900000", "Finding": "Injected MZ Header Detected" }</code><br>
+• Row 2: <code>{ "Pid": 4480, "Name": "svchost.exe", "Protection": "PAGE_EXECUTE_READ", "Address": "0x21c7a100000", "Finding": "Unlinked PEB Module" }</code>`;
+}
+
+function dispatchNewHunt() {
+  alert('New fleet forensic hunt dispatched to 18 endpoints via Velociraptor gRPC server.');
+}
+</script>
+<script src="soc-copilot.js"></script>
+</body>
+</html>
