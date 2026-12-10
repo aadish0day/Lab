@@ -1,6 +1,10 @@
 home_lab/Stirling-PDF/stirling-data/
 home_lab/vpn-proxy/gluetun/gluetun-data/
+home_lab/rustdesk-server/data/
 **/.env
 **/__pycache__/
 *.py[cod]
 
+
+# Mordor attack datasets (~1.2 GB) for threat_hunting_elk: kept local, see its README to re-download
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/threat_hunting_elk/mordor/
