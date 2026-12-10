@@ -213,6 +213,11 @@ def extract_poc_files(abs_path: str) -> list[dict[str, Any]]:
 
     matches: list[tuple[int, str, dict[str, Any]]] = []
     skip_dirs = {".git", "__pycache__", "node_modules", ".venv", "venv"}
+    try:
+        with open(os.path.join(abs_path, "docker-compose.yml"), encoding="utf-8", errors="replace") as f:
+            compose_text = f.read()
+    except OSError:
+        compose_text = ""
 
     try:
         base_depth = abs_path.rstrip(os.sep).count(os.sep)
@@ -235,6 +240,10 @@ def extract_poc_files(abs_path: str) -> list[dict[str, Any]]:
                     or low.startswith("verify")
                 )
                 if not is_poc:
+                    continue
+                # A script the compose file runs or mounts is the lab's own service, not a PoC.
+                named_poc = low.startswith(("poc", "exploit", "verify"))
+                if not named_poc and fname in compose_text:
                     continue
                 full_p = os.path.join(root, fname)
                 if not os.path.isfile(full_p):
@@ -788,6 +797,13 @@ class Catalog:
         if clean_desc:
             with open(os.path.join(target_dir, ".description"), "w", encoding="utf-8") as f:
                 f.write(clean_desc + "\n")
+
+        repo = os.stat(REPO_ROOT)
+        for path in [custom_root, target_dir, *(os.path.join(target_dir, n) for n in os.listdir(target_dir))]:
+            try:
+                os.chown(path, repo.st_uid, repo.st_gid)
+            except OSError:
+                pass  # not root (e.g. running directly on the host): already owned by the user
 
         self.reload()
         return {"success": True, "slug": clean_slug, "lab": self.get_lab(clean_slug)}

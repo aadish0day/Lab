@@ -5,17 +5,18 @@ FastAPI application serving REST API, live WebSockets, and frontend assets.
 """
 
 import asyncio
-from contextlib import asynccontextmanager
+import ipaddress
 import json
 import os
 import time
-from typing import Optional
+from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.websockets import WebSocketClose
 
 from .catalog import catalog
 from .docker_manager import docker_manager
@@ -53,14 +54,45 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Enable CORS for local and network access
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+def _request_allowed(path: str, headers: dict[str, str]) -> bool:
+    """Block drive-by browser attacks on this root-equivalent API.
+
+    - Host must be `localhost` or an IP literal: defeats DNS rebinding.
+    - A browser Origin, when sent, must match Host: defeats cross-site
+      fetch/WebSocket (e.g. a web page opening /ws/terminal).
+    /oast/* is exempt: it exists to receive callbacks from anywhere.
+    """
+    if path.startswith("/oast/"):
+        return True
+    host = headers.get("host", "")
+    name = urlsplit(f"//{host}").hostname or ""
+    if name != "localhost":
+        try:
+            ipaddress.ip_address(name)
+        except ValueError:
+            return False
+    origin = headers.get("origin")
+    return origin is None or urlsplit(origin).netloc == host
+
+
+class LocalOriginGuard:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
+            if not _request_allowed(scope.get("path", ""), headers):
+                if scope["type"] == "websocket":
+                    await WebSocketClose(code=1008)(scope, receive, send)
+                else:
+                    await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+                return
+        await self.inner(scope, receive, send)
+
+
+# No CORS: the UI is served from this same origin.
+app.add_middleware(LocalOriginGuard)
 app.include_router(extra_router)
 
 STATIC_DIR = os.path.join(
@@ -86,6 +118,10 @@ class RemoveImageRequest(BaseModel):
 
 class RemoveImagesBulkRequest(BaseModel):
     images: list[str]
+
+
+class SystemResetRequest(BaseModel):
+    confirm: str = ""
 
 
 # ------------------------------------------------------------------------------
@@ -202,17 +238,19 @@ async def inspect_lab(name: str):
 @app.get("/api/labs/{name}/files")
 async def list_lab_files(
     name: str,
-    container: Optional[str] = Query(None),
+    container: str | None = Query(None),
     path: str = Query("/tmp"),
 ):
-    return await docker_manager.list_container_files(name, container=container, path=path)
+    return await docker_manager.list_container_files(
+        name, container=container, path=path
+    )
 
 
 @app.get("/api/labs/{name}/logs")
 async def get_lab_logs(
     name: str,
     lines: int = Query(150, ge=1, le=1000),
-    container: Optional[str] = Query(None),
+    container: str | None = Query(None),
 ):
     return await docker_manager.get_logs(name, lines=lines, container=container)
 
@@ -266,6 +304,22 @@ async def prune_docker():
     return await docker_manager.prune_system()
 
 
+@app.post("/api/system/reset")
+async def reset_docker_environment(req: SystemResetRequest):
+    if (req.confirm or "").strip() != "YES":
+        raise HTTPException(
+            status_code=400,
+            detail='Confirmation required: send {"confirm": "YES"} to reset Docker.',
+        )
+    res = await docker_manager.reset_docker_environment()
+    if not res.get("success"):
+        raise HTTPException(
+            status_code=400,
+            detail=res.get("error", "Docker reset failed."),
+        )
+    return res
+
+
 @app.get("/api/system/images")
 async def list_system_images():
     return await docker_manager.get_system_images()
@@ -309,7 +363,7 @@ async def websocket_terminal(
 async def websocket_logs(
     websocket: WebSocket,
     name: str,
-    container: Optional[str] = Query(None),
+    container: str | None = Query(None),
 ):
     await websocket.accept()
     lab = catalog.get_lab(name)
@@ -415,7 +469,7 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
         "start": ["up", "-d", "--remove-orphans"],
         "stop": ["down"],
         "restart": ["restart"],
-        "pull": ["pull"],
+        "pull": ["pull", "--policy", "always", "--ignore-buildable"],
         "reset": ["up", "-d", "--remove-orphans"],
     }
     cmd = ["docker", "compose", "--progress=json", *subcmds[action]]
@@ -437,6 +491,8 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
 
     proc = None
     try:
+        if action in ("stop", "reset"):
+            await docker_manager.detach_foreign_containers(name)
         if action == "reset":
             docker_manager._ttl_deadlines.pop(name, None)
             await websocket.send_json(
@@ -453,7 +509,9 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
             )
             for l in (out_d + "\n" + err_d).strip().splitlines():
                 if l.strip():
-                    await websocket.send_json({"type": "log", "line": l, "ts": time.time()})
+                    await websocket.send_json(
+                        {"type": "log", "line": l, "ts": time.time()}
+                    )
             if code_d != 0:
                 await websocket.send_json(
                     {
@@ -491,6 +549,7 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
         t2 = asyncio.create_task(pump_stream(proc.stderr, "stderr"))
 
         finished_streams = 0
+        last_layer_sent: dict[str, tuple[str, str, float]] = {}
         while finished_streams < 2:
             _, text = await queue.get()
             if text is None:
@@ -503,6 +562,31 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
                 if isinstance(parsed, dict) and (
                     "id" in parsed or "status" in parsed or "text" in parsed
                 ):
+                    layer_id = str(parsed.get("id") or "")
+                    status_str = str(parsed.get("status") or "")
+                    text_str = str(parsed.get("text") or "")
+                    cur = parsed.get("current")
+                    tot = parsed.get("total")
+                    is_byte_tick = (
+                        isinstance(tot, (int, float))
+                        and tot > 0
+                        and isinstance(cur, (int, float))
+                        and cur < tot
+                        and status_str not in ("Done", "Error")
+                    )
+                    if is_byte_tick and layer_id:
+                        prev = last_layer_sent.get(layer_id)
+                        if (
+                            prev
+                            and prev[0] == status_str
+                            and prev[1] == text_str
+                            and (now_ts - prev[2]) < 0.08
+                        ):
+                            continue
+                        last_layer_sent[layer_id] = (status_str, text_str, now_ts)
+                    elif layer_id:
+                        last_layer_sent[layer_id] = (status_str, text_str, now_ts)
+
                     await websocket.send_json(
                         {
                             "type": "progress",

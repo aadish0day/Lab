@@ -6,11 +6,23 @@
   "use strict";
 
   const SNIPPETS = [
-    { label: "id && whoami", cmd: "id && whoami", title: "Print user identity and groups" },
-    { label: "ss -tulpn", cmd: "ss -tulpn", title: "List listening TCP/UDP sockets" },
+    {
+      label: "id && whoami",
+      cmd: "id && whoami",
+      title: "Print user identity and groups",
+    },
+    {
+      label: "ss -tulpn",
+      cmd: "ss -tulpn",
+      title: "List listening TCP/UDP sockets",
+    },
     { label: "ps aux", cmd: "ps aux", title: "List running processes" },
     { label: "env", cmd: "env", title: "Dump environment variables" },
-    { label: "ls -la /app", cmd: "ls -la /app", title: "Inspect /app directory" },
+    {
+      label: "ls -la /app",
+      cmd: "ls -la /app",
+      title: "Inspect /app directory",
+    },
     {
       label: "PTY Upgrade",
       cmd: "python3 -c 'import pty; pty.spawn(\"/bin/bash\")'",
@@ -26,14 +38,8 @@
     const bridge = window.CyberLabBridge;
     if (!bridge) return;
 
-    const {
-      state,
-      apiFetch,
-      apiPost,
-      escapeHtml,
-      showToast,
-      refreshIcons,
-    } = bridge;
+    const { state, apiFetch, apiPost, escapeHtml, showToast, refreshIcons } =
+      bridge;
 
     // ========================================================================
     // Shared Utilities
@@ -66,7 +72,10 @@
         showToast("Nothing to copy.", "warning", 2000);
         return;
       }
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      if (
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
         navigator.clipboard
           .writeText(text)
           .then(() => showToast(label, "success", 2000))
@@ -192,7 +201,9 @@
     function getContainerDisplayName(containerItem, index = 0) {
       if (!containerItem) return `shell-${index + 1}`;
       if (typeof containerItem === "object") {
-        return containerItem.name || containerItem.id || `container-${index + 1}`;
+        return (
+          containerItem.name || containerItem.id || `container-${index + 1}`
+        );
       }
       return String(containerItem);
     }
@@ -307,7 +318,8 @@
       if (!list) {
         list = document.createElement("div");
         list.id = "termTabsList";
-        list.className = "flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 scrollbar-thin";
+        list.className =
+          "flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 scrollbar-thin";
         const newTabBtn = getEl("btnTermNewTab");
         if (newTabBtn && newTabBtn.parentElement === bar) {
           bar.insertBefore(list, newTabBtn);
@@ -336,7 +348,8 @@
           else if (status === "CONNECTING...") dotClass = "bg-[var(--warning)]";
           else if (status === "ERROR") dotClass = "bg-[var(--danger)]";
 
-          const titleText = tab.containerName || tab.label || `Shell ${idx + 1}`;
+          const titleText =
+            tab.containerName || tab.label || `Shell ${idx + 1}`;
           const closeBtn = tab.isPrimary
             ? ""
             : `<button type="button" data-close-tab="${escapeHtml(tab.id)}" aria-label="Close Tab" class="ml-1 p-0.5 rounded text-theme-muted hover:text-theme-danger transition-colors">&times;</button>`;
@@ -392,7 +405,11 @@
       requestAnimationFrame(() => {
         setTimeout(() => {
           if (target.isPrimary) {
-            if (safeFitPrimaryTab() && state.termWs && state.termWs.readyState === WebSocket.OPEN) {
+            if (
+              safeFitPrimaryTab() &&
+              state.termWs &&
+              state.termWs.readyState === WebSocket.OPEN
+            ) {
               try {
                 state.termWs.send(
                   JSON.stringify({
@@ -405,7 +422,11 @@
             }
             if (state.termInstance) state.termInstance.focus();
           } else {
-            if (safeFitSecondaryTab(target) && target.ws && target.ws.readyState === WebSocket.OPEN) {
+            if (
+              safeFitSecondaryTab(target) &&
+              target.ws &&
+              target.ws.readyState === WebSocket.OPEN
+            ) {
               try {
                 target.ws.send(
                   JSON.stringify({
@@ -470,7 +491,8 @@
       termState.tabs.splice(idx, 1);
 
       if (wasActive) {
-        const fallback = termState.tabs[Math.max(0, idx - 1)] || termState.tabs[0];
+        const fallback =
+          termState.tabs[Math.max(0, idx - 1)] || termState.tabs[0];
         if (fallback) {
           switchToTab(fallback.id);
           return;
@@ -516,7 +538,12 @@
     function openSecondaryTab(containerNameOverride = null) {
       const containerEl = getEl("terminalContainer");
       const modal = getEl("terminalModal");
-      if (!termState.labName || !containerEl || !modal || modal.classList.contains("hidden")) {
+      if (
+        !termState.labName ||
+        !containerEl ||
+        !modal ||
+        modal.classList.contains("hidden")
+      ) {
         return;
       }
       if (typeof window.Terminal === "undefined") {
@@ -675,7 +702,9 @@
         const snippet = SNIPPETS[idx];
         if (!snippet) return;
 
-        const sent = window.CyberLabBridge.sendTerminalInput(snippet.cmd + "\n");
+        const sent = window.CyberLabBridge.sendTerminalInput(
+          snippet.cmd + "\n",
+        );
         if (!sent) {
           showToast("Active shell session is not connected.", "warning", 2200);
         }
@@ -732,7 +761,11 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`Exported ${lines.length} line(s) to ${filename}.`, "success", 2400);
+      showToast(
+        `Exported ${lines.length} line(s) to ${filename}.`,
+        "success",
+        2400,
+      );
     }
 
     // Wire #termTabsBar clicks (switch or close tab)
@@ -806,7 +839,8 @@
           const primary = termState.tabs.find((t) => t.isPrimary);
           if (primary) {
             primary.containerName = termContainerSelect.value;
-            primary.label = termContainerSelect.value || termState.labName || "Shell 1";
+            primary.label =
+              termContainerSelect.value || termState.labName || "Shell 1";
             termState.activeTabId = primary.id;
           }
 
@@ -940,7 +974,8 @@
       );
 
       bindClickToCopy(tokenDisplay, "Copied callback URL!");
-      if (bridgeUrl) bindClickToCopy(bridgeDisplay, "Copied Docker bridge URL!");
+      if (bridgeUrl)
+        bindClickToCopy(bridgeDisplay, "Copied Docker bridge URL!");
       bindClickToCopy(curlHint, "Copied curl command!");
     }
 
@@ -1008,7 +1043,9 @@
         .map((ev) => {
           const evId = String(ev.id || "");
           const isExpanded = oastState.expandedIds.has(evId);
-          const fullPath = ev.query ? `${ev.path || "/"}?${ev.query}` : ev.path || "/";
+          const fullPath = ev.query
+            ? `${ev.path || "/"}?${ev.query}`
+            : ev.path || "/";
           const bodyPreview = ev.body
             ? `${String(ev.body).slice(0, 40)}${String(ev.body).length > 40 ? "..." : ""}`
             : "(empty)";
@@ -1148,7 +1185,10 @@
           if (res.bridge_ip) {
             oastState.bridgeIp = res.bridge_ip;
             try {
-              window.sessionStorage.setItem(OAST_BRIDGE_CACHE_KEY, res.bridge_ip);
+              window.sessionStorage.setItem(
+                OAST_BRIDGE_CACHE_KEY,
+                res.bridge_ip,
+              );
             } catch (_) {}
           }
           oastState.tokens[res.token] = {
@@ -1157,7 +1197,11 @@
           };
           renderOastTokenInfo();
           if (notify) {
-            showToast(`Generated new OAST token: ${res.token}`, "success", 2500);
+            showToast(
+              `Generated new OAST token: ${res.token}`,
+              "success",
+              2500,
+            );
           }
         }
       } catch (err) {
@@ -1263,7 +1307,9 @@
           if (ev) copyTextWithToast(ev.body || "", "Copied request body!");
           return;
         }
-        const rowOrToggle = e.target.closest("[data-oast-toggle], [data-oast-row]");
+        const rowOrToggle = e.target.closest(
+          "[data-oast-toggle], [data-oast-row]",
+        );
         if (rowOrToggle) {
           const evId =
             rowOrToggle.getAttribute("data-oast-toggle") ||

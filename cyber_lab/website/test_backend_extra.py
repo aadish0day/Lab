@@ -24,6 +24,7 @@ warnings.filterwarnings("ignore")
 # Auto-re-exec into local virtualenv if dependencies like fastapi are missing in current python
 try:
     import fastapi  # noqa: F401
+    import httpx  # noqa: F401
 except ImportError:
     venv_py = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), ".venv", "bin", "python"
@@ -85,7 +86,7 @@ class _MockProbeHandler(BaseHTTPRequestHandler):
 class TestOastCallbackCatcher(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client = TestClient(app, base_url="http://localhost")
 
     def setUp(self):
         self.client.delete("/api/oast/events")
@@ -158,7 +159,7 @@ class TestOastCallbackCatcher(unittest.TestCase):
 class TestHttpMicroRepeater(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client = TestClient(app, base_url="http://localhost")
         cls.known_lab = next(iter(catalog.labs.keys()))
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _MockProbeHandler)
         cls.port = cls.server.server_address[1]
@@ -250,7 +251,7 @@ class TestHttpMicroRepeater(unittest.TestCase):
 class TestPocAndFeatureRoutes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client = TestClient(app, base_url="http://localhost")
         cls.known_lab = next(iter(catalog.labs.keys()))
 
     def test_poc_reader_safety_and_cap(self):
@@ -427,6 +428,28 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
             self.assertEqual(ok_mem.status_code, 200)
             self.assertTrue(ok_mem.json()["success"])
             m_mem.assert_awaited_once_with(lab, 512)
+
+
+class TestLocalOriginGuard(unittest.TestCase):
+    def test_guard(self):
+        from starlette.websockets import WebSocketDisconnect
+
+        ok = TestClient(app, base_url="http://localhost")
+        self.assertNotEqual(ok.get("/api/labs").status_code, 403)
+        self.assertNotEqual(TestClient(app, base_url="http://172.17.0.1:8800").get("/api/labs").status_code, 403)
+        # DNS rebinding: attacker domain resolving to us
+        self.assertEqual(TestClient(app, base_url="http://evil.example").get("/api/labs").status_code, 403)
+        # cross-site fetch from a page the user visits
+        self.assertEqual(ok.get("/api/labs", headers={"Origin": "https://evil.example"}).status_code, 403)
+        self.assertNotEqual(ok.get("/api/labs", headers={"Origin": "http://localhost"}).status_code, 403)
+        # cross-site WebSocket to the terminal
+        with self.assertRaises(WebSocketDisconnect):
+            with ok.websocket_connect("/ws/terminal/x", headers={"Origin": "https://evil.example"}):
+                pass
+        # OAST callbacks come from anywhere
+        self.assertNotEqual(
+            TestClient(app, base_url="http://evil.example").get("/oast/abc", headers={"Origin": "https://x"}).status_code, 403
+        )
 
 
 if __name__ == "__main__":

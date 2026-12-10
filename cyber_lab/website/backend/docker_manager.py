@@ -11,27 +11,32 @@ import json
 import os
 import re
 import shutil
+import socket
 import time
 from typing import Any
 
 from .catalog import REPO_ROOT, catalog
 
-_SECRET_ENV_RE = re.compile(r"(PASS|PWD|SECRET|TOKEN|KEY|CREDENTIAL|AUTH)", re.IGNORECASE)
+_SECRET_ENV_RE = re.compile(
+    r"(PASS|PWD|SECRET|TOKEN|KEY|CREDENTIAL|AUTH)", re.IGNORECASE
+)
 
 
 def _normalize_image_ref(ref: str) -> str:
     clean = (ref or "").strip()
     if clean.startswith("docker.io/library/"):
-        clean = clean[len("docker.io/library/"):]
+        clean = clean[len("docker.io/library/") :]
     elif clean.startswith("docker.io/"):
-        clean = clean[len("docker.io/"):]
+        clean = clean[len("docker.io/") :]
     if clean and "@" not in clean and ":" not in clean.rsplit("/", 1)[-1]:
         clean = f"{clean}:latest"
     return clean
 
 
 def _parse_size_to_bytes(size_str: str) -> int:
-    m = re.match(r"^\s*([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*$", size_str or "", re.IGNORECASE)
+    m = re.match(
+        r"^\s*([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*$", size_str or "", re.IGNORECASE
+    )
     if not m:
         return 0
     val = float(m.group(1))
@@ -126,10 +131,16 @@ class DockerManager:
 
         return running_by_dir
 
-    async def _refresh_cached_images(self, force: bool = False) -> tuple[list[dict[str, Any]], set[str]]:
+    async def _refresh_cached_images(
+        self, force: bool = False
+    ) -> tuple[list[dict[str, Any]], set[str]]:
         """Query local Docker images once and cache with a 5s TTL."""
         now = time.time()
-        if not force and self._images_cache_ts > 0 and (now - self._images_cache_ts < 5.0):
+        if (
+            not force
+            and self._images_cache_ts > 0
+            and (now - self._images_cache_ts < 5.0)
+        ):
             return self._images_cache, self._images_cache_set
 
         code, out, _ = await self.run_command(
@@ -183,7 +194,9 @@ class DockerManager:
             lab_path = lab["abs_path"]
             norm_lab_path = os.path.normpath(lab_path)
             real_lab_path = os.path.realpath(norm_lab_path)
-            containers = running_map.get(norm_lab_path) or running_map.get(real_lab_path, [])
+            containers = running_map.get(norm_lab_path) or running_map.get(
+                real_lab_path, []
+            )
 
             is_running = len(containers) > 0
             container_names = [c.get("Names") for c in containers if c.get("Names")]
@@ -261,29 +274,65 @@ class DockerManager:
         }
 
     async def start_lab(self, name: str) -> dict[str, Any]:
-        return await self._run_compose(name, ["up", "-d", "--remove-orphans"], timeout=180)
+        return await self._run_compose(
+            name, ["up", "-d", "--remove-orphans"], timeout=180
+        )
+
+    async def detach_foreign_containers(self, name: str) -> None:
+        """Disconnect attached tools (Attach & Shell, HTTP probe) from the lab's networks,
+        otherwise `compose down` fails with "Resource is still in use" and leaves them behind."""
+        info = await self.inspect_lab_containers(name)
+        containers = info.get("containers") or []
+        own = {c["name"] for c in containers}
+        nets = {
+            n["name"]
+            for c in containers
+            for n in c["networks"]
+            if n["name"] not in ("host", "none", "bridge")
+        }
+        for net in nets:
+            code, out, _ = await self.run_command(
+                ["docker", "network", "inspect", net, "--format", "{{range .Containers}}{{.Name}} {{end}}"],
+                timeout=10,
+            )
+            for cname in out.split() if code == 0 else []:
+                if cname not in own:
+                    await self.run_command(
+                        ["docker", "network", "disconnect", "-f", net, cname], timeout=10
+                    )
 
     async def stop_lab(self, name: str) -> dict[str, Any]:
         self._ttl_deadlines.pop(name, None)
+        await self.detach_foreign_containers(name)
         return await self._run_compose(name, ["down"], timeout=60)
 
     async def restart_lab(self, name: str) -> dict[str, Any]:
         return await self._run_compose(name, ["restart"], timeout=90)
 
     async def pull_lab(self, name: str) -> dict[str, Any]:
-        return await self._run_compose(name, ["pull"], timeout=300)
+        # Compose files set pull_policy: missing (fast starts); an explicit Pull should still refresh.
+        return await self._run_compose(name, ["pull", "--policy", "always", "--ignore-buildable"], timeout=300)
 
     async def reset_lab(self, name: str) -> dict[str, Any]:
         """Factory reset lab: wipe volumes via down -v, then bring back fresh containers."""
-        down_res = await self._run_compose(name, ["down", "-v", "--remove-orphans"], timeout=60)
+        await self.detach_foreign_containers(name)
+        down_res = await self._run_compose(
+            name, ["down", "-v", "--remove-orphans"], timeout=60
+        )
         if not down_res.get("success"):
             return down_res
-        up_res = await self._run_compose(name, ["up", "-d", "--remove-orphans"], timeout=180)
-        up_res["output"] = (down_res.get("output", "") + "\n" + up_res.get("output", "")).strip()
+        up_res = await self._run_compose(
+            name, ["up", "-d", "--remove-orphans"], timeout=180
+        )
+        up_res["output"] = (
+            down_res.get("output", "") + "\n" + up_res.get("output", "")
+        ).strip()
         return up_res
 
     @staticmethod
-    def _resolve_container_ref(lab_status: dict[str, Any], requested: str | None) -> str | None:
+    def _resolve_container_ref(
+        lab_status: dict[str, Any], requested: str | None
+    ) -> str | None:
         container_ids = lab_status.get("container_ids", [])
         if not container_ids:
             return None
@@ -313,7 +362,9 @@ class DockerManager:
 
         if container and container.strip():
             status_map = await self.get_labs_status()
-            target_cid = self._resolve_container_ref(status_map.get(name, {}), container)
+            target_cid = self._resolve_container_ref(
+                status_map.get(name, {}), container
+            )
             if target_cid:
                 code, out, err = await self.run_command(
                     ["docker", "logs", "--tail", str(lines), target_cid], timeout=15
@@ -404,7 +455,9 @@ class DockerManager:
         """Fast (~40ms) query for active labs and total running containers."""
         ps_task = self.run_command(["docker", "ps", "-q"], timeout=5)
         labs_task = self.get_labs_status()
-        (code_ps, out_ps, _), running_labs_map = await asyncio.gather(ps_task, labs_task)
+        (code_ps, out_ps, _), running_labs_map = await asyncio.gather(
+            ps_task, labs_task
+        )
         running_containers_count = (
             len([line for line in out_ps.strip().split("\n") if line.strip()])
             if code_ps == 0 and out_ps.strip()
@@ -425,7 +478,10 @@ class DockerManager:
         disk_total_gb = round(total / (1024**3), 2)
 
         if quick:
-            active_labs_count, running_containers_count = await self._fetch_quick_counts()
+            (
+                active_labs_count,
+                running_containers_count,
+            ) = await self._fetch_quick_counts()
             return {
                 "active_labs_count": active_labs_count,
                 "running_containers_count": running_containers_count,
@@ -442,7 +498,9 @@ class DockerManager:
 
         counts_coro = self._fetch_quick_counts()
         df_coro = (
-            self._fetch_docker_df() if need_df else asyncio.sleep(0, result=self._df_cache)
+            self._fetch_docker_df()
+            if need_df
+            else asyncio.sleep(0, result=self._df_cache)
         )
         stats_coro = (
             self._fetch_docker_stats()
@@ -450,9 +508,11 @@ class DockerManager:
             else asyncio.sleep(0, result=self._stats_cache)
         )
 
-        (active_labs_count, running_containers_count), df_items, container_stats = (
-            await asyncio.gather(counts_coro, df_coro, stats_coro)
-        )
+        (
+            (active_labs_count, running_containers_count),
+            df_items,
+            container_stats,
+        ) = await asyncio.gather(counts_coro, df_coro, stats_coro)
 
         return {
             "active_labs_count": active_labs_count,
@@ -615,7 +675,9 @@ class DockerManager:
         if not cids:
             return {"success": True, "running": False, "containers": []}
 
-        code, out, err = await self.run_command(["docker", "inspect", *cids], timeout=10)
+        code, out, err = await self.run_command(
+            ["docker", "inspect", *cids], timeout=10
+        )
         if code != 0 or not out.strip():
             return {"success": False, "error": err or "docker inspect failed."}
 
@@ -661,6 +723,13 @@ class DockerManager:
                     "health": (state_obj.get("Health") or {}).get("Status", ""),
                     "networks": networks,
                     "env": env_vars[:30],
+                    # host port -> container port, e.g. {8095: 8095}
+                    "ports": {
+                        int(b["HostPort"]): int(spec.split("/")[0])
+                        for spec, binds in (net_settings.get("Ports") or {}).items()
+                        for b in (binds or [])
+                        if b.get("HostPort", "").isdigit()
+                    },
                 }
             )
 
@@ -673,7 +742,11 @@ class DockerManager:
         if not catalog.get_lab(name):
             return {"success": False, "error": f"Lab '{name}' not found."}
         clean_path = (path or "/tmp").strip()
-        if not clean_path.startswith("/") or "\x00" in clean_path or ".." in clean_path.split("/"):
+        if (
+            not clean_path.startswith("/")
+            or "\x00" in clean_path
+            or ".." in clean_path.split("/")
+        ):
             clean_path = "/tmp"
 
         status_map = await self.get_labs_status()
@@ -700,7 +773,10 @@ class DockerManager:
         status_map = await self.get_labs_status()
         target_st = status_map.get(lab_name, {})
         if not target_st.get("running") or not target_st.get("container_ids"):
-            return {"success": False, "error": f"Lab '{lab_name}' must be running first."}
+            return {
+                "success": False,
+                "error": f"Lab '{lab_name}' must be running first.",
+            }
 
         tool_st = status_map.get(tool_name, {})
         if not tool_st.get("running"):
@@ -715,7 +791,10 @@ class DockerManager:
 
         tool_cids = tool_st.get("container_ids") or []
         if not tool_cids:
-            return {"success": False, "error": f"No active container found for tool '{tool_name}'."}
+            return {
+                "success": False,
+                "error": f"No active container found for tool '{tool_name}'.",
+            }
 
         inspect_res = await self.inspect_lab_containers(lab_name)
         target_nets = []
@@ -731,7 +810,10 @@ class DockerManager:
                 if net["name"] not in ("host", "none")
             ]
         if not target_nets:
-            return {"success": False, "error": "Target lab uses host networking or has no attachable bridge network."}
+            return {
+                "success": False,
+                "error": "Target lab uses host networking or has no attachable bridge network.",
+            }
 
         net_name = target_nets[0]
         tool_cid = tool_cids[0]
@@ -776,7 +858,9 @@ class DockerManager:
         for item in sorted(items, key=lambda x: x["size_bytes"], reverse=True):
             norm = item["norm_image"]
             is_controller = "website-cyberlab-web" in item["image"]
-            in_use = is_controller or (item["image"] in active_refs) or (norm in active_refs)
+            in_use = (
+                is_controller or (item["image"] in active_refs) or (norm in active_refs)
+            )
             enriched.append(
                 {
                     **item,
@@ -790,7 +874,10 @@ class DockerManager:
         """Safely remove an unused local Docker image."""
         clean = (image_ref or "").strip()
         if not clean or "website-cyberlab-web" in clean:
-            return {"success": False, "error": "Cannot remove protected controller image."}
+            return {
+                "success": False,
+                "error": "Cannot remove protected controller image.",
+            }
         code, out, err = await self.run_command(["docker", "rmi", clean], timeout=30)
         self._images_cache_ts = 0.0
         self._df_cache_ts = 0.0
@@ -824,7 +911,9 @@ class DockerManager:
                 failed.append(
                     {
                         "image": ref,
-                        "error": res.get("output") or res.get("error") or "Remove failed",
+                        "error": res.get("output")
+                        or res.get("error")
+                        or "Remove failed",
                     }
                 )
 
@@ -846,9 +935,14 @@ class DockerManager:
         if not target_cid:
             return {"success": False, "error": "No running container found."}
 
-        code, out, err = await self.run_command(["docker", "diff", target_cid], timeout=15)
+        code, out, err = await self.run_command(
+            ["docker", "diff", target_cid], timeout=15
+        )
         if code != 0:
-            return {"success": False, "error": (err or out or "docker diff failed.").strip()}
+            return {
+                "success": False,
+                "error": (err or out or "docker diff failed.").strip(),
+            }
 
         all_changes: list[dict[str, str]] = []
         for line in out.splitlines():
@@ -915,7 +1009,9 @@ class DockerManager:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
-            stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=10)
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(
+                proc.communicate(), timeout=10
+            )
         except TimeoutError:
             try:
                 proc.kill()
@@ -992,9 +1088,7 @@ class DockerManager:
 
                 # Map running tool container IDs/names for attribution
                 tool_cid_map: dict[str, str] = {}
-                if any(
-                    l.get("category") == "09_tools" for l in catalog.labs.values()
-                ):
+                if any(l.get("category") == "09_tools" for l in catalog.labs.values()):
                     status_map = await self.get_labs_status()
                     for tname, tlab in catalog.labs.items():
                         if tlab.get("category") != "09_tools":
@@ -1130,7 +1224,10 @@ class DockerManager:
 
             is_bad = (
                 oom_killed
-                or (status.lower() in ("exited", "dead", "restarting", "created") and (exit_code != 0 or status.lower() in ("dead", "restarting")))
+                or (
+                    status.lower() in ("exited", "dead", "restarting", "created")
+                    and (exit_code != 0 or status.lower() in ("dead", "restarting"))
+                )
                 or health_detail.lower() == "unhealthy"
                 or bool(err_msg)
                 or (state_str == "exited" and exit_code != 0)
@@ -1143,8 +1240,13 @@ class DockerManager:
                 if oom_killed or exit_code == 137:
                     hint = "Container terminated with OOMKilled / SIGKILL (137). Try raising the memory limit."
                 elif exit_code in (126, 127):
-                    hint = "Entrypoint binary/script missing or lacks execute permissions."
-                elif "address already in use" in err_msg.lower() or "port" in err_msg.lower():
+                    hint = (
+                        "Entrypoint binary/script missing or lacks execute permissions."
+                    )
+                elif (
+                    "address already in use" in err_msg.lower()
+                    or "port" in err_msg.lower()
+                ):
                     hint = "Host port conflict prevented container startup."
                 elif health_detail.lower() == "unhealthy":
                     hint = "Container failed its Docker healthcheck."
@@ -1212,7 +1314,11 @@ class DockerManager:
         abs_path = lab["abs_path"]
 
         # 1. Host flag.txt / .verify / sandbox/flag.txt
-        for rel_candidate in ("flag.txt", ".verify", os.path.join("sandbox", "flag.txt")):
+        for rel_candidate in (
+            "flag.txt",
+            ".verify",
+            os.path.join("sandbox", "flag.txt"),
+        ):
             fp = os.path.join(abs_path, rel_candidate)
             if os.path.isfile(fp):
                 try:
@@ -1352,7 +1458,10 @@ class DockerManager:
         status_map = await self.get_labs_status()
         cids = (status_map.get(name) or {}).get("container_ids") or []
         if not cids:
-            return {"success": False, "error": "No running containers found for this lab."}
+            return {
+                "success": False,
+                "error": "No running containers found for this lab.",
+            }
 
         code, out, err = await self.run_command(
             [
@@ -1372,6 +1481,309 @@ class DockerManager:
             "mem_mb": mem_mb,
             "containers": cids,
             "output": (out + "\n" + err).strip(),
+        }
+
+    async def _get_controller_runtime_ids(self) -> dict[str, Any]:
+        """
+        When running inside Docker (`/.dockerenv`), inspect the controller's own
+        container so a full Docker reset preserves the live web server container,
+        its active image, its attached network(s), and any mounted volumes.
+        """
+        info: dict[str, Any] = {
+            "container_ids": set(),
+            "image_ids": set(),
+            "network_ids": set(),
+            "network_names": set(),
+            "volume_names": set(),
+            "is_containerized": False,
+        }
+        if not os.path.exists("/.dockerenv"):
+            return info
+
+        hostname = socket.gethostname().strip()
+        if not hostname:
+            return info
+
+        code, out, _ = await self.run_command(
+            ["docker", "inspect", hostname], timeout=10
+        )
+        if code != 0 or not out.strip():
+            return info
+
+        try:
+            items = json.loads(out)
+        except Exception:
+            return info
+        if not isinstance(items, list) or not items:
+            return info
+
+        item = items[0]
+        cid = (item.get("Id") or "").strip()
+        if cid:
+            info["is_containerized"] = True
+            info["container_ids"].add(cid)
+            info["container_ids"].add(cid[:12])
+
+        img_id = (item.get("Image") or "").strip()
+        if img_id:
+            info["image_ids"].add(img_id)
+            if img_id.startswith("sha256:"):
+                info["image_ids"].add(img_id[7:19])
+
+        for net_name, net_data in (
+            (item.get("NetworkSettings") or {}).get("Networks") or {}
+        ).items():
+            if net_name:
+                info["network_names"].add(net_name)
+            nid = (net_data or {}).get("NetworkID") or ""
+            if nid:
+                info["network_ids"].add(nid)
+                info["network_ids"].add(nid[:12])
+
+        for m in item.get("Mounts") or []:
+            if (m or {}).get("Type") == "volume" and m.get("Name"):
+                info["volume_names"].add(m["Name"])
+
+        return info
+
+    async def reset_docker_environment(self) -> dict[str, Any]:
+        """
+        Full Docker reset mirroring `docker-reset.sh`:
+        1. Tear down active CyberLab Compose projects (`down -v --remove-orphans`)
+        2. Remove all containers (`docker rm -f`)
+        3. Remove all images (`docker rmi -f` + `docker image prune -af`)
+        4. Remove all volumes (`docker volume rm`)
+        5. Remove all custom networks (`docker network rm`)
+        6. Prune build cache (`docker builder prune -af`)
+
+        When running inside the Dockerized web controller container, the active
+        controller container/image/network are preserved so the operation can
+        complete and report results back to the browser.
+        """
+        logs: list[str] = []
+        warnings: list[str] = []
+
+        def log(msg: str) -> None:
+            logs.append(f"[docker-reset] {msg}")
+
+        def warn(msg: str) -> None:
+            warnings.append(msg)
+            logs.append(f"[docker-reset] ! {msg}")
+
+        # --- preflight --------------------------------------------------------
+        code_info, _, err_info = await self.run_command(["docker", "info"], timeout=10)
+        if code_info != 0:
+            err_msg = (err_info or "Docker daemon is not running.").strip()
+            warn(err_msg)
+            return {
+                "success": False,
+                "error": err_msg,
+                "logs": logs,
+                "warnings": warnings,
+            }
+
+        self_guard = await self._get_controller_runtime_ids()
+        controller_preserved = bool(self_guard["is_containerized"])
+        if controller_preserved:
+            log(
+                "Running inside web controller container — preserving active controller resources"
+            )
+
+        removed_containers = 0
+        removed_images = 0
+        removed_volumes = 0
+        removed_networks = 0
+        reclaimed_space = "0B"
+
+        # 1. Docker Compose teardown for active CyberLab labs -----------------
+        self._ttl_deadlines.clear()
+        running_map = await self.get_all_running_containers()
+        torn_down_paths: set[str] = set()
+        for key, lab in catalog.labs.items():
+            norm_path = os.path.normpath(lab["abs_path"])
+            real_path = os.path.realpath(norm_path)
+            matched_containers = running_map.get(norm_path) or running_map.get(
+                real_path
+            )
+            if not matched_containers:
+                continue
+            if norm_path in torn_down_paths:
+                continue
+            torn_down_paths.add(norm_path)
+            log(f"Compose project '{key}' found — tearing down with volumes")
+            code_d, _, err_d = await self.run_command(
+                ["docker", "compose", "down", "-v", "--remove-orphans"],
+                cwd=lab["abs_path"],
+                timeout=60,
+            )
+            if code_d != 0:
+                warn(
+                    f"Compose down for '{key}' reported issues (continuing): {(err_d or '').strip()}"
+                )
+
+        # 2. Containers --------------------------------------------------------
+        code_ps, out_ps, _ = await self.run_command(
+            ["docker", "ps", "-aq", "--no-trunc"], timeout=15
+        )
+        all_cids = (
+            [ln.strip() for ln in (out_ps or "").splitlines() if ln.strip()]
+            if code_ps == 0
+            else []
+        )
+        target_cids = [
+            cid
+            for cid in all_cids
+            if cid not in self_guard["container_ids"]
+            and cid[:12] not in self_guard["container_ids"]
+        ]
+        if target_cids:
+            removed_containers = len(target_cids)
+            log(f"Removing {removed_containers} container(s)")
+            code_rm, _, err_rm = await self.run_command(
+                ["docker", "rm", "-f", *target_cids], timeout=120
+            )
+            if code_rm != 0:
+                warn(f"Some containers could not be removed: {(err_rm or '').strip()}")
+        else:
+            log("No containers to remove")
+
+        # 3. Images ------------------------------------------------------------
+        code_img, out_img, _ = await self.run_command(
+            ["docker", "images", "-q", "--no-trunc"], timeout=15
+        )
+        seen_imgs: set[str] = set()
+        target_imgs: list[str] = []
+        if code_img == 0:
+            for ln in (out_img or "").splitlines():
+                iid = ln.strip()
+                if not iid or iid in seen_imgs:
+                    continue
+                seen_imgs.add(iid)
+                short_iid = iid[7:19] if iid.startswith("sha256:") else iid[:12]
+                if (
+                    iid in self_guard["image_ids"]
+                    or short_iid in self_guard["image_ids"]
+                ):
+                    continue
+                target_imgs.append(iid)
+
+        if target_imgs:
+            removed_images = len(target_imgs)
+            log(f"Removing {removed_images} image(s)")
+            code_rmi, _, err_rmi = await self.run_command(
+                ["docker", "rmi", "-f", *target_imgs], timeout=180
+            )
+            if code_rmi != 0:
+                warn(
+                    f"Some images could not be removed directly: {(err_rmi or '').strip()}"
+                )
+        else:
+            log("No images to remove")
+
+        # Catch any images left behind by parent/child references (safe for running controller)
+        await self.run_command(["docker", "image", "prune", "-af"], timeout=120)
+
+        # 4. Volumes -----------------------------------------------------------
+        code_vol, out_vol, _ = await self.run_command(
+            ["docker", "volume", "ls", "-q"], timeout=15
+        )
+        all_vols = (
+            [ln.strip() for ln in (out_vol or "").splitlines() if ln.strip()]
+            if code_vol == 0
+            else []
+        )
+        target_vols = [v for v in all_vols if v not in self_guard["volume_names"]]
+        if target_vols:
+            removed_volumes = len(target_vols)
+            log(f"Removing {removed_volumes} volume(s)")
+            code_vrm, _, err_vrm = await self.run_command(
+                ["docker", "volume", "rm", *target_vols], timeout=60
+            )
+            if code_vrm != 0:
+                warn(f"Some volumes could not be removed: {(err_vrm or '').strip()}")
+        else:
+            log("No volumes to remove")
+
+        # 5. Custom networks ---------------------------------------------------
+        code_net, out_net, _ = await self.run_command(
+            [
+                "docker",
+                "network",
+                "ls",
+                "--filter",
+                "type=custom",
+                "--format",
+                "{{.ID}}\t{{.Name}}",
+            ],
+            timeout=15,
+        )
+        target_nets: list[str] = []
+        if code_net == 0:
+            for ln in (out_net or "").splitlines():
+                if not ln.strip():
+                    continue
+                nid, _, nname = ln.partition("\t")
+                nid = nid.strip()
+                nname = nname.strip()
+                if (
+                    nid in self_guard["network_ids"]
+                    or nid[:12] in self_guard["network_ids"]
+                    or nname in self_guard["network_names"]
+                ):
+                    continue
+                if nid:
+                    target_nets.append(nid)
+
+        if target_nets:
+            removed_networks = len(target_nets)
+            log(f"Removing {removed_networks} custom network(s)")
+            code_nrm, _, err_nrm = await self.run_command(
+                ["docker", "network", "rm", *target_nets], timeout=60
+            )
+            if code_nrm != 0:
+                warn(f"Some networks could not be removed: {(err_nrm or '').strip()}")
+        else:
+            log("No custom networks to remove")
+
+        # 6. Build cache -------------------------------------------------------
+        log("Pruning build cache")
+        code_bld, out_bld, err_bld = await self.run_command(
+            ["docker", "builder", "prune", "-af"], timeout=180
+        )
+        if code_bld != 0:
+            warn(f"Build cache prune reported issues: {(err_bld or '').strip()}")
+        else:
+            parsed_bld = self._format_prune_summary("", out_bld)
+            reclaimed_space = parsed_bld.get("reclaimed_space", "0B")
+
+        # Invalidate caches
+        self._df_cache = []
+        self._df_cache_ts = 0.0
+        self._stats_cache = []
+        self._stats_cache_ts = 0.0
+        self._images_cache = []
+        self._images_cache_set = set()
+        self._images_cache_ts = 0.0
+
+        summary = (
+            f"Reset complete — {removed_containers} container(s), {removed_images} image(s), "
+            f"{removed_volumes} volume(s), {removed_networks} network(s) removed; "
+            f"build cache pruned ({reclaimed_space} reclaimed)."
+        )
+        log("Docker reset complete.")
+
+        return {
+            "success": True,
+            "containers_removed": removed_containers,
+            "images_removed": removed_images,
+            "volumes_removed": removed_volumes,
+            "networks_removed": removed_networks,
+            "build_cache_pruned": code_bld == 0,
+            "reclaimed_space": reclaimed_space,
+            "controller_preserved": controller_preserved,
+            "logs": logs,
+            "warnings": warnings,
+            "summary": summary,
         }
 
 

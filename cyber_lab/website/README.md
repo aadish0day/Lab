@@ -10,8 +10,11 @@ docker compose up -d --build
 ```
 
 Open your browser:
-- **Remote / VM**: `http://<VM-IP>:8800` (e.g. `http://192.168.29.227:8800`)
 - **Local**: `http://localhost:8800`
+- **Remote / VM**: `ssh -L 8800:127.0.0.1:8800 <vm>` then `http://localhost:8800`
+
+The controller holds the Docker socket (root on the host), so it only listens on
+127.0.0.1 and the docker0 bridge (for OAST callbacks), never on the LAN.
 
 ## Managing the Container
 

@@ -130,6 +130,7 @@
 
     // Confirm dialog
     confirmCallback: null,
+    confirmRequiredText: null,
 
     // Live Task Operations (Pull / Start / Stop / Restart)
     labTasks: new Map(), // labName -> taskState
@@ -250,7 +251,9 @@
     tabReadmeBtn: document.getElementById("tabReadmeBtn"),
     tabComposeBtn: document.getElementById("tabComposeBtn"),
     detailsOverviewContent: document.getElementById("detailsOverviewContent"),
-    inspectorWalkthroughLink: document.getElementById("inspectorWalkthroughLink"),
+    inspectorWalkthroughLink: document.getElementById(
+      "inspectorWalkthroughLink",
+    ),
     inspectorStatusBadge: document.getElementById("inspectorStatusBadge"),
     inspectorDescription: document.getElementById("inspectorDescription"),
     inspectorQuickActions: document.getElementById("inspectorQuickActions"),
@@ -301,11 +304,19 @@
     btnClearSelectedImages: document.getElementById("btnClearSelectedImages"),
     btnRemoveSelectedImages: document.getElementById("btnRemoveSelectedImages"),
     btnPruneSystem: document.getElementById("btnPruneSystem"),
+    btnResetDocker: document.getElementById("btnResetDocker"),
+    dockerResetOutput: document.getElementById("dockerResetOutput"),
+    dockerResetSummary: document.getElementById("dockerResetSummary"),
+    dockerResetLog: document.getElementById("dockerResetLog"),
+    btnClearResetLog: document.getElementById("btnClearResetLog"),
 
     // Confirmation modal
     confirmModal: document.getElementById("confirmModal"),
     confirmTitle: document.getElementById("confirmTitle"),
     confirmMessage: document.getElementById("confirmMessage"),
+    confirmInputWrap: document.getElementById("confirmInputWrap"),
+    confirmInputLabel: document.getElementById("confirmInputLabel"),
+    confirmInput: document.getElementById("confirmInput"),
     btnConfirmCancel: document.getElementById("btnConfirmCancel"),
     btnConfirmOk: document.getElementById("btnConfirmOk"),
 
@@ -688,11 +699,26 @@
         url.pathname +
         (params.toString() ? `?${params.toString()}` : "") +
         url.hash;
-      window.history.replaceState(null, "", nextUrl);
+      // Folder / quick-view changes are navigation (Back returns to them); search, sort and toggles are not.
+      const prev = new URLSearchParams(window.location.search);
+      const isNav = ["folder", "filter"].some(
+        (k) => (prev.get(k) || "") !== (params.get(k) || ""),
+      );
+      window.history[isNav ? "pushState" : "replaceState"](null, "", nextUrl);
     } catch {
       // Ignore history API issues
     }
   }
+
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(window.location.search);
+    state.currentFolder = (params.get("folder") || "").replace(/^\/+|\/+$/g, "");
+    state.currentFilter = params.get("filter") || "all";
+    state.currentPage = 1;
+    expandFolderAncestors(state.currentFolder);
+    updateSidebarNavUI();
+    renderCatalog();
+  });
 
   function expandFolderAncestors(folderPath) {
     if (!folderPath) return;
@@ -838,7 +864,7 @@
 
     const toast = document.createElement("div");
     toast.className =
-      "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-sans surface-rail border shadow-xl backdrop-blur-md transition-[opacity,transform] duration-300 opacity-0 translate-y-2 max-w-md";
+      "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-sans surface-rail border shadow-xl transition-[opacity,transform] duration-300 opacity-0 translate-y-2 max-w-md";
 
     let iconSvg = "";
     let borderClass = "";
@@ -887,19 +913,70 @@
   // ============================================================================
   // Confirmation Dialog Helper
   // ============================================================================
-  function showConfirm(title, message, onConfirm, okLabel = "Confirm") {
+  function syncConfirmButtonState() {
+    if (!DOM.btnConfirmOk) return;
+    if (!state.confirmRequiredText) {
+      DOM.btnConfirmOk.disabled = false;
+      return;
+    }
+    const typed = DOM.confirmInput ? DOM.confirmInput.value.trim() : "";
+    DOM.btnConfirmOk.disabled = typed !== state.confirmRequiredText;
+  }
+
+  function showConfirm(
+    title,
+    message,
+    onConfirm,
+    okLabel = "Confirm",
+    options = {},
+  ) {
     if (!DOM.confirmModal) return;
     DOM.confirmTitle.textContent = title;
     DOM.confirmMessage.textContent = message;
     if (DOM.btnConfirmOk) DOM.btnConfirmOk.textContent = okLabel;
     state.confirmCallback = onConfirm;
+    state.confirmRequiredText = options.requireText || null;
+
+    if (DOM.confirmInputWrap && DOM.confirmInput && DOM.confirmInputLabel) {
+      if (state.confirmRequiredText) {
+        DOM.confirmInputLabel.textContent =
+          options.inputLabel ||
+          `Type ${state.confirmRequiredText} to continue:`;
+        DOM.confirmInput.value = "";
+        DOM.confirmInput.placeholder = state.confirmRequiredText;
+        DOM.confirmInputWrap.classList.remove("hidden");
+      } else {
+        DOM.confirmInputWrap.classList.add("hidden");
+        DOM.confirmInput.value = "";
+      }
+    }
+
+    syncConfirmButtonState();
     DOM.confirmModal.classList.remove("hidden");
+
+    if (state.confirmRequiredText && DOM.confirmInput) {
+      requestAnimationFrame(() => DOM.confirmInput.focus());
+    }
   }
 
   function hideConfirm() {
     if (!DOM.confirmModal) return;
     DOM.confirmModal.classList.add("hidden");
     state.confirmCallback = null;
+    state.confirmRequiredText = null;
+    if (DOM.confirmInputWrap) DOM.confirmInputWrap.classList.add("hidden");
+    if (DOM.confirmInput) DOM.confirmInput.value = "";
+    if (DOM.btnConfirmOk) DOM.btnConfirmOk.disabled = false;
+  }
+
+  if (DOM.confirmInput) {
+    DOM.confirmInput.addEventListener("input", syncConfirmButtonState);
+    DOM.confirmInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && DOM.btnConfirmOk && !DOM.btnConfirmOk.disabled) {
+        e.preventDefault();
+        DOM.btnConfirmOk.click();
+      }
+    });
   }
 
   if (DOM.btnConfirmCancel) {
@@ -907,6 +984,10 @@
   }
   if (DOM.btnConfirmOk) {
     DOM.btnConfirmOk.addEventListener("click", async () => {
+      if (state.confirmRequiredText) {
+        const typed = DOM.confirmInput ? DOM.confirmInput.value.trim() : "";
+        if (typed !== state.confirmRequiredText) return;
+      }
       const cb = state.confirmCallback;
       hideConfirm();
       if (typeof cb === "function") {
@@ -1006,19 +1087,25 @@
     state.isPolling = true;
 
     try {
+      const needCategories =
+        !silent ||
+        state.categories.length === 0 ||
+        state.folderTree.length === 0;
       const [categoriesRes, labsRes, statsRes] = await Promise.all([
-        apiFetch("/api/categories"),
+        needCategories ? apiFetch("/api/categories") : Promise.resolve(null),
         apiFetch("/api/labs"),
         apiFetch("/api/system/stats?quick=true"),
       ]);
 
-      state.categories = categoriesRes.categories || [];
+      if (categoriesRes) {
+        state.categories = categoriesRes.categories || [];
+        state.folderTree =
+          Array.isArray(categoriesRes.folder_tree) &&
+          categoriesRes.folder_tree.length > 0
+            ? categoriesRes.folder_tree
+            : buildFolderTreeFromLabs(labsRes.labs || []);
+      }
       state.allLabs = labsRes.labs || [];
-      state.folderTree =
-        Array.isArray(categoriesRes.folder_tree) &&
-        categoriesRes.folder_tree.length > 0
-          ? categoriesRes.folder_tree
-          : buildFolderTreeFromLabs(state.allLabs);
       state.systemStats = statsRes || null;
       state.hasLoadedOnce = true;
       state.lastFetchError = null;
@@ -1036,8 +1123,10 @@
       const signatureChanged = newSignature !== state.statusSignature;
       state.statusSignature = newSignature;
 
-      if (!silent || signatureChanged) {
+      if (!silent || categoriesRes) {
         renderCatalog();
+      } else if (signatureChanged) {
+        renderResultsOnly();
       }
       window.dispatchEvent(
         new CustomEvent("cyberlab:data-updated", {
@@ -1071,7 +1160,9 @@
         const running = l.status && l.status.running ? 1 : 0;
         const cached = l.status && l.status.cached ? 1 : 0;
         const ttl =
-          l.status && l.status.ttl_remaining_sec !== null && l.status.ttl_remaining_sec !== undefined
+          l.status &&
+          l.status.ttl_remaining_sec !== null &&
+          l.status.ttl_remaining_sec !== undefined
             ? Math.ceil(l.status.ttl_remaining_sec / 60)
             : "";
         const cCount =
@@ -1093,6 +1184,12 @@
 
     if (DOM.activeCountBadge) DOM.activeCountBadge.textContent = activeCount;
     if (DOM.totalCountBadge) DOM.totalCountBadge.textContent = totalCount;
+
+    if (DOM.btnStopAll) {
+      DOM.btnStopAll.classList.toggle("danger-badge", activeCount > 0);
+      DOM.btnStopAll.classList.toggle("btn-ghost", activeCount === 0);
+      DOM.btnStopAll.classList.toggle("text-theme-muted", activeCount === 0);
+    }
 
     if (DOM.runningPulse) {
       if (activeCount > 0) {
@@ -1143,13 +1240,23 @@
         : state.solvedLabs.size;
 
     if (DOM.countAll) DOM.countAll.textContent = totalCount;
-    if (DOM.countRunning) DOM.countRunning.textContent = runningCount;
+    if (DOM.countRunning) {
+      DOM.countRunning.textContent = runningCount;
+      DOM.countRunning.classList.toggle("text-theme-running", runningCount > 0);
+      DOM.countRunning.classList.toggle("text-theme-muted", runningCount === 0);
+    }
     if (DOM.countPinned) DOM.countPinned.textContent = pinnedCount;
     if (DOM.countRecent) DOM.countRecent.textContent = recentCount;
-    if (DOM.countSolved) DOM.countSolved.textContent = solvedCount;
+    if (DOM.countSolved) {
+      DOM.countSolved.textContent = solvedCount;
+      DOM.countSolved.classList.toggle("text-theme-running", solvedCount > 0);
+      DOM.countSolved.classList.toggle("text-theme-muted", solvedCount === 0);
+    }
 
     const pct =
-      totalCount > 0 ? Math.min(100, Math.round((solvedCount / totalCount) * 100)) : 0;
+      totalCount > 0
+        ? Math.min(100, Math.round((solvedCount / totalCount) * 100))
+        : 0;
     if (DOM.sidebarProgressText) {
       DOM.sidebarProgressText.textContent = `${solvedCount} / ${totalCount} (${pct}%)`;
     }
@@ -1192,6 +1299,15 @@
   if (DOM.btnMobileSidebar) {
     DOM.btnMobileSidebar.addEventListener("click", openMobileSidebar);
   }
+  // Drawer buttons that stand in for header actions hidden on mobile
+  document.addEventListener("click", (e) => {
+    const proxy = e.target.closest("[data-proxy-click]");
+    if (!proxy) return;
+    closeMobileSidebar();
+    const target = document.getElementById(proxy.dataset.proxyClick);
+    if (target) target.click();
+  });
+
   if (DOM.btnCloseSidebar) {
     DOM.btnCloseSidebar.addEventListener("click", closeMobileSidebar);
   }
@@ -1216,6 +1332,9 @@
       item.el.classList.toggle("active", isActive);
     }
   }
+
+  // Container logs carry terminal colour codes the <pre> viewer cannot render.
+  const ANSI_ESCAPE_RE = /\x1b\[[0-9;?]*[ -\/]*[@-~]/g;
 
   function selectQuickView(filterKey) {
     state.currentFilter = filterKey;
@@ -1435,9 +1554,7 @@
         crumbs.push(`<span class="text-theme-muted select-none">/</span>`);
         crumbs.push(
           `<button type="button" data-crumb-folder="${escapeHtml(acc)}" class="px-2.5 py-1 rounded-lg text-xs transition-colors ${
-            isLast
-              ? "accent-badge font-semibold"
-              : "btn-ghost font-medium"
+            isLast ? "accent-badge font-semibold" : "btn-ghost font-medium"
           }" title="${escapeHtml(acc)}">${escapeHtml(label)}</button>`,
         );
       });
@@ -1611,7 +1728,7 @@
           description:
             "Guided ethical hacking, web, API, network & exploit tracks",
           icon: ICONS.bookOpen,
-          iconColor: "accent-badge",
+          iconColor: "domain-icon",
           stats: getDomainStats("Classes", null),
         },
         {
@@ -1619,7 +1736,7 @@
           title: "Industry Labs",
           description: "Cloud, K8s, LLM/AI, DevSecOps, Web3 & enterprise CVEs",
           icon: ICONS.layers,
-          iconColor: "running-badge",
+          iconColor: "domain-icon",
           stats: getDomainStats("Real_World_Industry_Labs", null),
         },
         {
@@ -1627,7 +1744,7 @@
           title: "Tools Suite",
           description: "Standalone offensive, defensive & analysis containers",
           icon: ICONS.wrench,
-          iconColor: "warning-badge",
+          iconColor: "domain-icon",
           stats: getDomainStats("tools", "09_tools"),
         },
       ];
@@ -1643,10 +1760,10 @@
               : `<span class="text-xs font-medium text-theme-muted tabular-nums">${d.stats.solvedCount > 0 ? `${d.stats.solvedCount} / ` : ""}${d.stats.count} labs</span>`;
 
           return `
-            <button type="button" data-overview-folder="${escapeHtml(d.key)}" class="domain-bento-card p-4 text-left flex flex-col justify-between gap-3 group">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-8 h-8 rounded-lg ${d.iconColor} flex items-center justify-center shrink-0">
+            <button type="button" data-overview-folder="${escapeHtml(d.key)}" class="domain-bento-card p-3 md:p-4 text-left flex flex-col justify-between gap-1 md:gap-3 group">
+              <div class="flex flex-col md:flex-row items-start justify-between gap-1 md:gap-3">
+                <div class="flex items-center gap-2.5 min-w-0 max-w-full">
+                  <span class="hidden md:flex w-8 h-8 rounded-lg ${d.iconColor} items-center justify-center shrink-0">
                     ${d.icon}
                   </span>
                   <span class="text-sm font-semibold text-theme-primary group-hover:text-theme-accent transition-colors truncate">
@@ -1655,7 +1772,7 @@
                 </div>
                 <div class="shrink-0">${runningPill}</div>
               </div>
-              <div class="flex items-end justify-between gap-2">
+              <div class="hidden md:flex items-end justify-between gap-2">
                 <p class="text-xs text-theme-muted leading-relaxed line-clamp-2">
                   ${escapeHtml(d.description)}
                 </p>
@@ -2027,7 +2144,9 @@
       list = list.filter((l) => Array.isArray(l.cves) && l.cves.length > 0);
     }
     if (state.filterCachedOnly) {
-      list = list.filter((l) => l.status && (l.status.cached || l.status.running));
+      list = list.filter(
+        (l) => l.status && (l.status.cached || l.status.running),
+      );
     }
     if (state.filterUnsolvedOnly) {
       list = list.filter((l) => !state.solvedLabs.has(l.name));
@@ -2421,7 +2540,7 @@
     const title = lab.walkthrough_title
       ? `Watch Walkthrough: ${lab.walkthrough_title}`
       : "Watch Video Walkthrough";
-    return `<a href="${escapeHtml(lab.walkthrough_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md accent-badge text-[11px] font-medium hover:opacity-90 transition-opacity" title="${escapeHtml(title)}">${ICONS.video}<span>Video</span></a>`;
+    return `<a href="${escapeHtml(lab.walkthrough_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium text-theme-muted hover:text-theme-accent transition-colors" title="${escapeHtml(title)}">${ICONS.video}<span>Video</span></a>`;
   }
 
   function renderCardMetadataRow(lab, host, isRunning) {
@@ -2505,15 +2624,9 @@
       const cachedPill = isCached
         ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium accent-badge" title="Docker image(s) cached locally">${ICONS.hardDrive}<span>Cached</span></span>`
         : "";
-      statusBadge = `
-        <div class="flex items-center gap-1">
-          ${cachedPill}
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium surface-elevated text-theme-muted border border-theme">
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]"></span>
-            <span>Stopped</span>
-          </span>
-        </div>
-      `;
+      statusBadge = cachedPill
+        ? `<div class="flex items-center gap-1">${cachedPill}</div>`
+        : "";
     }
 
     const trackLabel = lab.folder_path
@@ -2564,50 +2677,46 @@
       const inlineLogHtml = task.cardExpanded
         ? `
           <div class="mt-2 surface-canvas border border-theme rounded-lg p-2 font-mono text-[11px] space-y-1.5">
-            ${
-              Object.keys(task.items).length > 0
-                ? `<div class="space-y-1 max-h-24 overflow-y-auto border-b border-theme pb-1.5">
-                    ${Object.values(task.items)
-                      .map((it) => {
-                        const pct =
-                          it.total > 0
-                            ? ` (${Math.min(100, Math.round((it.current / it.total) * 100))}%)`
-                            : "";
-                        const stColor =
-                          it.status === "Done"
-                            ? "text-theme-running"
-                            : it.status === "Error"
-                              ? "text-theme-danger"
-                              : "text-theme-accent";
-                        return `<div class="flex items-center justify-between gap-2 truncate"><span class="text-theme-secondary truncate">${escapeHtml(it.id)}</span><span class="${stColor} shrink-0">${escapeHtml(it.text || it.status)}${pct}</span></div>`;
-                      })
-                      .join("")}
-                  </div>`
-                : ""
-            }
-            <div class="max-h-28 overflow-y-auto text-theme-muted whitespace-pre-wrap leading-snug">${escapeHtml(task.logs.slice(-25).join("\n") || "Waiting for output...")}</div>
+            <div data-task-items="1" class="${Object.keys(task.items).length > 0 ? "space-y-1 max-h-24 overflow-y-auto border-b border-theme pb-1.5" : "hidden"}">
+              ${Object.values(task.items)
+                .map((it) => {
+                  const pct =
+                    it.total > 0
+                      ? ` (${Math.min(100, Math.round((it.current / it.total) * 100))}%)`
+                      : "";
+                  const stColor =
+                    it.status === "Done"
+                      ? "text-theme-running"
+                      : it.status === "Error"
+                        ? "text-theme-danger"
+                        : "text-theme-accent";
+                  return `<div class="flex items-center justify-between gap-2 truncate"><span class="text-theme-secondary truncate">${escapeHtml(it.id)}</span><span class="${stColor} shrink-0">${escapeHtml(it.text || it.status)}${pct}</span></div>`;
+                })
+                .join("")}
+            </div>
+            <div data-task-logs="1" class="max-h-28 overflow-y-auto text-theme-muted whitespace-pre-wrap leading-snug">${escapeHtml(task.logs.slice(-25).join("\n") || "Waiting for output...")}</div>
           </div>
         `
         : "";
 
+      const barPct =
+        task.totalBytes > 0
+          ? Math.min(100, Math.round((task.currentBytes / task.totalBytes) * 100))
+          : 0;
       taskBannerHtml = `
-        <div class="surface-rail border border-theme rounded-lg px-2.5 py-2 space-y-1.5">
+        <div data-task-banner="1" class="surface-rail border border-theme rounded-lg px-2.5 py-2 space-y-1.5">
           <div class="flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 min-w-0">
-              ${isTaskRunning ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-pulse-busy shrink-0"></span>` : ""}
-              <span class="font-semibold ${phaseColor} truncate">${escapeHtml(task.phase)}</span>
-              <span class="text-[11px] font-mono text-theme-muted shrink-0 tabular-nums">${escapeHtml(metricsSummary.join(" · "))}</span>
+              ${isTaskRunning ? `<span data-task-dot="1" class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-pulse-busy shrink-0"></span>` : ""}
+              <span data-task-phase="1" class="font-semibold ${phaseColor} truncate">${escapeHtml(task.phase)}</span>
+              <span data-task-metrics="1" class="text-[11px] font-mono text-theme-muted shrink-0 tabular-nums">${escapeHtml(metricsSummary.join(" · "))}</span>
             </div>
             <button type="button" data-action="toggle-task-log" data-lab="${escapeHtml(lab.name)}" class="px-2 py-0.5 btn-ghost text-theme-accent rounded-md inline-flex items-center gap-1 text-[11px] font-medium shrink-0" title="Toggle Live Log">
               ${arrowIcon}
               <span>Log</span>
             </button>
           </div>
-          ${
-            task.totalBytes > 0 && isTaskRunning
-              ? `<div class="w-full h-1 surface-canvas rounded overflow-hidden"><div class="h-full bg-[var(--accent)] transition-[width] duration-300" style="width:${Math.min(100, Math.round((task.currentBytes / task.totalBytes) * 100))}%"></div></div>`
-              : ""
-          }
+          <div data-task-bar-wrap="1" class="${task.totalBytes > 0 && isTaskRunning ? "w-full h-1 surface-canvas rounded overflow-hidden" : "hidden w-full h-1 surface-canvas rounded overflow-hidden"}"><div data-task-bar="1" class="h-full bg-[var(--accent)] transition-[width] duration-150 ease-linear will-change-[width]" style="width:${barPct}%"></div></div>
           ${inlineLogHtml}
         </div>
       `;
@@ -2620,7 +2729,7 @@
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-theme">
           <button type="button" disabled class="flex-1 py-1.5 px-3 rounded-lg surface-elevated text-theme-warning text-xs font-medium inline-flex items-center justify-center gap-2 cursor-not-allowed opacity-90">
             ${ICONS.spinner}
-            <span>${task && task.isPulling ? "Pulling..." : "Processing..."}</span>
+            <span data-task-btn-label="1">${task && task.isPulling ? "Pulling..." : "Processing..."}</span>
           </button>
           <button type="button" data-action="open-drawer" data-lab="${escapeHtml(lab.name)}" class="py-1.5 px-3 rounded-lg accent-badge text-xs font-medium transition-opacity hover:opacity-90" title="Open Full Operation Console">
             Console
@@ -3135,6 +3244,20 @@
       },
       {
         kind: "action",
+        id: "act-docker-reset",
+        title: "Full Docker Reset (Wipe All)",
+        subtitle:
+          "Remove all containers, images, volumes, networks & build cache",
+        badge: "DANGER",
+        keywords:
+          "docker reset wipe clean purge everything containers images volumes",
+        run: () => {
+          openTelemetryModal();
+          if (DOM.btnResetDocker) DOM.btnResetDocker.click();
+        },
+      },
+      {
+        kind: "action",
         id: "act-reset",
         title: "Reset All Filters & Show All Labs",
         subtitle: "Clear folder, search query, and CVE filters",
@@ -3430,6 +3553,157 @@
     return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
   }
 
+  let _taskDrawerRaf = null;
+  let _taskDrawerForceDetails = false;
+  let _taskDrawerLastDetailRender = 0;
+  const _taskCardRafs = new Map();
+  const _taskCardLastRender = new Map();
+
+  function scheduleTaskDrawerRender(forceDetails = false) {
+    if (forceDetails) _taskDrawerForceDetails = true;
+    if (_taskDrawerRaf !== null) return;
+    _taskDrawerRaf = requestAnimationFrame(() => {
+      _taskDrawerRaf = null;
+      const force = _taskDrawerForceDetails;
+      _taskDrawerForceDetails = false;
+      renderTaskDrawer(force);
+    });
+  }
+
+  function scheduleTaskCardUpdate(labName) {
+    if (!labName || _taskCardRafs.has(labName)) return;
+    const rafId = requestAnimationFrame(() => {
+      _taskCardRafs.delete(labName);
+      const now = performance.now();
+      const last = _taskCardLastRender.get(labName) || 0;
+      if (now - last < 140) return;
+      _taskCardLastRender.set(labName, now);
+      updateLabTaskCardInPlace(labName);
+    });
+    _taskCardRafs.set(labName, rafId);
+  }
+
+  function updateLabTaskCardInPlace(labName) {
+    const task = state.labTasks.get(labName);
+    if (!task) return;
+    const escaped =
+      window.CSS && typeof window.CSS.escape === "function"
+        ? window.CSS.escape(labName)
+        : labName.replace(/["\\]/g, "\\$&");
+
+    if (state.viewMode === "table") {
+      const row = DOM.labTableContainer
+        ? DOM.labTableContainer.querySelector(`tr[data-lab-row="${escaped}"]`)
+        : null;
+      if (row) {
+        const badge = row.querySelector(".warning-badge span:last-child");
+        if (badge && badge.textContent !== task.phase) {
+          badge.textContent = task.phase;
+        }
+      }
+      return;
+    }
+
+    const card = DOM.labGrid
+      ? DOM.labGrid.querySelector(`.lab-card[data-lab-card="${escaped}"]`)
+      : null;
+    if (!card) return;
+
+    const isTaskRunning = !task.completed;
+    const phaseEl = card.querySelector("[data-task-phase]");
+    if (phaseEl) {
+      const phaseColor =
+        task.phase === "READY" || task.phase === "STOPPED"
+          ? "text-theme-running"
+          : task.phase === "FAILED"
+            ? "text-theme-danger"
+            : task.isPulling
+              ? "text-theme-accent"
+              : "text-theme-warning";
+      if (phaseEl.textContent !== task.phase) phaseEl.textContent = task.phase;
+      phaseEl.className = `font-semibold ${phaseColor} truncate`;
+    }
+
+    const metricsSummary = [];
+    if (task.totalBytes > 0) {
+      const pct = Math.min(
+        100,
+        Math.round((task.currentBytes / task.totalBytes) * 100),
+      );
+      metricsSummary.push(`${pct}%`);
+    }
+    if (task.speedBps > 0 && isTaskRunning) {
+      metricsSummary.push(formatSpeed(task.speedBps));
+    }
+    if (task.etaSec !== null && task.etaSec > 0 && isTaskRunning) {
+      metricsSummary.push(`~${formatDuration(task.etaSec)} left`);
+    } else {
+      metricsSummary.push(formatDuration(task.elapsedSec));
+    }
+    const metricsText = metricsSummary.join(" · ");
+    const metricsEl = card.querySelector("[data-task-metrics]");
+    if (metricsEl && metricsEl.textContent !== metricsText) {
+      metricsEl.textContent = metricsText;
+    }
+
+    const barWrap = card.querySelector("[data-task-bar-wrap]");
+    const barEl = card.querySelector("[data-task-bar]");
+    if (barWrap && barEl) {
+      if (task.totalBytes > 0 && isTaskRunning) {
+        barWrap.classList.remove("hidden");
+        const pct = Math.min(
+          100,
+          Math.round((task.currentBytes / task.totalBytes) * 100),
+        );
+        barEl.style.width = `${pct}%`;
+      } else {
+        barWrap.classList.add("hidden");
+      }
+    }
+
+    const btnLabel = card.querySelector("[data-task-btn-label]");
+    if (btnLabel) {
+      const want = task.isPulling ? "Pulling..." : "Processing...";
+      if (btnLabel.textContent !== want) btnLabel.textContent = want;
+    }
+
+    if (task.cardExpanded) {
+      const itemsEl = card.querySelector("[data-task-items]");
+      const itemVals = Object.values(task.items);
+      if (itemsEl) {
+        if (itemVals.length > 0) {
+          itemsEl.className =
+            "space-y-1 max-h-24 overflow-y-auto border-b border-theme pb-1.5";
+          itemsEl.innerHTML = itemVals
+            .map((it) => {
+              const pct =
+                it.total > 0
+                  ? ` (${Math.min(100, Math.round((it.current / it.total) * 100))}%)`
+                  : "";
+              const stColor =
+                it.status === "Done"
+                  ? "text-theme-running"
+                  : it.status === "Error"
+                    ? "text-theme-danger"
+                    : "text-theme-accent";
+              return `<div class="flex items-center justify-between gap-2 truncate"><span class="text-theme-secondary truncate">${escapeHtml(it.id)}</span><span class="${stColor} shrink-0">${escapeHtml(it.text || it.status)}${pct}</span></div>`;
+            })
+            .join("");
+        } else {
+          itemsEl.className = "hidden";
+        }
+      }
+
+      const logsEl = card.querySelector("[data-task-logs]");
+      if (logsEl && task._cardLogSeq !== task._logSeq) {
+        task._cardLogSeq = task._logSeq;
+        logsEl.textContent =
+          task.logs.slice(-25).join("\n") || "Waiting for output...";
+        logsEl.scrollTop = logsEl.scrollHeight;
+      }
+    }
+  }
+
   function startStreamingLabTask(action, labName) {
     state.activeLabActions.add(labName);
 
@@ -3460,6 +3734,9 @@
       logs: [
         `[${new Date().toLocaleTimeString()}] Executing docker compose ${action} for '${labName}'...`,
       ],
+      _logSeq: 1,
+      _drawerLogSeq: 0,
+      _cardLogSeq: 0,
       cardExpanded: true,
     };
 
@@ -3468,14 +3745,20 @@
     state.drawerExpanded = true;
 
     renderResultsOnly();
-    renderTaskDrawer();
+    renderTaskDrawer(true);
     ensureTaskTicker();
 
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${wsProto}//${window.location.host}/ws/task/${encodeURIComponent(labName)}/${encodeURIComponent(action)}`;
     const ws = new WebSocket(wsUrl);
 
-    let lastCardRender = 0;
+    function appendTaskLog(line) {
+      task.logs.push(line);
+      if (task.logs.length > 500) {
+        task.logs = task.logs.slice(-500);
+      }
+      task._logSeq += 1;
+    }
 
     ws.onmessage = async (event) => {
       let msg;
@@ -3489,7 +3772,7 @@
       task.elapsedSec = (now - task.startTime) / 1000;
 
       if (msg.type === "started") {
-        task.logs.push(`[${new Date().toLocaleTimeString()}] $ ${msg.command}`);
+        appendTaskLog(`[${new Date().toLocaleTimeString()}] $ ${msg.command}`);
       } else if (msg.type === "progress" && msg.data) {
         const d = msg.data;
         const id = d.id || "compose";
@@ -3585,16 +3868,16 @@
           task._lastLogKey !== logKey
         ) {
           if (!d.total || status === "Done" || status === "Error") {
-            task.logs.push(
+            appendTaskLog(
               `[${new Date().toLocaleTimeString()}] ${id}: ${text}${details}`,
             );
           }
           task._lastLogKey = logKey;
         }
       } else if (msg.type === "log" && msg.line) {
-        task.logs.push(`[${new Date().toLocaleTimeString()}] ${msg.line}`);
+        appendTaskLog(`[${new Date().toLocaleTimeString()}] ${msg.line}`);
       } else if (msg.type === "error") {
-        task.logs.push(`[ERROR] ${msg.message}`);
+        appendTaskLog(`[ERROR] ${msg.message}`);
         task.phase = "FAILED";
         task.completed = true;
         task.success = false;
@@ -3607,7 +3890,7 @@
         if (task.success) {
           if (task.totalBytes > 0) task.currentBytes = task.totalBytes;
           task.phase = action === "stop" ? "STOPPED" : "READY";
-          task.logs.push(
+          appendTaskLog(
             `[${new Date().toLocaleTimeString()}] [✓] Completed ${action} in ${task.elapsedSec.toFixed(1)}s.`,
           );
           showToast(
@@ -3616,7 +3899,7 @@
           );
         } else {
           task.phase = "FAILED";
-          task.logs.push(
+          appendTaskLog(
             `[${new Date().toLocaleTimeString()}] [✗] Failed with exit code ${msg.exit_code} (${task.elapsedSec.toFixed(1)}s).`,
           );
           showToast(
@@ -3632,23 +3915,19 @@
         }
 
         state.activeLabActions.delete(labName);
+        scheduleTaskDrawerRender(true);
         await fetchAllData(false);
+        return;
       }
 
-      if (task.logs.length > 500) {
-        task.logs = task.logs.slice(-500);
-      }
-
-      renderTaskDrawer();
-      if (now - lastCardRender > 400 || task.completed) {
-        lastCardRender = now;
-        renderResultsOnly();
-      }
+      scheduleTaskDrawerRender(false);
+      scheduleTaskCardUpdate(labName);
     };
 
     ws.onerror = () => {
       if (!task.completed) {
-        task.logs.push(`[!] WebSocket error occurred.`);
+        appendTaskLog(`[!] WebSocket error occurred.`);
+        scheduleTaskDrawerRender(true);
       }
     };
 
@@ -3658,7 +3937,7 @@
         task.isPulling = false;
         state.activeLabActions.delete(labName);
         await fetchAllData(false);
-        renderTaskDrawer();
+        renderTaskDrawer(true);
         renderResultsOnly();
       }
     };
@@ -3676,7 +3955,7 @@
         }
       }
       if (anyRunning) {
-        renderTaskDrawer();
+        scheduleTaskDrawerRender(false);
       } else {
         clearInterval(state.taskTimer);
         state.taskTimer = null;
@@ -3684,7 +3963,7 @@
     }, 1000);
   }
 
-  function renderTaskDrawer() {
+  function renderTaskDrawer(forceDetails = false) {
     if (!DOM.taskDrawer) return;
     const labName = state.activeDrawerLab;
     const task = labName ? state.labTasks.get(labName) : null;
@@ -3695,20 +3974,28 @@
 
     DOM.taskDrawer.classList.remove("hidden");
 
-    DOM.taskTitle.textContent = `${task.action.toUpperCase()} // ${task.lab}`;
-    DOM.taskPhaseBadge.textContent = task.phase;
+    const titleText = `${task.action.toUpperCase()} // ${task.lab}`;
+    if (DOM.taskTitle.textContent !== titleText) {
+      DOM.taskTitle.textContent = titleText;
+    }
+    if (DOM.taskPhaseBadge.textContent !== task.phase) {
+      DOM.taskPhaseBadge.textContent = task.phase;
+    }
+
+    let badgeCls =
+      "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider warning-badge status-pulse-busy";
     if (task.phase === "READY" || task.phase === "STOPPED") {
-      DOM.taskPhaseBadge.className =
+      badgeCls =
         "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider running-badge";
     } else if (task.phase === "FAILED") {
-      DOM.taskPhaseBadge.className =
+      badgeCls =
         "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider danger-badge";
     } else if (task.isPulling) {
-      DOM.taskPhaseBadge.className =
+      badgeCls =
         "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider accent-badge status-pulse-busy";
-    } else {
-      DOM.taskPhaseBadge.className =
-        "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider warning-badge status-pulse-busy";
+    }
+    if (DOM.taskPhaseBadge.className !== badgeCls) {
+      DOM.taskPhaseBadge.className = badgeCls;
     }
 
     if (task.totalBytes > 0) {
@@ -3716,9 +4003,15 @@
         100,
         Math.round((task.currentBytes / task.totalBytes) * 100),
       );
-      DOM.taskProgressBar.style.width = `${pct}%`;
+      const widthVal = `${pct}%`;
+      if (DOM.taskProgressBar.style.width !== widthVal) {
+        DOM.taskProgressBar.style.width = widthVal;
+      }
       DOM.taskBytesBadge.classList.remove("hidden");
-      DOM.taskBytesBadge.textContent = `${formatBytes(task.currentBytes)} / ${formatBytes(task.totalBytes)} (${pct}%)`;
+      const bytesText = `${formatBytes(task.currentBytes)} / ${formatBytes(task.totalBytes)} (${pct}%)`;
+      if (DOM.taskBytesBadge.textContent !== bytesText) {
+        DOM.taskBytesBadge.textContent = bytesText;
+      }
     } else if (task.completed) {
       DOM.taskProgressBar.style.width = "100%";
       DOM.taskBytesBadge.classList.add("hidden");
@@ -3730,16 +4023,25 @@
     if (task.speedBps > 0 && !task.completed) {
       DOM.taskSpeedBadge.classList.remove("hidden");
       DOM.taskSpeedBadge.classList.add("inline-flex");
-      DOM.taskSpeedBadge.textContent = formatSpeed(task.speedBps);
+      const speedText = formatSpeed(task.speedBps);
+      if (DOM.taskSpeedBadge.textContent !== speedText) {
+        DOM.taskSpeedBadge.textContent = speedText;
+      }
     } else {
       DOM.taskSpeedBadge.classList.add("hidden");
     }
 
-    DOM.taskElapsedBadge.textContent = `Elapsed: ${formatClock(task.elapsedSec)}`;
+    const elapsedText = `Elapsed: ${formatClock(task.elapsedSec)}`;
+    if (DOM.taskElapsedBadge.textContent !== elapsedText) {
+      DOM.taskElapsedBadge.textContent = elapsedText;
+    }
 
     if (task.etaSec !== null && task.etaSec > 0 && !task.completed) {
       DOM.taskEtaBadge.classList.remove("hidden");
-      DOM.taskEtaBadge.textContent = `ETA: ~${formatDuration(task.etaSec)}`;
+      const etaText = `ETA: ~${formatDuration(task.etaSec)}`;
+      if (DOM.taskEtaBadge.textContent !== etaText) {
+        DOM.taskEtaBadge.textContent = etaText;
+      }
     } else {
       DOM.taskEtaBadge.classList.add("hidden");
     }
@@ -3752,12 +4054,23 @@
       if (DOM.taskDrawerBody) DOM.taskDrawerBody.classList.add("hidden");
       if (DOM.taskToggleIcon) DOM.taskToggleIcon.classList.add("rotate-180");
       if (DOM.taskToggleText) DOM.taskToggleText.textContent = "Show Log";
+      return;
     }
+
+    const nowPerf = performance.now();
+    if (!forceDetails && !task.completed && nowPerf - _taskDrawerLastDetailRender < 120) {
+      return;
+    }
+    _taskDrawerLastDetailRender = nowPerf;
 
     const items = Object.values(task.items);
     if (items.length === 0) {
-      DOM.taskItemsList.innerHTML = `<div class="text-theme-muted italic font-sans">Waiting for Docker Compose events...</div>`;
+      if (!DOM.taskItemsList.dataset.empty) {
+        DOM.taskItemsList.dataset.empty = "1";
+        DOM.taskItemsList.innerHTML = `<div class="text-theme-muted italic font-sans">Waiting for Docker Compose events...</div>`;
+      }
     } else {
+      delete DOM.taskItemsList.dataset.empty;
       DOM.taskItemsList.innerHTML = items
         .map((it) => {
           const pct =
@@ -3780,14 +4093,17 @@
         .join("");
     }
 
-    DOM.taskLogOutput.textContent = task.logs.join("\n");
-    DOM.taskLogOutput.scrollTop = DOM.taskLogOutput.scrollHeight;
+    if (forceDetails || task._drawerLogSeq !== task._logSeq) {
+      task._drawerLogSeq = task._logSeq;
+      DOM.taskLogOutput.textContent = task.logs.join("\n");
+      DOM.taskLogOutput.scrollTop = DOM.taskLogOutput.scrollHeight;
+    }
   }
 
   if (DOM.btnTaskToggleExpand) {
     DOM.btnTaskToggleExpand.addEventListener("click", () => {
       state.drawerExpanded = !state.drawerExpanded;
-      renderTaskDrawer();
+      renderTaskDrawer(true);
     });
   }
 
@@ -4024,7 +4340,10 @@
       DOM.btnTermToggleReadme.onclick = async () => {
         state.termReadmeVisible = !state.termReadmeVisible;
         if (DOM.termReadmePane) {
-          DOM.termReadmePane.classList.toggle("hidden", !state.termReadmeVisible);
+          DOM.termReadmePane.classList.toggle(
+            "hidden",
+            !state.termReadmeVisible,
+          );
         }
         DOM.btnTermToggleReadme.setAttribute(
           "aria-pressed",
@@ -4238,7 +4557,9 @@
       state.logsWs = null;
     }
     state.logsBuffer = [];
-    const targetLabel = containerName ? `${labName} (${containerName})` : labName;
+    const targetLabel = containerName
+      ? `${labName} (${containerName})`
+      : labName;
     if (DOM.logsContent) {
       DOM.logsContent.textContent = `Connecting to live container log stream for '${targetLabel}'...\n`;
     }
@@ -4257,7 +4578,7 @@
     };
 
     ws.onmessage = (event) => {
-      const line = event.data;
+      const line = String(event.data).replace(ANSI_ESCAPE_RE, "");
       state.logsBuffer.push(line);
       if (state.logsBuffer.length > 2500) {
         state.logsBuffer.shift();
@@ -4274,7 +4595,9 @@
 
     ws.onerror = (e) => {
       console.warn("Logs WS error:", e);
-      state.logsBuffer.push(`\n[WebSocket error occurred while streaming logs]`);
+      state.logsBuffer.push(
+        `\n[WebSocket error occurred while streaming logs]`,
+      );
       renderFilteredLogs();
     };
 
@@ -4302,7 +4625,9 @@
           containers
             .map((c) => {
               const cname =
-                typeof c === "object" ? c.name || c.id || "container" : String(c);
+                typeof c === "object"
+                  ? c.name || c.id || "container"
+                  : String(c);
               return `<option value="${escapeHtml(cname)}">${escapeHtml(cname)}</option>`;
             })
             .join("");
@@ -4417,7 +4742,12 @@
       const res = await apiFetch(
         `/api/labs/${encodeURIComponent(labName)}/inspect`,
       );
-      if (!res || !res.success || !Array.isArray(res.containers) || res.containers.length === 0) {
+      if (
+        !res ||
+        !res.success ||
+        !Array.isArray(res.containers) ||
+        res.containers.length === 0
+      ) {
         DOM.inspectorInspectContent.innerHTML = `<div class="text-theme-muted italic text-xs py-2">No live container inspection details available.</div>`;
         return;
       }
@@ -4451,7 +4781,10 @@
                 </details>`
               : "";
 
-          const statusTone = c.health && c.health !== "none" ? `${c.status} (${c.health})` : c.status || "running";
+          const statusTone =
+            c.health && c.health !== "none"
+              ? `${c.status} (${c.health})`
+              : c.status || "running";
           return `
             <div class="surface-elevated border border-theme rounded-lg p-2.5 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -4625,9 +4958,7 @@
             (l.folder_path || "").startsWith("tools"),
         );
         const options =
-          toolLabs.length > 0
-            ? toolLabs
-            : [{ name: "attackbox-kali" }];
+          toolLabs.length > 0 ? toolLabs : [{ name: "attackbox-kali" }];
         DOM.inspectorToolSelect.innerHTML = options
           .map(
             (t) =>
@@ -4853,6 +5184,8 @@
       if (btn) btn.classList.toggle("active", t === tab);
       if (panel) panel.classList.toggle("hidden", t !== tab);
     }
+    const scrollBody = document.getElementById("inspectorScrollBody");
+    if (scrollBody) scrollBody.scrollTop = 0;
     window.dispatchEvent(
       new CustomEvent("cyberlab:inspector-tab", { detail: { tab } }),
     );
@@ -5231,7 +5564,7 @@
 
     for (const img of images) {
       const ref = img.image || img.id || "";
-      if (!img.in_use && ref) {
+      if (isIdleLabImage(img) && ref) {
         idleRefs.push(ref);
         if (state.selectedDockerImages.has(ref)) {
           selectedBytes += Number(img.size_bytes) || 0;
@@ -5260,8 +5593,7 @@
       masterChk.checked =
         idleRefs.length > 0 &&
         idleRefs.every((r) => state.selectedDockerImages.has(r));
-      masterChk.indeterminate =
-        selCount > 0 && selCount < idleRefs.length;
+      masterChk.indeterminate = selCount > 0 && selCount < idleRefs.length;
     }
   }
 
@@ -5289,7 +5621,7 @@
         <thead>
           <tr>
             <th class="p-3 w-10 text-center">
-              <input id="chkSelectAllIdleImages" type="checkbox" aria-label="Select all idle Docker images" class="rounded cursor-pointer accent-[var(--accent)]" />
+              <input id="chkSelectAllIdleImages" type="checkbox" aria-label="Select all idle CyberLab images" class="rounded cursor-pointer accent-[var(--accent)]" />
             </th>
             <th class="p-3">IMAGE</th>
             <th class="p-3">ID</th>
@@ -5315,7 +5647,9 @@
         : `<span class="surface-elevated border border-theme text-theme-muted px-2 py-0.5 rounded-full text-[10px] font-medium">Idle</span>`;
       const disableAttr = img.in_use ? "disabled" : "";
       const checkedAttr =
-        !img.in_use && state.selectedDockerImages.has(imageRef) ? "checked" : "";
+        !img.in_use && state.selectedDockerImages.has(imageRef)
+          ? "checked"
+          : "";
       const btnCls = img.in_use
         ? "px-2 py-1 rounded-md surface-elevated text-theme-muted text-[11px] opacity-50 cursor-not-allowed"
         : "px-2 py-1 rounded-md danger-badge hover:opacity-90 text-[11px] font-medium transition-opacity";
@@ -5341,19 +5675,24 @@
     updateDockerImagesSelectionUI();
   }
 
+  // Bulk selection stays inside CyberLab: images no lab references (other projects) need an explicit tick.
+  function isIdleLabImage(img) {
+    return !img.in_use && Array.isArray(img.labs) && img.labs.length > 0;
+  }
+
   function selectAllIdleDockerImages(selected) {
     state.selectedDockerImages.clear();
     if (selected && Array.isArray(state.systemImages)) {
       for (const img of state.systemImages) {
         const ref = img.image || img.id || "";
-        if (!img.in_use && ref) state.selectedDockerImages.add(ref);
+        if (isIdleLabImage(img) && ref) state.selectedDockerImages.add(ref);
       }
     }
     if (DOM.dockerImagesTable) {
       DOM.dockerImagesTable
         .querySelectorAll("input[data-select-image]")
         .forEach((chk) => {
-          if (!chk.disabled) chk.checked = selected;
+          chk.checked = state.selectedDockerImages.has(chk.dataset.selectImage);
         });
     }
     updateDockerImagesSelectionUI();
@@ -5506,6 +5845,95 @@
     });
   }
 
+  if (DOM.btnClearResetLog) {
+    DOM.btnClearResetLog.addEventListener("click", () => {
+      if (DOM.dockerResetOutput) DOM.dockerResetOutput.classList.add("hidden");
+    });
+  }
+
+  if (DOM.btnResetDocker) {
+    DOM.btnResetDocker.addEventListener("click", () => {
+      showConfirm(
+        "FULL DOCKER RESET (WIPE EVERYTHING)",
+        "WARNING: This will DELETE EVERYTHING in Docker:\n" +
+          "  • Active lab Compose projects (down -v --remove-orphans)\n" +
+          "  • All containers (running and stopped)\n" +
+          "  • All images\n" +
+          "  • All volumes\n" +
+          "  • All custom networks\n" +
+          "  • Build cache\n\n" +
+          "This cannot be undone.",
+        async () => {
+          DOM.btnResetDocker.disabled = true;
+          DOM.btnResetDocker.textContent = "Resetting...";
+          if (
+            DOM.dockerResetOutput &&
+            DOM.dockerResetSummary &&
+            DOM.dockerResetLog
+          ) {
+            DOM.dockerResetOutput.classList.remove("hidden");
+            DOM.dockerResetSummary.textContent = "Running full Docker reset...";
+            DOM.dockerResetLog.textContent =
+              "[docker-reset] Tearing down Compose projects and wiping Docker resources...";
+          }
+          try {
+            const res = await apiPost("/api/system/reset", { confirm: "YES" });
+            const logLines = Array.isArray(res.logs) ? [...res.logs] : [];
+            logLines.push(
+              "",
+              "=== Docker reset complete ===",
+              `  Containers removed : ${res.containers_removed ?? 0}`,
+              `  Images removed     : ${res.images_removed ?? 0}`,
+              `  Volumes removed    : ${res.volumes_removed ?? 0}`,
+              `  Networks removed   : ${res.networks_removed ?? 0}`,
+              `  Build cache        : ${res.build_cache_pruned ? `pruned (${res.reclaimed_space || "0B"})` : "issues reported"}`,
+            );
+            if (res.controller_preserved) {
+              logLines.push(
+                "  Web controller     : preserved (running inside container)",
+              );
+            }
+            if (DOM.dockerResetSummary) {
+              DOM.dockerResetSummary.textContent =
+                res.summary || "Docker reset complete.";
+            }
+            if (DOM.dockerResetLog) {
+              DOM.dockerResetLog.textContent = logLines.join("\n");
+            }
+            showToast(
+              res.summary || "Docker reset complete.",
+              Array.isArray(res.warnings) && res.warnings.length > 0
+                ? "warning"
+                : "success",
+              6000,
+            );
+            await Promise.all([loadTelemetryData(), fetchAllData(false)]);
+          } catch (err) {
+            if (DOM.dockerResetSummary) {
+              DOM.dockerResetSummary.textContent = "Docker reset failed";
+            }
+            if (DOM.dockerResetLog) {
+              DOM.dockerResetLog.textContent = `[docker-reset] ERROR: ${err.message}`;
+            }
+            showToast(
+              `Full Docker reset failed: ${err.message}`,
+              "error",
+              6000,
+            );
+          } finally {
+            DOM.btnResetDocker.disabled = false;
+            DOM.btnResetDocker.textContent = "Reset All Docker";
+          }
+        },
+        "Wipe All Docker",
+        {
+          requireText: "YES",
+          inputLabel: "Type YES to confirm full Docker reset:",
+        },
+      );
+    });
+  }
+
   // ============================================================================
   // Emergency Stop All
   // ============================================================================
@@ -5513,7 +5941,7 @@
     DOM.btnStopAll.addEventListener("click", () => {
       showConfirm(
         "EMERGENCY STOP ALL LABS",
-        'Are you sure you want to stop ALL running CyberLab containers across the entire Docker engine? This executes "docker compose down" across all projects.',
+        'Stop every running CyberLab lab? This runs "docker compose down" in each running lab folder. Other Docker projects are not touched.',
         async () => {
           showToast(
             "Shutting down all active CyberLab containers...",
@@ -5661,9 +6089,17 @@
   function startAutoPolling() {
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollTimer = setInterval(() => {
-      fetchAllData(true);
+      if (!document.hidden) {
+        fetchAllData(true);
+      }
     }, 5000);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.hasLoadedOnce) {
+      fetchAllData(true);
+    }
+  });
 
   // ============================================================================
   // Public Addon Bridge (for modular addon_*.js scripts)
@@ -5701,7 +6137,7 @@
       if (!labName) return;
       if (!state.solvedLabs.has(labName)) {
         state.solvedLabs.add(labName);
-        saveSolvedLabs();
+        writeStorageJson(STORAGE_KEYS.SOLVED, Array.from(state.solvedLabs));
         updateSidebarCounts();
         renderHomeOverview();
         renderResultsOnly();

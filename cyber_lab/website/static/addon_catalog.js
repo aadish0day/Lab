@@ -11,8 +11,8 @@
   target:
     image: nginx:alpine
     ports:
-      - "8080:80"
-    restart: unless-stopped
+      - "\${LAB_BIND:-127.0.0.1}:8080:80"
+    restart: "no"
 `;
 
   const addonState = {
@@ -43,12 +43,23 @@
     return document.getElementById(id);
   }
 
-  function difficultyBadgeClass(diff) {
+  window.CyberLabDifficultyBadge = (diff) => difficultyBadgeHtml(diff);
+
+  function difficultyLevel(diff) {
     const d = String(diff || "").toLowerCase();
-    if (d === "beginner" || d === "easy") return "running-badge";
-    if (d === "intermediate" || d === "medium") return "warning-badge";
-    if (d === "advanced" || d === "hard") return "danger-badge";
-    return "accent-badge";
+    if (d === "beginner" || d === "easy") return 1;
+    if (d === "intermediate" || d === "medium") return 2;
+    if (d === "advanced" || d === "hard" || d === "expert") return 3;
+    return 0;
+  }
+
+  // Neutral chip with a 3-bar meter: difficulty must not borrow running/busy/danger colors.
+  function difficultyBadgeHtml(diff) {
+    const level = difficultyLevel(diff);
+    const bars = [1, 2, 3]
+      .map((i) => `<span class="difficulty-bar${i <= level ? " is-on" : ""}" style="height:${3 + i * 2}px"></span>`)
+      .join("");
+    return `<span class="difficulty-badge inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-semibold" title="Difficulty: ${escapeHtml(diff)}">${level ? `<span class="inline-flex items-end gap-[2px]" aria-hidden="true">${bars}</span>` : ""}${escapeHtml(diff)}</span>`;
   }
 
   // ============================================================================
@@ -108,7 +119,9 @@
           : entry && (entry.tag || entry.name || "");
       if (!tagName) continue;
       const count =
-        typeof entry === "object" && entry !== null && typeof entry.count === "number"
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof entry.count === "number"
           ? ` (${entry.count})`
           : "";
       opts.push(
@@ -191,7 +204,7 @@
       const pills = [];
       if (difficulty) {
         pills.push(
-          `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${difficultyBadgeClass(difficulty)}">${escapeHtml(difficulty)}</span>`,
+          difficultyBadgeHtml(difficulty),
         );
       }
       for (const tag of tags.slice(0, 3)) {
@@ -321,7 +334,9 @@
           .map((labName) => {
             const labObj = labsMap.get(labName);
             const isSolved = solvedSet.has(labName);
-            const isRunning = Boolean(labObj && labObj.status && labObj.status.running);
+            const isRunning = Boolean(
+              labObj && labObj.status && labObj.status.running,
+            );
             const cls = isSolved
               ? "running-badge"
               : isRunning
@@ -362,7 +377,7 @@
                     </h4>
                     ${
                       diff
-                        ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${difficultyBadgeClass(diff)}">${escapeHtml(diff)}</span>`
+                        ? difficultyBadgeHtml(diff)
                         : ""
                     }
                   </div>
@@ -486,7 +501,9 @@
         readme_md,
       });
       if (res && res.success === false) {
-        throw new Error(res.error || res.message || "Failed to save custom lab");
+        throw new Error(
+          res.error || res.message || "Failed to save custom lab",
+        );
       }
 
       closeCustomLabModal();
@@ -528,6 +545,8 @@
     if (navPaths) {
       navPaths.addEventListener("click", async () => {
         addonState.pathsViewOpen = true;
+        // Otherwise the last view's breadcrumb and filtered grid stay underneath.
+        bridge.selectQuickView("all");
         if (!addonState.loadedOnce) {
           await loadCatalogAddons();
         }

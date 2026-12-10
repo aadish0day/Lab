@@ -45,9 +45,9 @@
   --danger-border: rgba(239, 68, 68, 0.34);
   --danger-text: #fca5a5;
 
-  --header-bg: rgba(17, 20, 27, 0.92);
-  --toolbar-bg: rgba(17, 20, 27, 0.94);
-  --backdrop-bg: rgba(7, 9, 12, 0.78);
+  --header-bg: #11141b;
+  --toolbar-bg: #11141b;
+  --backdrop-bg: rgba(7, 9, 12, 0.84);
   --scrollbar-thumb: #2b3140;
   --scrollbar-thumb-hover: #3d465c;
   --selection-bg: rgba(229, 133, 43, 0.28);
@@ -95,9 +95,9 @@
   --danger-border: rgba(239, 68, 68, 0.34);
   --danger-text: #fca5a5;
 
-  --header-bg: rgba(13, 24, 30, 0.92);
-  --toolbar-bg: rgba(13, 24, 30, 0.94);
-  --backdrop-bg: rgba(5, 11, 14, 0.78);
+  --header-bg: #0d181e;
+  --toolbar-bg: #0d181e;
+  --backdrop-bg: rgba(5, 11, 14, 0.84);
   --scrollbar-thumb: #213845;
   --scrollbar-thumb-hover: #2e4e60;
   --selection-bg: rgba(20, 184, 166, 0.28);
@@ -142,9 +142,9 @@
   --danger-border: rgba(220, 38, 38, 0.28);
   --danger-text: #b91c1c;
 
-  --header-bg: rgba(244, 243, 238, 0.92);
-  --toolbar-bg: rgba(255, 255, 255, 0.94);
-  --backdrop-bg: rgba(20, 21, 24, 0.45);
+  --header-bg: #f4f3ee;
+  --toolbar-bg: #ffffff;
+  --backdrop-bg: rgba(20, 21, 24, 0.52);
   --scrollbar-thumb: #c8c5bc;
   --scrollbar-thumb-hover: #a8a499;
   --selection-bg: rgba(194, 94, 0, 0.18);
@@ -397,6 +397,50 @@ textarea:focus-visible,
   border: 1px solid var(--danger-border);
 }
 
+/* Difficulty: neutral chip + 3-step meter, never a state color */
+.difficulty-badge {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.difficulty-bar {
+  width: 3px;
+  border-radius: 1px;
+  background-color: var(--border-strong);
+}
+
+.difficulty-bar.is-on {
+  background-color: var(--text-secondary);
+}
+
+/* Domain card icon chip: neutral at rest, accent on card hover */
+.domain-icon {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.domain-bento-card:hover .domain-icon {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+/* Horizontal scroll rows on narrow screens (quick launch, filter chips) */
+.scroll-row {
+  scrollbar-width: none;
+}
+
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-row > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .theme-input {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
@@ -510,13 +554,11 @@ textarea:focus-visible,
 
 .cyber-header {
   background: var(--header-bg);
-  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .cyber-toolbar {
   background: var(--toolbar-bg);
-  backdrop-filter: blur(10px);
   border: 1px solid var(--border-hairline);
   padding: 0.875rem;
 }
@@ -570,6 +612,7 @@ textarea:focus-visible,
   background-color: var(--bg-card);
   border: 1px solid var(--border-hairline);
   border-radius: 14px;
+  contain: layout style;
   transition:
     border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -599,6 +642,7 @@ textarea:focus-visible,
   background-color: var(--bg-card);
   border: 1px solid var(--border-hairline);
   border-radius: 14px;
+  contain: layout style;
   transition:
     border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -611,7 +655,10 @@ textarea:focus-visible,
 
 .task-drawer-surface {
   background: var(--toolbar-bg);
-  backdrop-filter: blur(12px);
+}
+
+#taskLogOutput {
+  overflow-anchor: none;
 }
 
 /* ==========================================================================
@@ -678,7 +725,6 @@ textarea:focus-visible,
 /* Modal & Drawer Overlays */
 .modal-backdrop {
   background: var(--backdrop-bg);
-  backdrop-filter: blur(6px);
   padding: 1rem;
 }
 

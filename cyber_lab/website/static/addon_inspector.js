@@ -119,7 +119,8 @@
   function getLabRecord(labName) {
     if (!labName) return null;
     const b = bridge();
-    const list = b && b.state && Array.isArray(b.state.allLabs) ? b.state.allLabs : [];
+    const list =
+      b && b.state && Array.isArray(b.state.allLabs) ? b.state.allLabs : [];
     const found = list.find((l) => l.name === labName);
     if (found) return found;
     if (state.currentLab && state.currentLab.name === labName) {
@@ -143,7 +144,11 @@
     }
   }
 
-  async function runCommandInLabShell(labName, commandText, containerName = null) {
+  async function runCommandInLabShell(
+    labName,
+    commandText,
+    containerName = null,
+  ) {
     const cmd = String(commandText || "").replace(/\r?\n$/, "");
     if (!cmd.trim()) return;
 
@@ -166,10 +171,17 @@
     const payload = cmd + "\n";
     const modal = el("terminalModal");
     const isModalOpen = modal && !modal.classList.contains("hidden");
-    const currentWs = typeof b.getTerminalWs === "function" ? b.getTerminalWs() : null;
+    const currentWs =
+      typeof b.getTerminalWs === "function" ? b.getTerminalWs() : null;
     const sameActiveLab = b.state && b.state.termActiveLab === labName;
 
-    if (isModalOpen && sameActiveLab && !containerName && currentWs && currentWs.readyState === WebSocket.OPEN) {
+    if (
+      isModalOpen &&
+      sameActiveLab &&
+      !containerName &&
+      currentWs &&
+      currentWs.readyState === WebSocket.OPEN
+    ) {
       b.sendTerminalInput(payload);
       const term = typeof b.getTerminal === "function" ? b.getTerminal() : null;
       if (term && typeof term.focus === "function") term.focus();
@@ -185,11 +197,13 @@
     // Wait for the WebSocket to reach OPEN state before injecting command
     const deadline = Date.now() + 6000;
     const pollSend = () => {
-      const ws = typeof b.getTerminalWs === "function" ? b.getTerminalWs() : null;
+      const ws =
+        typeof b.getTerminalWs === "function" ? b.getTerminalWs() : null;
       if (ws && ws.readyState === WebSocket.OPEN) {
         setTimeout(() => {
           b.sendTerminalInput(payload);
-          const term = typeof b.getTerminal === "function" ? b.getTerminal() : null;
+          const term =
+            typeof b.getTerminal === "function" ? b.getTerminal() : null;
           if (term && typeof term.focus === "function") term.focus();
         }, 250);
         return;
@@ -198,7 +212,11 @@
         setTimeout(pollSend, 100);
       } else {
         copyToClipboard(cmd);
-        toast("Shell took too long to connect; command copied to clipboard.", "warning", 3500);
+        toast(
+          "Shell took too long to connect; command copied to clipboard.",
+          "warning",
+          3500,
+        );
       }
     };
     setTimeout(pollSend, 120);
@@ -229,13 +247,10 @@
 
     const parts = [];
     if (difficulty) {
-      const low = difficulty.toLowerCase();
-      let cls = "accent-badge";
-      if (low === "beginner") cls = "running-badge";
-      else if (low === "intermediate") cls = "warning-badge";
-      else if (low === "advanced") cls = "danger-badge";
       parts.push(
-        `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${cls}">${esc(difficulty)}</span>`,
+        window.CyberLabDifficultyBadge
+          ? window.CyberLabDifficultyBadge(difficulty)
+          : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md difficulty-badge">${esc(difficulty)}</span>`,
       );
     }
 
@@ -262,7 +277,10 @@
     if (!container) return;
     const pres = container.querySelectorAll("pre");
     pres.forEach((pre) => {
-      if (pre.dataset.cyberlabEnhanced === "1" || pre.closest(".code-copy-wrap")) {
+      if (
+        pre.dataset.cyberlabEnhanced === "1" ||
+        pre.closest(".code-copy-wrap")
+      ) {
         return;
       }
       const codeEl = pre.querySelector("code");
@@ -316,7 +334,8 @@
         const targetLab =
           container.id === "termReadmePane"
             ? b && b.state && b.state.termActiveLab
-            : getActiveInspectorLabName() || (b && b.state && b.state.termActiveLab);
+            : getActiveInspectorLabName() ||
+              (b && b.state && b.state.termActiveLab);
         await runCommandInLabShell(targetLab, rawText);
       });
 
@@ -358,8 +377,7 @@
           typeof item === "object"
             ? item.filename || item.rel_path || "poc"
             : String(item);
-        const rel =
-          typeof item === "object" ? item.rel_path || fname : fname;
+        const rel = typeof item === "object" ? item.rel_path || fname : fname;
         const size =
           typeof item === "object" && item.size_bytes !== undefined
             ? formatBytesCompact(item.size_bytes)
@@ -403,7 +421,10 @@
         const previewCode = el("inspectorPocPreviewCode");
         if (!previewWrap || !previewCode) return;
 
-        if (state.activePocView === fname && !previewWrap.classList.contains("hidden")) {
+        if (
+          state.activePocView === fname &&
+          !previewWrap.classList.contains("hidden")
+        ) {
           previewWrap.classList.add("hidden");
           state.activePocView = null;
           return;
@@ -472,7 +493,10 @@
         const code = el("inspectorPocPreviewCode");
         if (code) {
           const ok = await copyToClipboard(code.textContent || "");
-          toast(ok ? "PoC copied to clipboard!" : "Copy failed.", ok ? "success" : "error");
+          toast(
+            ok ? "PoC copied to clipboard!" : "Copy failed.",
+            ok ? "success" : "error",
+          );
         }
         return;
       }
@@ -587,7 +611,8 @@
       );
 
       const code = Number(res && res.status_code) || 0;
-      const elapsed = res && res.elapsed_ms !== undefined ? `${res.elapsed_ms} ms` : "--";
+      const elapsed =
+        res && res.elapsed_ms !== undefined ? `${res.elapsed_ms} ms` : "--";
 
       if (metaEl) {
         if (!res || !res.success || code === 0) {
@@ -615,7 +640,9 @@
         const headerLines = Object.entries(respHeaders)
           .map(([k, v]) => `${k}: ${v}`)
           .join("\n");
-        const respBody = (res && res.body) || (res && res.error ? `Request failed: ${res.error}` : "");
+        const respBody =
+          (res && res.body) ||
+          (res && res.error ? `Request failed: ${res.error}` : "");
         outEl.textContent = headerLines
           ? `${headerLines}\n\n${respBody}`
           : respBody || "(empty response body)";
@@ -747,7 +774,8 @@
             fileOut.textContent = `Error reading ${targetPath}: ${fileRes.error || "failed"}`;
             return;
           }
-          const truncNote = fileRes && fileRes.truncated ? " [truncated at 32KB]" : "";
+          const truncNote =
+            fileRes && fileRes.truncated ? " [truncated at 32KB]" : "";
           const content = (fileRes && fileRes.content) || "";
           fileOut.textContent = `=== ${targetPath}${truncNote} ===\n${content || "(empty file)"}`;
         } catch (err) {
@@ -849,11 +877,18 @@
       return;
     }
 
-    const rowCount = Math.max(ports.length || 1, containers.length || 1, hasTools ? tools.length : 1);
+    const rowCount = Math.max(
+      ports.length || 1,
+      containers.length || 1,
+      hasTools ? tools.length : 1,
+    );
     const nodeH = 44;
     const gapY = 14;
     const topPad = 34;
-    const height = Math.max(110, topPad + rowCount * nodeH + Math.max(0, rowCount - 1) * gapY + 18);
+    const height = Math.max(
+      110,
+      topPad + rowCount * nodeH + Math.max(0, rowCount - 1) * gapY + 18,
+    );
     const width = 620;
 
     const portX = 16;
@@ -889,18 +924,28 @@
     }));
 
     // Port nodes + edges to containers
-    const portList = ports.length > 0 ? ports : [{ hostPort: "internal", containerPort: "", service: "" }];
+    const portList =
+      ports.length > 0
+        ? ports
+        : [{ hostPort: "internal", containerPort: "", service: "" }];
     portList.forEach((p, idx) => {
       const y = centerY(idx, portList.length);
       const yMid = y + nodeH / 2;
-      const label = p.hostPort === "internal" ? "Internal Only" : `:${p.hostPort}`;
-      const sub = p.containerPort ? `-> :${p.containerPort}` : p.hostPort === "internal" ? "No host port" : "Published";
+      const label =
+        p.hostPort === "internal" ? "Internal Only" : `:${p.hostPort}`;
+      const sub = p.containerPort
+        ? `-> :${p.containerPort}`
+        : p.hostPort === "internal"
+          ? "No host port"
+          : "Published";
 
       // Edge to matching container or first container
       if (containerCenters.length > 0) {
         let targetIdx = 0;
         if (p.service) {
-          const foundIdx = containers.findIndex((c) => c.name.includes(p.service) || c.service === p.service);
+          const foundIdx = containers.findIndex(
+            (c) => c.name.includes(p.service) || c.service === p.service,
+          );
           if (foundIdx >= 0) targetIdx = foundIdx;
         } else if (portList.length === containers.length) {
           targetIdx = idx;
@@ -925,7 +970,10 @@
     // Container nodes (clickable to open shell!)
     containers.forEach((c, idx) => {
       const y = centerY(idx, containers.length);
-      const shortName = c.name.length > (hasTools ? 22 : 36) ? c.name.slice(0, hasTools ? 21 : 35) + "…" : c.name;
+      const shortName =
+        c.name.length > (hasTools ? 22 : 36)
+          ? c.name.slice(0, hasTools ? 21 : 35) + "…"
+          : c.name;
       const ipText = c.ip ? c.ip : c.network || "running";
 
       svgParts.push(
@@ -945,7 +993,8 @@
       tools.forEach((t, idx) => {
         const y = centerY(idx, tools.length);
         const yMid = y + nodeH / 2;
-        const shortTool = t.name.length > 15 ? t.name.slice(0, 14) + "…" : t.name;
+        const shortTool =
+          t.name.length > 15 ? t.name.slice(0, 14) + "…" : t.name;
 
         containerCenters.forEach((cc) => {
           const cx1 = cc.xRight + (toolX - cc.xRight) * 0.5;
@@ -1037,7 +1086,8 @@
     if (input) input.value = "";
     if (statusEl) {
       const b = bridge();
-      const solved = b && b.state && b.state.solvedLabs && b.state.solvedLabs.has(labName);
+      const solved =
+        b && b.state && b.state.solvedLabs && b.state.solvedLabs.has(labName);
       if (solved) {
         statusEl.className = "text-[11px] font-medium text-theme-running";
         statusEl.textContent = "Solved — flag verified or marked complete.";
@@ -1081,14 +1131,17 @@
         if (b && typeof b.markLabSolved === "function") {
           b.markLabSolved(labName);
         }
-        const msg = res.message || `Flag verified! '${labName}' marked as solved.`;
+        const msg =
+          res.message || `Flag verified! '${labName}' marked as solved.`;
         if (statusEl) {
           statusEl.className = "text-[11px] font-semibold text-theme-running";
           statusEl.textContent = msg;
         }
         toast(msg, "success", 3500);
       } else {
-        const msg = (res && res.message) || "Invalid flag. Check your target output and try again.";
+        const msg =
+          (res && res.message) ||
+          "Invalid flag. Check your target output and try again.";
         if (statusEl) {
           statusEl.className = "text-[11px] text-theme-danger";
           statusEl.textContent = msg;
@@ -1113,7 +1166,8 @@
 
     const labName = detail && detail.lab;
     const action = (detail && detail.action) || "task";
-    const exitCode = detail && detail.exitCode !== undefined ? detail.exitCode : "?";
+    const exitCode =
+      detail && detail.exitCode !== undefined ? detail.exitCode : "?";
 
     if (!labName) return;
 
@@ -1135,7 +1189,8 @@
       const issueBadges = issues
         .map((iss) => {
           const cname = iss.container || iss.service || iss.name || "container";
-          const code = iss.exit_code !== undefined ? iss.exit_code : iss.ExitCode;
+          const code =
+            iss.exit_code !== undefined ? iss.exit_code : iss.ExitCode;
           const oom = Boolean(iss.oom_killed || iss.OOMKilled);
           const status = iss.status || iss.Status || "";
           const errMsg = iss.error || iss.Error || "";
@@ -1204,9 +1259,12 @@
       );
       if (getActiveInspectorLabName() !== labName || !headroomEl) return;
 
-      const memFree = res && res.mem_free_mb !== undefined ? `${res.mem_free_mb} MB` : "--";
-      const memTotal = res && res.mem_total_mb !== undefined ? `${res.mem_total_mb} MB` : "--";
-      const diskFree = res && res.disk_free_gb !== undefined ? `${res.disk_free_gb} GB` : "--";
+      const memFree =
+        res && res.mem_free_mb !== undefined ? `${res.mem_free_mb} MB` : "--";
+      const memTotal =
+        res && res.mem_total_mb !== undefined ? `${res.mem_total_mb} MB` : "--";
+      const diskFree =
+        res && res.disk_free_gb !== undefined ? `${res.disk_free_gb} GB` : "--";
       const warnings = Array.isArray(res && res.warnings) ? res.warnings : [];
 
       const warnHtml = warnings
@@ -1262,7 +1320,11 @@
       if (res && res.success === false) {
         toast(res.error || "Failed to apply memory limit.", "error", 4000);
       } else {
-        toast(`Applied ${memMb} MB memory cap to '${labName}'.`, "success", 3000);
+        toast(
+          `Applied ${memMb} MB memory cap to '${labName}'.`,
+          "success",
+          3000,
+        );
       }
     } catch (err) {
       toast(`Memory limit failed: ${err.message}`, "error", 4000);

@@ -29,6 +29,7 @@ warnings.filterwarnings("ignore")
 # Auto-re-exec into local virtualenv if dependencies like fastapi are missing in current python
 try:
     import fastapi
+    import httpx
 except ImportError:
     venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "bin", "python")
     if os.path.isfile(venv_py) and sys.executable != venv_py:
@@ -351,7 +352,7 @@ class TestFastAPIEndpoints(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client = TestClient(app, base_url="http://localhost")
 
     def test_get_categories_endpoint(self):
         """Test GET /api/categories returns 200 and all 10 categories."""
@@ -578,7 +579,7 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
 
     def test_websocket_terminal_route_accepts_container_query(self):
         """WebSocket terminal route supports container query param without crashing."""
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://localhost")
         # Test via WebSocket - lab 'juice-shop' is likely not running in test env,
         # so we expect the connection to close cleanly (not an application error).
         # We use with_connect=False to verify route routing is correct.
@@ -601,7 +602,7 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client = TestClient(app, base_url="http://localhost")
 
     def test_catalog_images_and_walkthrough_extraction(self):
         lab = catalog.get_lab("airflow-cookie-bypass")
@@ -665,6 +666,105 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
             parsed["summary"],
             "Removed 2 build cache objects · Reclaimed: 2.534MB",
         )
+
+    def test_system_reset_endpoint_validation_and_execution(self):
+        import asyncio
+        from unittest.mock import AsyncMock, patch
+        from backend.docker_manager import docker_manager
+
+        # Rejects missing or wrong confirmation string
+        res_empty = self.client.post("/api/system/reset", json={"confirm": ""})
+        self.assertEqual(res_empty.status_code, 400)
+        res_no = self.client.post("/api/system/reset", json={"confirm": "yes"})
+        self.assertEqual(res_no.status_code, 400)
+
+        # Delegates when confirm == "YES"
+        mock_result = {
+            "success": True,
+            "containers_removed": 2,
+            "images_removed": 3,
+            "volumes_removed": 1,
+            "networks_removed": 1,
+            "build_cache_pruned": True,
+            "reclaimed_space": "12MB",
+            "controller_preserved": False,
+            "logs": ["[docker-reset] Docker reset complete."],
+            "warnings": [],
+            "summary": "Reset complete",
+        }
+        with patch.object(
+            docker_manager, "reset_docker_environment", new=AsyncMock(return_value=mock_result)
+        ) as mock_reset:
+            res_ok = self.client.post("/api/system/reset", json={"confirm": "YES"})
+            self.assertEqual(res_ok.status_code, 200)
+            data = res_ok.json()
+            self.assertTrue(data["success"])
+            self.assertEqual(data["containers_removed"], 2)
+            self.assertEqual(data["images_removed"], 3)
+            self.assertEqual(data["volumes_removed"], 1)
+            self.assertEqual(data["networks_removed"], 1)
+            mock_reset.assert_awaited_once()
+
+        # Verify reset_docker_environment logic preserves controller container/image/network
+        commands_seen = []
+
+        async def fake_run(cmd, cwd=None, timeout=120):
+            commands_seen.append(cmd)
+            if cmd == ["docker", "info"]:
+                return (0, "ok", "")
+            if cmd[:3] == ["docker", "ps", "-aq"]:
+                return (0, "ctrl1234567890ab\nlab1111111111111\n", "")
+            if cmd[:3] == ["docker", "images", "-q"]:
+                return (0, "sha256:ctrlimg\nsha256:labimg1\nsha256:labimg1\n", "")
+            if cmd[:3] == ["docker", "volume", "ls"]:
+                return (0, "ctrl_vol\nlab_vol\n", "")
+            if cmd[:3] == ["docker", "network", "ls"]:
+                return (0, "netctrl\twebsite_default\nnetlab\tlab_net\n", "")
+            if cmd[:3] == ["docker", "builder", "prune"]:
+                return (0, "Total reclaimed space: 42MB\n", "")
+            return (0, "", "")
+
+        guard = {
+            "container_ids": {"ctrl1234567890ab", "ctrl12345678"},
+            "image_ids": {"sha256:ctrlimg"},
+            "network_ids": {"netctrl"},
+            "network_names": {"website_default"},
+            "volume_names": {"ctrl_vol"},
+            "is_containerized": True,
+        }
+        sample_lab = next(iter(catalog.labs.values()))
+        running_map = {os.path.normpath(sample_lab["abs_path"]): [{"ID": "lab1111111111111"}]}
+
+        with (
+            patch.object(docker_manager, "run_command", side_effect=fake_run),
+            patch.object(docker_manager, "_get_controller_runtime_ids", new=AsyncMock(return_value=guard)),
+            patch.object(docker_manager, "get_all_running_containers", new=AsyncMock(return_value=running_map)),
+        ):
+            out = asyncio.run(docker_manager.reset_docker_environment())
+
+        self.assertTrue(out["success"])
+        self.assertTrue(out["controller_preserved"])
+        self.assertEqual(out["containers_removed"], 1)
+        self.assertEqual(out["images_removed"], 1)
+        self.assertEqual(out["volumes_removed"], 1)
+        self.assertEqual(out["networks_removed"], 1)
+        self.assertEqual(out["reclaimed_space"], "42MB")
+        self.assertIn(["docker", "compose", "down", "-v", "--remove-orphans"], commands_seen)
+        self.assertIn(["docker", "rm", "-f", "lab1111111111111"], commands_seen)
+        self.assertIn(["docker", "rmi", "-f", "sha256:labimg1"], commands_seen)
+        self.assertIn(["docker", "image", "prune", "-af"], commands_seen)
+        self.assertIn(["docker", "volume", "rm", "lab_vol"], commands_seen)
+        self.assertIn(["docker", "network", "rm", "netlab"], commands_seen)
+        self.assertIn(["docker", "builder", "prune", "-af"], commands_seen)
+
+        # Verify daemon offline preflight failure returns 400 via API
+        async def fail_info(cmd, cwd=None, timeout=120):
+            return (1, "", "Cannot connect to the Docker daemon")
+
+        with patch.object(docker_manager, "run_command", side_effect=fail_info):
+            res_fail = self.client.post("/api/system/reset", json={"confirm": "YES"})
+            self.assertEqual(res_fail.status_code, 400)
+            self.assertIn("Docker daemon", res_fail.json()["detail"])
 
 
 if __name__ == "__main__":

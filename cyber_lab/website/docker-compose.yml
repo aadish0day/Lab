@@ -3,8 +3,13 @@ services:
     build: .
     container_name: cyberlab-web-controller
     restart: unless-stopped
+    # Default docker0 bridge so the OAST bridge IP labs call back to is 172.17.0.1.
+    network_mode: bridge
     ports:
-      - "8800:8800"
+      # This UI holds the Docker socket (= root on the host): never publish it on the LAN.
+      # Remote access: ssh -L 8800:127.0.0.1:8800 <vm>
+      - "127.0.0.1:8800:8800"
+      - "172.17.0.1:8800:8800" # lab containers -> OAST catcher
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PWD}/..:${PWD}/..
@@ -12,3 +17,4 @@ services:
       - CYBERLAB_ROOT=${PWD}/..
       - HOST=0.0.0.0
       - PORT=8800
+      - LAB_BIND=${LAB_BIND:-127.0.0.1}

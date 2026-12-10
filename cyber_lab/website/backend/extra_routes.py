@@ -5,14 +5,14 @@ OAST Callback Catcher, HTTP Micro-Repeater, PoC Reader, Forensics,
 Guardrails, Learning Paths, Tags, and Custom Lab APIs.
 """
 
-from collections import deque
-from datetime import datetime, timezone
 import os
 import secrets
-import struct
 import socket
+import struct
 import threading
 import time
+from collections import deque
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -96,7 +96,7 @@ def _get_default_gateway_ip() -> str | None:
 async def create_oast_token(req: OastTokenRequest | None = Body(default=None)):
     label = (req.label if req else "").strip()[:120]
     token = secrets.token_hex(8)
-    created_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    created_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     with _OAST_LOCK:
         _oast_tokens[token] = {"created_at": created_at, "label": label}
     bridge_ip = _get_default_gateway_ip() or "host.docker.internal"
@@ -136,7 +136,7 @@ async def capture_oast_callback(request: Request, token: str, subpath: str = "")
     event = {
         "id": event_id,
         "token": token,
-        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "method": request.method,
         "path": request.url.path,
         "query": request.url.query,
@@ -182,11 +182,15 @@ async def http_probe_lab(name: str, req: HttpProbeRequest):
         )
     clean_path = raw_path if raw_path.startswith("/") else f"/{raw_path}"
 
-    target_host = "127.0.0.1"
+    target_host, target_port, joined_net = "127.0.0.1", req.port, None
     if os.path.exists("/.dockerenv"):
-        target_host = _get_default_gateway_ip() or "127.0.0.1"
+        # Labs publish on the host's 127.0.0.1, which a container cannot reach:
+        # join the lab's network briefly and talk to its container directly.
+        target = await _container_probe_target(name, req.port)
+        if target:
+            target_host, target_port, joined_net = target
 
-    url = f"http://{target_host}:{req.port}{clean_path}"
+    url = f"http://{target_host}:{target_port}{clean_path}"
     start_ts = time.perf_counter()
 
     try:
@@ -223,6 +227,34 @@ async def http_probe_lab(name: str, req: HttpProbeRequest):
             "headers": {},
             "body": "",
         }
+    finally:
+        if joined_net:
+            # Stay attached and `docker compose down` cannot remove the lab network.
+            await docker_manager.run_command(
+                ["docker", "network", "disconnect", joined_net, socket.gethostname()], timeout=10
+            )
+
+
+async def _container_probe_target(name: str, host_port: int) -> tuple[str, int, str] | None:
+    """(container_ip, container_port, network) for the lab container publishing host_port."""
+    info = await docker_manager.inspect_lab_containers(name)
+    containers = info.get("containers") or []
+    match = next((c for c in containers if host_port in c.get("ports", {})), None)
+    container = match or (containers[0] if containers else None)
+    if not container:
+        return None
+    nets = [n for n in container["networks"] if n["name"] not in ("host", "none", "bridge") and n["ip"]]
+    if not nets:
+        return None
+    net = nets[0]
+    # ponytail: concurrent probes on one lab share the attach; the first to finish detaches.
+    code, out, err = await docker_manager.run_command(
+        ["docker", "network", "connect", net["name"], socket.gethostname()], timeout=10
+    )
+    if code != 0 and "already exists" not in (out + err).lower():
+        return None
+    port = container["ports"].get(host_port, host_port) if match else host_port
+    return net["ip"], port, net["name"]
 
 
 # ------------------------------------------------------------------------------
@@ -306,9 +338,7 @@ async def verify_lab_flag(name: str, req: VerifyFlagRequest):
 async def set_lab_memory_limit(name: str, req: MemoryLimitRequest):
     _require_lab(name)
     if req.mem_mb < 64:
-        raise HTTPException(
-            status_code=400, detail="mem_mb must be at least 64 MB."
-        )
+        raise HTTPException(status_code=400, detail="mem_mb must be at least 64 MB.")
     return await docker_manager.apply_memory_limit(name, req.mem_mb)
 
 
