@@ -213,11 +213,14 @@ def extract_poc_files(abs_path: str) -> list[dict[str, Any]]:
 
     matches: list[tuple[int, str, dict[str, Any]]] = []
     skip_dirs = {".git", "__pycache__", "node_modules", ".venv", "venv"}
-    try:
-        with open(os.path.join(abs_path, "docker-compose.yml"), encoding="utf-8", errors="replace") as f:
-            compose_text = f.read()
-    except OSError:
-        compose_text = ""
+    compose_text = ""
+    for cname in ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"):
+        try:
+            with open(os.path.join(abs_path, cname), encoding="utf-8", errors="replace") as f:
+                compose_text = f.read()
+            break
+        except OSError:
+            continue
 
     try:
         base_depth = abs_path.rstrip(os.sep).count(os.sep)
