@@ -888,6 +888,57 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `skf-auth-bypass-timing` | `Port 8858` | OWASP-SKF Timing Attack Side-Channel Auth Bypass |
 | `skf-clickjacking-x-frame` | `Port 8859` | OWASP-SKF X-Frame-Options Header Clickjacking Target |
 
+### Community Labs (imported)
+
+| Shortcut | Ports | Description |
+|---|---|---|
+| `dv-woocommerce` | `Ports 10000, 10001` | Damn Vulnerable WooCommerce Plugins (WordPress) |
+| `vulnerable-node` | `Port 10002` | Vulnerable Node.js App (Postgres + Mongo) |
+| `dsvw` | `Port 65412` | Damn Small Vulnerable Web (DSVW) |
+| `nodegoat` | `Port 10003` | OWASP NodeGoat (Node.js Top 10) |
+| `dvja` | `Port 10004` | Damn Vulnerable Java Application (DVJA) |
+| `iwa-java` | `Ports 10007, 10005, 10006` | Insecure Web App - Java (IWA-Java) |
+| `yooz-webapp` | `Ports 10009, 10008` | Yooz Vulnerable Web App |
+| `lazyweb` | `Ports 10011, 10010` | LazyWeb Vulnerable Web App |
+| `oopssec-store` | `Port 10012` | OopsSec Store (38 Web/API/AI Challenges) |
+| `vulnerable-nginx` | `Port 10013` | Vulnerable Nginx Misconfigurations |
+| `dvwp` | `Ports 31338, 10014` | Damn Vulnerable WordPress (DVWP) |
+| `capital` | `Ports 10015, 4100, 10016` | c{api}tal Vulnerable API (OWASP API Top 10) |
+| `vapi` | `Ports 10018, 8001, 10017` | vAPI Vulnerable Adversely Programmed Interface |
+| `restaurant-api` | `Port 10019` | Damn Vulnerable RESTaurant API Game |
+| `grpc-goat` | `Ports 10020, 8002, 8003, 8004, 8005, 8007, 8008, 8009` | gRPC Goat (gRPC API Security) |
+| `lfi-labs` | `Port 10021` | LFI Labs (Local File Inclusion) |
+| `lfi-to-rce` | `Port 9005` | LFI to RCE Scenario |
+| `file-upload-scenarios` | `Port 10022` | File Upload Vulnerability Scenarios |
+| `commix-testbed` | `Ports 8088, 10024, 10023` | Commix Command Injection Testbed |
+| `xss-challenges` | `Port 10025` | XSS Vulnerability Challenges |
+| `sqlite-lab` | `Port 10026` | SQLite Injection Lab |
+| `sqli-training-app` | `Ports 10028, 10027` | SQL Injection Training App |
+| `startrek-payroll` | `Port 10029` | Star Trek Payroll (SQLi) |
+| `fbps-403-bypass` | `Port 10030` | 401/403 Bypass via Reverse Proxy (FBpsLab) |
+| `fastjson-jsontype-rce` | `Port 10031` | Fastjson JSONType RCE |
+| `phpserialize-labs` | `Port 10032` | PHP Unserialize Labs |
+| `dev101x-prolab` | `Port 10033` | Dev101x Pro Lab (Foothold, Pivot, Root) |
+| `dvap` | `Port 10034` | Damn Vulnerable AI Platform (DVAP) |
+| `llmforge` | `Ports 10037, 10036, 10038, 10035, 11434` | LLMForge (OWASP VulnerableApp AI Module) |
+| `dv-mcp-server` | `Ports 10039, 10040, 10041, 10042, 10043, 10044, 10045, 10046, 10047, 10048, 10049, 10050, 10051, 10052, 10053, 10054` | Damn Vulnerable MCP Server |
+| `agents-authz-lab` | `Ports 10056, 10057, 10058, 10055` | Who Let The Agents Act (AI Agent AuthZ) |
+| `givewp-cve-2026-82222` | `Port 10059` | GiveWP RCE (CVE-2026-82222) |
+| `libheif-cve-2026-84383` | `No exposed ports` | libheif (CVE-2026-84383) |
+| `wp2shell` | `Port 10060` | WordPress wp2shell Lab |
+| `php2shell-cve-2026-109618` | `Ports 8898, 8899` | PHP php2shell UAF (CVE-2026-109618/109619) |
+| `cve-2026-87902` | `Port 10061` | CVE-2026-87902 Lab |
+| `react-rsc-cve-2026-126187` | `Port 3100` | React Server Components RCE (CVE-2026-126187) |
+| `aftermath-ir` | `Ports 10062, 10063, 5601, 10064, 10065` | AFTERMATH Incident Response SIEM Lab |
+| `threat-hunting-elk` | `Ports 10066, 10067, 5044` | Threat Hunting ELK Lab |
+| `detection-eng-soc` | `Ports 10077, 10079, 10072, 10073, 10081, 10078, 10069, 10068, 9101, 9102, 10070, 514, 10071, 6000, 6001, 6002, 6003, 6004, 10074, 10075, 10076, 10080` | Enterprise Detection Engineering SOC Lab |
+| `splunk-multicloud` | `Ports 10085, 10082, 10083, 10084` | Splunk Multi-Cloud Threat Analysis |
+| `splunk-llm-siemulator` | `Ports 10089, 4001, 11435, 3456, 10090, 15500, 10086, 10087, 10088, 9997, 5514` | Splunk MCP/LLM SIEMulator (MITRE ATLAS) |
+| `vwa-wazuh` | `Ports 10094, 10093, 10092, 1514, 1515, 10091, 55000` | Vulnerable Web App + Wazuh Detection |
+| `stratocyberlab` | `Ports 10097, 10098, 10095, 10096` | StratoCyberLab Cyber Range |
+| `bsidessf-ctf-2017` | `Ports 10104, 9007, 10105, 10100, 10101, 10106, 9004, 10107, 9006, 10103, 10108, 10109, 10102, 10099` | BSidesSF CTF 2017 Challenges |
+| `hackthespace` | `Port 10110` | Hack the Space CTF Game |
+
 ## Rules for Next Session
 
 1. **Verify YouTube Links**: Every README in the project contains working, oEmbed-verified YouTube walkthroughs. If adding new labs, ensure the video links return `HTTP 200` via `https://www.youtube.com/oembed?url=...`.

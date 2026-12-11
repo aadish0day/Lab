@@ -11,7 +11,7 @@ This repository is organized into three clean divisions:
 ## Quick Management via CLI (`./lab`)
 
 ```bash
-./lab list # List all 800 available labs, tools, and shortcuts (805 entries)
+./lab list # List all available labs, tools, and shortcuts (847 entries)
 ./lab start <shortcut> # Start a specific lab/tool container
 ./lab shell <shortcut> # Open interactive shell in container
 ./lab stop <shortcut> # Stop container
@@ -120,6 +120,76 @@ Attacking from another VM? Bind to its host-only interface instead: `LAB_BIND=19
 - **OpenPLC v3 SCADA & Modbus TCP** ([`10_iot_firmware_hardware_hacking/openplc_scada_modbus`](Real_World_Industry_Labs/10_iot_firmware_hardware_hacking/openplc_scada_modbus)): Industrial control systems, holding register tampering, coil forcing, and web HMI code injection RCE. Shortcut: `./lab start openplc-modbus` | **Ports**: `502`, `8123`.
 - **Vulnerable MQTT Broker & Telemetry Gateway** ([`10_iot_firmware_hardware_hacking/vulnerable_mqtt_broker`](Real_World_Industry_Labs/10_iot_firmware_hardware_hacking/vulnerable_mqtt_broker)): Insecure anonymous MQTT broker, wildcard topic eavesdropping (`#`), and actuator command injection. Shortcut: `./lab start iot-mqtt` | **Ports**: `1883`, `9001`.
 - **GoAhead Embedded Web Server LD_PRELOAD RCE** ([`10_iot_firmware_hardware_hacking/goahead_cve_2017_17562`](Real_World_Industry_Labs/10_iot_firmware_hardware_hacking/goahead_cve_2017_17562)): IoT webserver CGI parameter injection leading to dynamic linker hijacking (CVE-2017-17562). Shortcut: `./lab start goahead-rce` | **Port**: `8149`.
+
+---
+
+## Community Labs (imported from GitHub, hardened)
+
+Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_BIND:-127.0.0.1}`, clashing host ports were moved to 10000+, and nothing auto-restarts.
+
+### Web & API (`Classes/02_web_penetration_tester/`)
+
+- **Damn Vulnerable WooCommerce Plugins (WordPress)** ([`dv_woocommerce_plugins`](Classes/02_web_penetration_tester/12_cms_security/dv_woocommerce_plugins)): Shortcut: `./lab start dv-woocommerce` | **Ports 10000, 10001**.
+- **Vulnerable Node.js App (Postgres + Mongo)** ([`vulnerable_node`](Classes/02_web_penetration_tester/06_owasp_top_10/vulnerable_node)): Shortcut: `./lab start vulnerable-node` | **Port 10002**.
+- **Damn Small Vulnerable Web (DSVW)** ([`dsvw`](Classes/02_web_penetration_tester/06_owasp_top_10/dsvw)): Shortcut: `./lab start dsvw` | **Port 65412**.
+- **OWASP NodeGoat (Node.js Top 10)** ([`nodegoat`](Classes/02_web_penetration_tester/06_owasp_top_10/nodegoat)): Shortcut: `./lab start nodegoat` | **Port 10003**.
+- **Damn Vulnerable Java Application (DVJA)** ([`dvja`](Classes/02_web_penetration_tester/06_owasp_top_10/dvja)): Shortcut: `./lab start dvja` | **Port 10004**.
+- **Insecure Web App - Java (IWA-Java)** ([`iwa_java`](Classes/02_web_penetration_tester/06_owasp_top_10/iwa_java)): Shortcut: `./lab start iwa-java` | **Ports 10007, 10005, 10006**. ⚠ mounts the Docker socket.
+- **Yooz Vulnerable Web App** ([`yooz_vulnerable_webapp`](Classes/02_web_penetration_tester/06_owasp_top_10/yooz_vulnerable_webapp)): Shortcut: `./lab start yooz-webapp` | **Ports 10009, 10008**.
+- **LazyWeb Vulnerable Web App** ([`lazyweb`](Classes/02_web_penetration_tester/06_owasp_top_10/lazyweb)): Shortcut: `./lab start lazyweb` | **Ports 10011, 10010**.
+- **OopsSec Store (38 Web/API/AI Challenges)** ([`oopssec_store`](Classes/02_web_penetration_tester/06_owasp_top_10/oopssec_store)): Shortcut: `./lab start oopssec-store` | **Port 10012**.
+- **Vulnerable Nginx Misconfigurations** ([`vulnerable_nginx`](Classes/02_web_penetration_tester/06_owasp_top_10/vulnerable_nginx)): Shortcut: `./lab start vulnerable-nginx` | **Port 10013**.
+- **Damn Vulnerable WordPress (DVWP)** ([`dvwp`](Classes/02_web_penetration_tester/12_cms_security/dvwp)): Shortcut: `./lab start dvwp` | **Ports 31338, 10014**.
+- **c{api}tal Vulnerable API (OWASP API Top 10)** ([`capital`](Classes/02_web_penetration_tester/03_api_penetration_testing/capital)): Shortcut: `./lab start capital` | **Ports 10015, 4100, 10016**.
+- **vAPI Vulnerable Adversely Programmed Interface** ([`vapi`](Classes/02_web_penetration_tester/03_api_penetration_testing/vapi)): Shortcut: `./lab start vapi` | **Ports 10018, 8001, 10017**.
+- **Damn Vulnerable RESTaurant API Game** ([`dv_restaurant_api`](Classes/02_web_penetration_tester/03_api_penetration_testing/dv_restaurant_api)): Shortcut: `./lab start restaurant-api` | **Port 10019**. ⚠ privileged container (escape = host root).
+- **gRPC Goat (gRPC API Security)** ([`grpc_goat`](Classes/02_web_penetration_tester/03_api_penetration_testing/grpc_goat)): Shortcut: `./lab start grpc-goat` | **Ports 10020, 8002, 8003, 8004, 8005, 8007, 8008, 8009**.
+- **LFI Labs (Local File Inclusion)** ([`lfi_labs`](Classes/02_web_penetration_tester/17_18_19_file_and_command_attacks/lfi_labs)): Shortcut: `./lab start lfi-labs` | **Port 10021**.
+- **LFI to RCE Scenario** ([`lfi_to_rce`](Classes/02_web_penetration_tester/17_18_19_file_and_command_attacks/lfi_to_rce)): Shortcut: `./lab start lfi-to-rce` | **Port 9005**.
+- **File Upload Vulnerability Scenarios** ([`file_upload_scenarios`](Classes/02_web_penetration_tester/17_18_19_file_and_command_attacks/file_upload_scenarios)): Shortcut: `./lab start file-upload-scenarios` | **Port 10022**.
+- **Commix Command Injection Testbed** ([`commix_testbed`](Classes/02_web_penetration_tester/17_18_19_file_and_command_attacks/commix_testbed)): Shortcut: `./lab start commix-testbed` | **Ports 8088, 10024, 10023**.
+- **XSS Vulnerability Challenges** ([`xss_challenges`](Classes/02_web_penetration_tester/12_13_14_15_client_side_attacks/xss_challenges)): Shortcut: `./lab start xss-challenges` | **Port 10025**.
+- **SQLite Injection Lab** ([`sqlite_lab`](Classes/02_web_penetration_tester/16_advanced_sql_injection/sqlite_lab)): Shortcut: `./lab start sqlite-lab` | **Port 10026**.
+- **SQL Injection Training App** ([`sqli_training_app`](Classes/02_web_penetration_tester/16_advanced_sql_injection/sqli_training_app)): Shortcut: `./lab start sqli-training-app` | **Ports 10028, 10027**.
+- **Star Trek Payroll (SQLi)** ([`startrek_payroll`](Classes/02_web_penetration_tester/16_advanced_sql_injection/startrek_payroll)): Shortcut: `./lab start startrek-payroll` | **Port 10029**.
+- **401/403 Bypass via Reverse Proxy (FBpsLab)** ([`fbps_lab`](Classes/02_web_penetration_tester/07_08_09_10_auth_and_access_control/fbps_lab)): Shortcut: `./lab start fbps-403-bypass` | **Port 10030**.
+- **Fastjson JSONType RCE** ([`fastjson_jsontype_rce`](Classes/02_web_penetration_tester/17_insecure_deserialization/fastjson_jsontype_rce)): Shortcut: `./lab start fastjson-jsontype-rce` | **Port 10031**.
+- **PHP Unserialize Labs** ([`phpserialize_labs`](Classes/02_web_penetration_tester/17_insecure_deserialization/phpserialize_labs)): Shortcut: `./lab start phpserialize-labs` | **Port 10032**.
+
+### Network Pro Lab (`Classes/04_network_penetration_tester/`)
+
+- **Dev101x Pro Lab (Foothold, Pivot, Root)** ([`dev101x_pentest_lab`](Classes/04_network_penetration_tester/dev101x_pentest_lab)): Shortcut: `./lab start dev101x-prolab` | **Port 10033**.
+
+### AI & LLM Security (`Real_World_Industry_Labs/01_llm_ai_security/`)
+
+- **Damn Vulnerable AI Platform (DVAP)** ([`dvap`](Real_World_Industry_Labs/01_llm_ai_security/dvap)): Shortcut: `./lab start dvap` | **Port 10034**. ⚠ mounts the Docker socket.
+- **LLMForge (OWASP VulnerableApp AI Module)** ([`llmforge`](Real_World_Industry_Labs/01_llm_ai_security/llmforge)): Shortcut: `./lab start llmforge` | **Ports 10037, 10036, 10038, 10035, 11434**.
+- **Damn Vulnerable MCP Server** ([`dv_mcp_server`](Real_World_Industry_Labs/01_llm_ai_security/dv_mcp_server)): Shortcut: `./lab start dv-mcp-server` | **Ports 10039, 10040, 10041, 10042, 10043, 10044, 10045, 10046, 10047, 10048, 10049, 10050, 10051, 10052, 10053, 10054**.
+- **Who Let The Agents Act (AI Agent AuthZ)** ([`agents_authz_lab`](Real_World_Industry_Labs/01_llm_ai_security/agents_authz_lab)): Shortcut: `./lab start agents-authz-lab` | **Ports 10056, 10057, 10058, 10055**. ⚠ needs `GROQ_API_KEY` in `.env`.
+
+### Recent CVE Labs (`Real_World_Industry_Labs/09_infrastructure_server_cves/`)
+
+- **GiveWP RCE (CVE-2026-82222)** ([`givewp_cve_2026_82222`](Real_World_Industry_Labs/09_infrastructure_server_cves/givewp_cve_2026_82222)): Shortcut: `./lab start givewp-cve-2026-82222` | **Port 10059**.
+- **libheif (CVE-2026-84383)** ([`libheif_cve_2026_84383`](Real_World_Industry_Labs/09_infrastructure_server_cves/libheif_cve_2026_84383)): Shortcut: `./lab start libheif-cve-2026-84383` | **No exposed ports**. ⚠ target reachable only on the lab network (use Shell / Attach & Shell).
+- **WordPress wp2shell Lab** ([`wp2shell`](Real_World_Industry_Labs/09_infrastructure_server_cves/wp2shell)): Shortcut: `./lab start wp2shell` | **Port 10060**.
+- **PHP php2shell UAF (CVE-2026-109618/109619)** ([`php2shell_cve_2026_109618`](Real_World_Industry_Labs/09_infrastructure_server_cves/php2shell_cve_2026_109618)): Shortcut: `./lab start php2shell-cve-2026-109618` | **Ports 8898, 8899**.
+- **CVE-2026-87902 Lab** ([`cve_2026_87902`](Real_World_Industry_Labs/09_infrastructure_server_cves/cve_2026_87902)): Shortcut: `./lab start cve-2026-87902` | **Port 10061**.
+- **React Server Components RCE (CVE-2026-126187)** ([`react_rsc_cve_2026_126187`](Real_World_Industry_Labs/09_infrastructure_server_cves/react_rsc_cve_2026_126187)): Shortcut: `./lab start react-rsc-cve-2026-126187` | **Port 3100**.
+
+### SOC, Detection & Threat Hunting (`Real_World_Industry_Labs/11_soc_detection_threat_hunting/`)
+
+- **AFTERMATH Incident Response SIEM Lab** ([`aftermath`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/aftermath)): Shortcut: `./lab start aftermath-ir` | **Ports 10062, 10063, 5601, 10064, 10065**.
+- **Threat Hunting ELK Lab** ([`threat_hunting_elk`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/threat_hunting_elk)): Shortcut: `./lab start threat-hunting-elk` | **Ports 10066, 10067, 5044**. ⚠ Mordor datasets in `mordor/` are gitignored (~1.2 GB).
+- **Enterprise Detection Engineering SOC Lab** ([`detection_engineering_soc`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/detection_engineering_soc)): Shortcut: `./lab start detection-eng-soc` | **Ports 10077, 10079, 10072, 10073, 10081, 10078, 10069, 10068, 9101, 9102, 10070, 514, 10071, 6000, 6001, 6002, 6003, 6004, 10074, 10075, 10076, 10080**. ⚠ Zeek/Suricata use host networking (passive sniffing).
+- **Splunk Multi-Cloud Threat Analysis** ([`splunk_multicloud`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/splunk_multicloud)): Shortcut: `./lab start splunk-multicloud` | **Ports 10085, 10082, 10083, 10084**.
+- **Splunk MCP/LLM SIEMulator (MITRE ATLAS)** ([`splunk_llm_siemulator`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/splunk_llm_siemulator)): Shortcut: `./lab start splunk-llm-siemulator` | **Ports 10089, 4001, 11435, 3456, 10090, 15500, 10086, 10087, 10088, 9997, 5514**.
+- **Vulnerable Web App + Wazuh Detection** ([`vwa_wazuh`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/vwa_wazuh)): Shortcut: `./lab start vwa-wazuh` | **Ports 10094, 10093, 10092, 1514, 1515, 10091, 55000**.
+
+### CTF & Cyber Ranges (`Real_World_Industry_Labs/12_ctf_cyber_ranges/`)
+
+- **StratoCyberLab Cyber Range** ([`stratocyberlab`](Real_World_Industry_Labs/12_ctf_cyber_ranges/stratocyberlab)): Shortcut: `./lab start stratocyberlab` | **Ports 10097, 10098, 10095, 10096**. ⚠ mounts the Docker socket.
+- **BSidesSF CTF 2017 Challenges** ([`bsidessf_ctf_2017`](Real_World_Industry_Labs/12_ctf_cyber_ranges/bsidessf_ctf_2017)): Shortcut: `./lab start bsidessf-ctf-2017` | **Ports 10104, 9007, 10105, 10100, 10101, 10106, 9004, 10107, 9006, 10103, 10108, 10109, 10102, 10099**.
+- **Hack the Space CTF Game** ([`hackthespace`](Real_World_Industry_Labs/12_ctf_cyber_ranges/hackthespace)): Shortcut: `./lab start hackthespace` | **Port 10110**.
 
 ---
 
