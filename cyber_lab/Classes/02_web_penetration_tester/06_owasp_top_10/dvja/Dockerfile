@@ -1,4 +1,5 @@
-FROM openjdk:8
+# openjdk:8 was removed from Docker Hub; Temurin is the maintained OpenJDK 8 build
+FROM eclipse-temurin:8-jdk
 MAINTAINER Abhisek Datta <abhisek@appsecco.com>
 
 RUN apt-get update

@@ -1,6 +1,7 @@
 FROM php:7.2-apache
 
-RUN apt-get update && apt-get install -y
+# Debian buster is EOL: its packages now live on archive.debian.org
+RUN echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list && apt-get -o Acquire::Check-Valid-Until=false update
 RUN docker-php-ext-install mysqli pdo_mysql
 RUN docker-php-ext-install mysqli && docker-php-ext-enable mysqli
 

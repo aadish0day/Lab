@@ -2,8 +2,10 @@ FROM php:7.0-apache
 MAINTAINER jose nazario <jose@monkey.org>
 LABEL version="1.0" description="lfi-labs Docker image"
 
-RUN apt-get -qq update && \
-  apt-get install whois
+# Debian stretch is EOL: its packages now live on archive.debian.org
+RUN echo "deb http://archive.debian.org/debian stretch main" > /etc/apt/sources.list && \
+  apt-get -qq -o Acquire::Check-Valid-Until=false update && \
+  apt-get install -y --allow-unauthenticated whois
 
 COPY . /var/www/html
 
