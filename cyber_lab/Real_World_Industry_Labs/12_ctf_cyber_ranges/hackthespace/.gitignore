@@ -18,3 +18,6 @@ target/
 tools/output/
 tools/.venv/
 **/__pycache__/
+
+# local config (copy of prod.toml.example with a real secret_key)
+/config/prod.toml
