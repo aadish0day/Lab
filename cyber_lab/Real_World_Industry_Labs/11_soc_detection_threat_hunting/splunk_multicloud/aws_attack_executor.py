@@ -31,8 +31,8 @@ class AWSAttackExecutor:
         self.attack_results = []
         
         # REAL AWS CREDENTIALS - FROM PROVIDED FILES
-        self.aws_access_key = "AKIA2HVQ5P6FNAE6FOM7"
-        self.aws_secret_key = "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"
+        self.aws_access_key = os.environ.get("AWS_ACCESS_KEY_ID")
+        self.aws_secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY")
         self.aws_region = "us-east-1"
         
         # Initialize AWS clients WITH REAL CREDENTIALS

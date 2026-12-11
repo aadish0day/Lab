@@ -15,8 +15,8 @@ from botocore.exceptions import ClientError, NoCredentialsError
 class RealAWSAttackExecutor:
     def __init__(self):
         # AWS Credentials from the provided files
-        self.aws_access_key = "AKIA2HVQ5P6FNAE6FOM7"
-        self.aws_secret_key = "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"
+        self.aws_access_key = os.environ.get("AWS_ACCESS_KEY_ID")
+        self.aws_secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY")
         self.aws_region = "us-east-1"  # Default region
         self.account_id = "703671926666"
         
