@@ -1,0 +1,5 @@
+# CVE-2026-7210: Critical Python runtime vulnerability.
+# Fix only available in Python 3.15.0b2 (pre-release).
+# Using a beta CPython in production is not acceptable.
+# Risk accepted: monitor python.org for stable 3.15 GA and upgrade at that point.
+CVE-2026-7210

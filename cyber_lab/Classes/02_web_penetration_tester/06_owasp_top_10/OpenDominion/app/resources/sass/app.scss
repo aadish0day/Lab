@@ -1,0 +1,2013 @@
+// Override Bootstrap SCSS variables before the import so they compile into
+// CSS custom properties automatically (--bs-body-font-family, etc.).
+$font-family-sans-serif: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+
+$card-spacer-x: 0.75rem;
+$card-spacer-y: 0.75rem;
+$card-cap-padding-x: 0.75rem;
+$card-cap-padding-y: 0.75rem;
+$dropdown-spacer: 0rem;
+$font-size-base: 0.875rem;
+$grid-gutter-width: 1.25rem;
+$nav-link-padding-x: 0.75rem;
+$nav-link-padding-y: 0.75rem;
+$small-font-size: 0.95em;
+$primary: #0a82a3;
+$min-contrast-ratio: 2.5;
+$border-radius: 0.25rem;
+$border-radius-sm: 0.1875rem;
+$border-radius-lg: 0.375rem;
+$alert-padding-y: 0.625rem;
+$alert-padding-x: 0.875rem;
+$card-box-shadow: none;
+
+// Bootstrap 5
+@import 'bootstrap/scss/bootstrap';
+
+// Custom layout + card extensions
+@import 'layout';
+@import 'cards-ext';
+
+// Font Awesome 6 + v4 compatibility shim (keeps fa fa-* working)
+// Point to a static vendor path so Vite doesn't try to resolve the font URLs at build time.
+$fa-font-path: '/assets/vendor/font-awesome/webfonts';
+@import '@fortawesome/fontawesome-free/scss/fontawesome';
+@import '@fortawesome/fontawesome-free/scss/solid';
+@import '@fortawesome/fontawesome-free/scss/regular';
+@import '@fortawesome/fontawesome-free/scss/brands';
+@import '@fortawesome/fontawesome-free/scss/v4-shims';
+
+// RPG Awesome
+@import '@opendominion/rpg-awesome/css/rpg-awesome';
+
+// Select2
+@import 'select2/dist/css/select2';
+
+// Select2 dark-mode overrides (vanilla Bootstrap dark)
+[data-bs-theme="dark"] {
+  .select2-container--default {
+    .select2-selection--single,
+    .select2-selection--multiple {
+      background-color: var(--bs-body-bg);
+      color: var(--bs-body-color);
+      border-color: var(--bs-border-color);
+    }
+    .select2-selection--single .select2-selection__rendered { color: var(--bs-body-color); }
+    .select2-selection--single .select2-selection__placeholder { color: var(--bs-secondary-color); }
+    .select2-selection--multiple .select2-selection__choice {
+      background-color: var(--bs-tertiary-bg);
+      color: var(--bs-body-color);
+      border-color: var(--bs-border-color);
+    }
+    .select2-results__option--highlighted[aria-selected] { background-color: var(--bs-primary); color: #fff; }
+  }
+  .select2-dropdown {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+  }
+  .select2-dropdown .select2-search__field {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+  }
+}
+
+// ─── Global Polish ───────────────────────────────────────────────────────────
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  text-decoration: none;
+  &:hover { text-decoration: none; }
+}
+
+.table td, .table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.table > thead > tr > th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.app-header, .app-sidebar, .app-main, .card, .btn, .nav-link {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn {
+  white-space: nowrap;
+}
+
+// ─── Op Center report navigation ────────────────────────────────────────────
+
+.op-center-navigation {
+  position: sticky;
+  top: 0.5rem;
+  z-index: $zindex-sticky;
+}
+
+.op-center-navigation-scroller {
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 0.125rem;
+  scrollbar-color: var(--bs-border-color) transparent;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 767.98px) {
+  .op-center-navigation-scroller {
+    padding-bottom: 0.5rem;
+  }
+}
+
+.op-center-report-anchor {
+  scroll-margin-top: 4.75rem;
+}
+
+// ─── Custom App Styles ────────────────────────────────────────────────────────
+
+@media (min-width: 768px) {
+  .sidebar-menu .nav-link {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+.sidebar-menu .nav-link > p {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0;
+
+  .badge { margin-left: auto; }
+  .badge ~ .badge { margin-left: 0; }
+}
+
+.table-responsive td,
+.table-responsive th {
+  white-space: nowrap;
+}
+
+.app-header {
+  line-height: 2;
+
+  > .container-fluid {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+}
+
+body:not(.layout-top-nav) .app-header {
+  flex-wrap: nowrap;
+}
+
+.navbar-tickers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  @media (max-width: 575.98px) {
+    margin-right: 0;
+  }
+
+  .ticker-lbl-short {
+    display: none;
+  }
+
+  @media (max-width: 399.98px) {
+    .ticker-lbl-full {
+      display: none;
+    }
+    .ticker-lbl-short {
+      display: inline;
+    }
+  }
+}
+
+.ticker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  padding: 3px 10px;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+
+.ticker-lbl {
+  font-size: 0.675rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bs-secondary-color);
+}
+
+.ticker-val {
+  font-weight: 600;
+  color: var(--bs-emphasis-color);
+  font-family: 'JetBrains Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.ticker-dot {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  line-height: 1;
+  animation: ticker-pulse 2s infinite;
+}
+
+@keyframes ticker-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+// AdminLTE-style square tile button with icon above text
+.btn-app {
+  position: relative;
+  min-width: 80px;
+  height: 60px;
+  padding: 15px 5px;
+  margin: 0 0 10px 10px;
+  font-size: 12px;
+  text-align: center;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+
+  &:hover {
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
+  }
+
+  > .fa,
+  > .ra {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 2px;
+  }
+}
+
+// BS3/4 btn-block compat — BS5 removed this class
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+.btn-app.btn-block {
+  margin: 0;
+}
+
+.card {
+  margin-bottom: 1rem;
+}
+
+.alert > p:last-child,
+.card-body > p:last-child,
+.card-footer > p:last-child {
+  margin-bottom: 0;
+}
+
+.card-footer .pagination {
+  margin-bottom: 0;
+}
+
+.nyi {
+  color: #aaa;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.scribes-menu > .active > a {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.text-purple {
+  color: #8D5BE9 !important;
+}
+
+.text-magenta {
+  color: #BB66AA !important;
+}
+
+.text-green {
+  color: #00a65a !important;
+}
+
+.text-orange {
+  color: #cc7a00 !important;
+}
+
+.text-red {
+  color: #dd4b39 !important;
+}
+
+.text-aqua,
+.text-light-blue {
+  color: #00c0ef !important;
+}
+
+// Allow inline select elements.
+.form-control.form-inline {
+  width: auto;
+  display: inline-block;
+}
+
+.form-control {
+  min-width: 80px;
+}
+
+.input-group {
+  flex-wrap: nowrap;
+}
+
+.input-group > .form-control {
+  min-width: 80px;
+}
+
+.align-middle {
+  vertical-align: middle !important;
+}
+
+// Construction
+.barren-land {
+  margin-top: 10px;
+  font-weight: normal;
+}
+
+// Heroes
+// The hero's identity card: white text on a primary gradient. Dark themes fade into the
+// page's tertiary background; light themes stay dark end to end so the text stays readable.
+// Themes tune it through the --hero-banner-* variables.
+.hero-banner {
+  --hero-banner-from: var(--od-primary-dark, color-mix(in srgb, var(--bs-primary) 60%, black));
+  --hero-banner-to: var(--bs-tertiary-bg);
+  --hero-banner-muted: rgba(255, 255, 255, .85);
+  --hero-banner-xp: rgba(255, 255, 255, .9);
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  color: #fff;
+  background: linear-gradient(100deg, var(--hero-banner-from) 0%, var(--hero-banner-to) 112.5%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+[data-color-scheme="light"] .hero-banner {
+  --hero-banner-from: color-mix(in srgb, var(--bs-primary) 60%, black);
+  --hero-banner-to: color-mix(in srgb, var(--bs-primary) 85%, black);
+}
+
+[data-color-scheme="dusk"] .hero-banner {
+  --hero-banner-from: var(--od-primary-bg);
+}
+
+[data-color-scheme="frost"] .hero-banner,
+[data-color-scheme="parchment"] .hero-banner {
+  --hero-banner-from: var(--od-primary);
+  --hero-banner-to: var(--od-primary-dark);
+}
+
+[data-color-scheme="frost"] .hero-banner {
+  --hero-banner-muted: rgba(255, 255, 255, .9);
+}
+
+.hero-medallion {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 34px;
+  background: rgba(0, 0, 0, .25);
+  border: 2px solid rgba(255, 255, 255, .35);
+}
+
+.hero-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.hero-name {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.hero-subtitle {
+  font-size: 17px;
+  color: rgba(255, 255, 255, .9);
+}
+
+.hero-xp-bar {
+  max-width: 380px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .15);
+
+  > div {
+    height: 100%;
+    background: var(--hero-banner-xp);
+  }
+}
+
+.hero-xp-text {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--hero-banner-muted);
+}
+
+.hero-banner-badge {
+  align-self: center;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, .3);
+}
+
+.hero-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bs-border-color);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bs-emphasis-color);
+}
+
+.hero-sub-label {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.hero-skill-point-progress {
+  display: inline-flex;
+  width: 40px;
+  height: 6px;
+  vertical-align: middle;
+}
+
+.hero-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-tile {
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-align: center;
+  background: var(--bs-tertiary-bg);
+
+  > i {
+    display: block;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--bs-emphasis-color);
+  }
+
+  &.hero-tile-open {
+    display: block;
+    border: 1px dashed var(--bs-warning);
+    color: inherit;
+    text-decoration: none;
+    background: transparent;
+
+    > i,
+    .hero-tile-name {
+      color: var(--bs-warning);
+    }
+
+    &:hover {
+      border-style: solid;
+      background: color-mix(in srgb, var(--bs-warning) 10%, transparent);
+    }
+  }
+
+  &.hero-tile-locked {
+    > i {
+      color: color-mix(in srgb, var(--bs-secondary-color) 45%, transparent);
+    }
+
+    .hero-tile-name {
+      font-weight: 400;
+      color: var(--bs-secondary-color);
+    }
+  }
+}
+
+.hero-tile-label {
+  margin-top: 6px;
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.hero-tile-name,
+.hero-tile-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-tile-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--bs-emphasis-color);
+}
+
+.hero-tile-description {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hero-stat {
+  padding: 7px 4px 6px;
+  border-radius: 6px;
+  text-align: center;
+  background: var(--bs-tertiary-bg);
+
+  &.hero-stat-rating {
+    box-shadow: inset 0 0 0 1px var(--bs-info);
+
+    .hero-stat-label {
+      color: var(--bs-info);
+    }
+  }
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.hero-stat-value {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--bs-emphasis-color);
+}
+
+.hero-stat-change {
+  min-height: 15px;
+  font-size: 11.5px;
+}
+
+.hero-classes {
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bs-tertiary-bg);
+}
+
+.hero-class-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--bs-secondary-bg);
+  font-size: 14px;
+
+  > .ra {
+    font-size: 20px;
+    text-align: center;
+    color: var(--bs-emphasis-color);
+  }
+
+  &.active {
+    background: color-mix(in srgb, var(--bs-info) 22%, transparent);
+    box-shadow: inset 3px 0 0 var(--bs-info);
+  }
+
+  &.unplayed > :not(form) {
+    opacity: .6;
+  }
+
+  .btn {
+    --bs-btn-padding-y: 1px;
+    --bs-btn-padding-x: 8px;
+    --bs-btn-font-size: 12.5px;
+  }
+}
+
+.hero-class-name {
+  line-height: 1.15;
+  color: var(--bs-emphasis-color);
+}
+
+.hero-class-bonus {
+  font-size: 12.5px;
+}
+
+.hero-class-note,
+.hero-class-level {
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+}
+
+.hero-class-active {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--bs-info);
+}
+
+.hero-classes-toggle {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+  background: transparent;
+
+  &:hover {
+    color: var(--bs-emphasis-color);
+  }
+
+  .when-expanded {
+    display: none;
+  }
+
+  &:not(.collapsed) {
+    .when-collapsed {
+      display: none;
+    }
+
+    .when-expanded {
+      display: inline;
+    }
+  }
+}
+
+#hero-upgrades {
+  scroll-margin-top: 70px;
+}
+
+.hero-upgrades-table {
+  > :not(caption) > * > * {
+    vertical-align: middle;
+  }
+
+  label {
+    margin-bottom: 0;
+  }
+}
+
+.hero-upgrade .form-check-input,
+.hero-loadout-option .form-check-input {
+  margin-top: 0;
+
+  &:not(:disabled):not(:checked) {
+    border-color: color-mix(in srgb, var(--bs-emphasis-color) 70%, transparent);
+  }
+
+  &:disabled {
+    border-color: var(--bs-secondary-color);
+    opacity: .35;
+  }
+}
+
+.hero-upgrade-highlight > td {
+  animation: hero-upgrade-highlight 2.5s ease-out;
+}
+
+@keyframes hero-upgrade-highlight {
+  from {
+    background: color-mix(in srgb, var(--bs-warning) 30%, transparent);
+  }
+}
+
+.hero-classes-note {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+}
+
+@media (max-width: 575.98px) {
+  .hero-banner {
+    padding: 12px;
+  }
+
+  .hero-medallion {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+  }
+
+  .hero-name {
+    font-size: 22px;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+  }
+
+  .hero-xp-bar {
+    max-width: none;
+  }
+}
+
+// Hero battle page. The battle always gets the full content width, and its layout changes
+// only at Bootstrap breakpoints, so it changes once and in one direction while resizing.
+.hero-battle {
+  --battle-ally: color-mix(in srgb, var(--bs-info) 55%, var(--bs-emphasis-color));
+  --battle-enemy: color-mix(in srgb, var(--bs-danger) 70%, var(--bs-emphasis-color));
+
+  margin-bottom: 1rem;
+}
+
+// A primary-tinted status strip with a defined edge, using theme text colors.
+// Themes tune it through the --battle-bar-* variables below.
+.battle-bar {
+  --battle-bar-bg: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-card-bg));
+  --battle-bar-border: color-mix(in srgb, var(--bs-primary) 35%, var(--bs-card-bg));
+  --battle-bar-accent: var(--bs-primary);
+  --battle-bar-muted: var(--bs-secondary-color);
+  --battle-bar-dot: var(--bs-warning-text-emphasis);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--battle-bar-border);
+  border-left: 4px solid var(--battle-bar-accent);
+  border-radius: 6px;
+  color: var(--bs-emphasis-color);
+  background: var(--battle-bar-bg);
+}
+
+.battle-bar-mode {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--battle-bar-muted);
+}
+
+.battle-bar-title {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.battle-bar-turn {
+  margin-left: auto;
+  text-align: right;
+
+  b {
+    font-size: 18px;
+  }
+
+  div {
+    font-size: 13px;
+    color: var(--battle-bar-muted);
+  }
+}
+
+.battle-bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.battle-bar-status {
+  font-size: 13px;
+  color: var(--battle-bar-muted);
+}
+
+.battle-bar-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--battle-bar-dot);
+}
+
+// Dark themes mix their primary into the deep background rather than the card,
+// so the fill stays saturated, with a single-color edge and tinted muted text.
+[data-color-scheme="classic"] .battle-bar {
+  --battle-bar-bg: color-mix(in srgb, var(--od-primary) 60%, var(--od-deep));
+  --battle-bar-border: color-mix(in srgb, #2a9d8f 45%, var(--bs-card-bg));
+  --battle-bar-accent: var(--battle-bar-border);
+  --battle-bar-muted: #8fc7d1;
+}
+
+[data-color-scheme="dusk"] .battle-bar {
+  --battle-bar-bg: color-mix(in srgb, var(--od-primary-bg) 60%, var(--od-deep));
+  --battle-bar-border: color-mix(in srgb, var(--od-primary) 45%, var(--bs-card-bg));
+  --battle-bar-accent: var(--battle-bar-border);
+  --battle-bar-muted: var(--od-primary-light);
+  --battle-bar-dot: var(--od-warning);
+}
+
+[data-color-scheme="grimoire"] .battle-bar {
+  --battle-bar-bg: color-mix(in srgb, var(--od-primary-dark) 60%, var(--od-deep));
+  --battle-bar-border: color-mix(in srgb, var(--od-primary) 45%, var(--bs-card-bg));
+  --battle-bar-accent: var(--battle-bar-border);
+  --battle-bar-muted: #d8c89a;
+  --battle-bar-dot: var(--od-warning);
+}
+
+// Light themes keep the default light tint and primary strip, with their own warning color.
+[data-color-scheme="frost"] .battle-bar,
+[data-color-scheme="parchment"] .battle-bar {
+  --battle-bar-dot: var(--od-warning);
+}
+
+.battle-layout {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "arena" "orders" "log";
+}
+
+.battle-arena {
+  grid-area: arena;
+  container-type: inline-size;
+}
+
+.battle-orders {
+  grid-area: orders;
+}
+
+.battle-log {
+  grid-area: log;
+
+  .turn-summary {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--bs-tertiary-bg);
+  }
+}
+
+@include media-breakpoint-up(xl) {
+  .battle-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: "arena log" "orders log";
+    align-items: start;
+  }
+
+  .battle-log {
+    position: sticky;
+    top: 70px;
+  }
+}
+
+.battle-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.battle-side:not(.battle-side-ally) {
+  order: -1;
+}
+
+.battle-side-label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--battle-enemy);
+}
+
+.battle-side-ally .battle-side-label {
+  color: var(--battle-ally);
+}
+
+.battle-side-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.battle-side-compact .battle-side-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.battle-vs {
+  display: none;
+}
+
+@include media-breakpoint-up(sm) {
+  .battle-sides:not(:has(.battle-side-compact)) {
+    flex-direction: row;
+    align-items: stretch;
+
+    > .battle-side {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    > .battle-side:not(.battle-side-ally) {
+      order: 2;
+    }
+
+    > .battle-vs {
+      display: grid;
+      order: 1;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--bs-secondary-color);
+    }
+  }
+}
+
+@include media-breakpoint-up(xxl) {
+  .battle-side-compact .battle-side-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.battle-card {
+  padding: 10px;
+  border-left: 3px solid var(--battle-enemy);
+  border-radius: 6px;
+  background: var(--bs-tertiary-bg);
+
+  &.defeated {
+    opacity: .45;
+  }
+}
+
+.battle-side-ally .battle-card {
+  border-left-color: var(--battle-ally);
+}
+
+.battle-card-head,
+.battle-hero-orders-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battle-card-medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid color-mix(in srgb, var(--bs-emphasis-color) 25%, transparent);
+  border-radius: 50%;
+  font-size: 19px;
+  color: var(--bs-emphasis-color);
+  background: color-mix(in srgb, var(--bs-emphasis-color) 6%, transparent);
+}
+
+.battle-card-id {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.battle-card-name {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--bs-emphasis-color);
+}
+
+.battle-card-tag {
+  margin-left: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  color: var(--bs-secondary-color);
+  background: color-mix(in srgb, var(--bs-emphasis-color) 8%, transparent);
+}
+
+.battle-card-tag-you {
+  color: var(--battle-ally);
+  background: color-mix(in srgb, var(--bs-info) 18%, transparent);
+}
+
+.battle-card-sub,
+.battle-card-clock {
+  font-size: 12.5px;
+  color: var(--bs-secondary-color);
+}
+
+.battle-card-clock {
+  flex: none;
+  white-space: nowrap;
+}
+
+.battle-card-delta {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-card-delta-loss {
+  color: var(--battle-enemy);
+}
+
+.battle-hp {
+  position: relative;
+  height: 18px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bs-emphasis-color) 10%, transparent);
+
+  span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+  }
+}
+
+.battle-hp-fill {
+  height: 100%;
+  background: var(--bs-success);
+
+  &.mid {
+    background: var(--bs-warning);
+  }
+
+  &.low {
+    background: var(--bs-danger);
+  }
+}
+
+.battle-hp-shield {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--bs-info) 80%, transparent) 0 4px, color-mix(in srgb, var(--bs-info) 50%, transparent) 4px 8px);
+}
+
+.battle-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.battle-stat {
+  position: relative;
+  padding: 3px 0 2px;
+  border-radius: 4px;
+  text-align: center;
+  background: color-mix(in srgb, var(--bs-emphasis-color) 5%, transparent);
+
+  &.cooldown::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--bs-warning);
+  }
+}
+
+.battle-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--bs-secondary-color);
+}
+
+.battle-stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--bs-emphasis-color);
+}
+
+.battle-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.battle-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bs-border-color-translucent);
+  font-size: 12.5px;
+  color: var(--bs-secondary-color);
+}
+
+.battle-card-foot-label {
+  margin-right: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.battle-card-chip {
+  padding: 1px 7px;
+  border-radius: 10px;
+  color: var(--bs-emphasis-color);
+  background: color-mix(in srgb, var(--bs-info) 16%, transparent);
+
+  span {
+    font-size: 11px;
+    color: var(--bs-secondary-color);
+  }
+}
+
+.battle-side-compact .battle-card {
+  padding: 8px;
+
+  .battle-card-medal {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+
+  .battle-card-name {
+    font-size: 14px;
+  }
+
+  .battle-hp {
+    height: 14px;
+    margin-top: 6px;
+
+    span {
+      font-size: 11px;
+    }
+  }
+
+  .battle-stats {
+    gap: 2px;
+    margin-top: 6px;
+  }
+
+  .battle-stat-label {
+    font-size: 9px;
+  }
+
+  .battle-stat-value {
+    font-size: 12.5px;
+  }
+}
+
+@container (max-width: 420px) {
+  .battle-side-compact .battle-card:not(:first-child) .battle-stats {
+    display: none;
+  }
+
+  .battle-side-compact .battle-card:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.battle-orders-box {
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bs-tertiary-bg);
+}
+
+.battle-orders-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.battle-orders-title {
+  font-size: 15px;
+  color: var(--bs-emphasis-color);
+}
+
+.battle-orders-count {
+  font-size: 12.5px;
+  color: var(--bs-secondary-color);
+}
+
+.battle-orders-lock {
+  --bs-btn-color: #1b1606;
+  --bs-btn-bg: var(--bs-warning);
+  --bs-btn-border-color: var(--bs-warning);
+  --bs-btn-hover-color: #1b1606;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bs-warning) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-warning) 85%, black);
+  --bs-btn-disabled-color: var(--bs-secondary-color);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--bs-border-color);
+  --bs-btn-disabled-opacity: 1;
+
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.battle-orders-tells {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+  border-left: 3px solid var(--bs-warning);
+  background: color-mix(in srgb, var(--bs-warning) 8%, transparent);
+  font-size: 13px;
+  color: var(--bs-emphasis-color);
+
+  .fa {
+    margin-right: 4px;
+    color: var(--bs-warning);
+  }
+}
+
+.battle-orders-heroes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 504px), 1fr));
+  gap: 1px;
+  background: var(--bs-border-color-translucent);
+}
+
+.battle-hero-orders {
+  container-type: inline-size;
+  padding: 10px 12px 12px;
+  background: var(--bs-tertiary-bg);
+}
+
+.battle-hero-orders-head {
+  margin-bottom: 8px;
+}
+
+.battle-hero-queued {
+  display: block;
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+
+  a {
+    color: inherit;
+  }
+}
+
+.battle-pick {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px dashed var(--bs-warning);
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--bs-warning);
+
+  &.chosen {
+    border: 1px solid transparent;
+    color: var(--bs-emphasis-color);
+    background: color-mix(in srgb, var(--bs-info) 18%, transparent);
+  }
+}
+
+.battle-pick-auto {
+  border: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+}
+
+.battle-actions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+
+  &:has(> :nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 400px) {
+  .battle-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 480px) {
+  .battle-actions:has(> :nth-child(6)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.battle-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--bs-emphasis-color) 12%, transparent);
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.1;
+  color: #fff;
+  background: var(--bs-primary);
+
+  i {
+    font-size: 22px;
+  }
+
+  small {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, .7);
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bs-primary) 75%, black);
+  }
+
+  &.selected {
+    box-shadow: 0 0 0 1px var(--bs-tertiary-bg), 0 0 0 3px var(--bs-warning);
+  }
+
+  &:disabled {
+    color: var(--bs-secondary-color);
+    background: color-mix(in srgb, var(--bs-emphasis-color) 4%, transparent);
+
+    small {
+      color: var(--bs-warning);
+    }
+  }
+}
+
+.battle-target-pick {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--bs-warning) 45%, transparent);
+  border-radius: 6px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--bs-warning) 8%, transparent);
+}
+
+.battle-target-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.battle-target {
+  padding: 4px 10px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--bs-emphasis-color);
+  background: var(--bs-body-bg);
+
+  small {
+    color: var(--bs-secondary-color);
+  }
+}
+
+.battle-target-ally {
+  border-color: var(--battle-ally);
+}
+
+.battle-target-enemy {
+  border-color: var(--battle-enemy);
+}
+
+.battle-autopilot-notice {
+  padding: 10px;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+
+  b {
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+  }
+}
+
+.battle-autopilot {
+  margin-top: 10px;
+  font-size: 13px;
+
+  summary {
+    color: var(--bs-secondary-color);
+  }
+}
+
+// Hero battle turn summary
+.turn-summary-head {
+  margin-bottom: 6px;
+  font-size: 16px;
+  color: var(--bs-emphasis-color);
+}
+
+.turn-phase {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--bs-border-color-translucent);
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+
+    &.quiet {
+      color: var(--bs-secondary-color);
+    }
+  }
+}
+
+.turn-phase-name {
+  padding-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--bs-warning);
+}
+
+.turn-name-ally {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--bs-info) 55%, var(--bs-emphasis-color));
+}
+
+.turn-name-enemy {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--bs-danger) 70%, var(--bs-emphasis-color));
+}
+
+.turn-damage,
+.turn-effect {
+  font-weight: 700;
+  color: var(--bs-emphasis-color);
+}
+
+.turn-math {
+  color: var(--bs-secondary-color);
+}
+
+.turn-tag {
+  margin-left: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.turn-summary-earlier {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bs-border-color);
+
+  details {
+    padding: 3px 0;
+  }
+
+  summary {
+    font-size: 14px;
+  }
+
+  details[open] summary {
+    margin-bottom: 6px;
+  }
+}
+
+.turn-summary-label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.turn-gist {
+  margin-left: 4px;
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+}
+
+@media (max-width: 575.98px) {
+  .turn-phase {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+// Message board avatar picker — radio left, icon right, vertically centered.
+// The wrapping row sets `font-size: 48px` to scale the icons, so we explicitly
+// reset font-size on the radio (it sizes itself in em).
+.avatar-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 0;
+  padding: 10px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+
+  .form-check-input {
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
+  > i {
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.08);
+  }
+}
+
+// Notifications dropdown
+.notifications-menu .menu {
+  max-height: min(60vh, 400px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.notifications-menu .menu > li > a {
+  overflow: auto !important;
+  text-overflow: unset !important;
+  white-space: normal !important;
+
+  .fa {
+    width: 15px !important;
+  }
+}
+
+// Hide the dropdown caret, show badge count in its place
+.notifications-menu .nav-link.dropdown-toggle::after {
+  display: none;
+}
+
+.notifications-menu .nav-link {
+  position: relative;
+}
+
+.notifications-menu .nav-link > .badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 3px;
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+.navbar-nav > .notifications-menu > .dropdown-menu {
+  width: 350px;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.notifications-menu .dropdown-header {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+
+  &:not(:only-child) {
+    border-bottom: 1px solid var(--bs-border-color);
+  }
+}
+
+.notifications-menu .dropdown-footer .dropdown-item {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+
+  &.bg-primary {
+    background-color: var(--bs-primary) !important;
+  }
+
+  &.bg-primary:hover,
+  &.bg-primary:focus {
+    filter: brightness(0.92);
+    color: #fff;
+  }
+}
+
+// Mobile: pin the notifications dropdown to the viewport with symmetric
+// gutters so it can't extend off-page or sit asymmetrically near the right edge.
+@media (max-width: 575.98px) {
+  .navbar-nav > .notifications-menu > .dropdown-menu {
+    position: fixed !important;
+    top: 56px !important;
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+  }
+}
+
+// User account dropdown
+.user-menu .dropdown-menu {
+  width: 280px;
+  padding: 0;
+}
+
+.user-menu .user-image {
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+}
+
+// Brand prefix ("Open" in OpenDominion) — dimmed relative to "Dominion"
+.brand-prefix { opacity: 0.5; font-weight: normal; }
+
+.user-header {
+  text-align: center;
+  padding: 1.25rem;
+  background-color: var(--bs-primary, #0d6efd);
+  color: #fff;
+
+  img {
+    width: 90px;
+    height: 90px;
+    max-width: 100%;
+  }
+
+  p {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    font-size: 1.05rem;
+
+    small {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+  }
+}
+
+.user-body {
+  padding: 0.75rem;
+  border-top: 1px solid var(--bs-border-color);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.user-footer {
+  padding: 0.75rem;
+  &::after {
+    display: block;
+    clear: both;
+    content: "";
+  }
+}
+
+// Markdown
+blockquote {
+  font-size: 12px;
+  margin: 0 0 15px;
+  padding: 5px 20px;
+}
+
+// Ticker
+html.hourchange:after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-shadow: inset 0 0 30px rgba(255, 127, 0, 0.8);
+  pointer-events: none;
+  z-index: 9999999;
+  animation: fadeIn 3s;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+// Bootstrap's default tooltip opacity (0.9) reduces readability against busy
+// backgrounds. Override the CSS variable so all tooltips are fully opaque.
+.tooltip {
+  --bs-tooltip-opacity: 1;
+}
+
+// ─── Light theme: dark sidebar ────────────────────────────────────────────────
+[data-color-scheme="light"] {
+  // Tooltip-tuned text colors (tooltip bg is dark in light mode — use lighter variants)
+  --od-success-on-tooltip: #75d36c;
+  --od-danger-on-tooltip:  #f08a85;
+  --od-warning-on-tooltip: #e6c065;
+  --od-info-on-tooltip:    #7cb8e8;
+  --od-muted-on-tooltip:   #adb5bd;
+
+  .app-header                 { background-color: #1a2226 !important; }
+  .app-header a:not(.dropdown-item),
+  .app-header .nav-link       { color: #d8dfe3; }
+  .app-header .user-body a    { color: var(--bs-link-color); }
+  .app-header .nav-link:hover,
+  .app-header .nav-link:focus,
+  .app-header .dropdown.show .nav-link,
+  .app-header [data-lte-toggle="sidebar"]:hover { background: rgba(0, 0, 0, 0.15); color: #fff; }
+  .app-header .ticker {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .app-header .ticker-lbl { color: rgba(255, 255, 255, 0.5); }
+  .app-header .ticker-val { color: #fff; }
+  .app-header .ticker-dot { color: rgba(255, 255, 255, 0.4); }
+  .app-sidebar                { background-color: #222d32 !important; }
+  .app-sidebar a              { color: #b8c7ce; }
+  .app-sidebar a:hover        { text-decoration: none; color: #fff; }
+  .nav-header                 { background: #1a2226; color: #8aa4af; }
+  .navbar-toggler             { border-color: rgba(var(--bs-emphasis-color-rgb), 0.15); }
+  .navbar-toggler:focus       { box-shadow: none; }
+  .sidebar-menu .nav-link     { border-left: 3px solid transparent; }
+  .sidebar-menu .nav-item:hover > .nav-link,
+  .sidebar-menu .nav-item.active > .nav-link { color: #fff; background: #1e282c; border-left-color: var(--bs-primary); }
+  .sidebar-menu .nav-treeview { background: #2c3b41; }
+  .nav-treeview .nav-link     { color: #8aa4af; }
+  .nav-treeview .nav-link.active,
+  .nav-treeview .nav-link:hover { color: #fff; }
+  .sidebar-user .info,
+  .sidebar-user .info > a     { color: #d8dfe3; }
+  .sidebar-user                { color: #d8dfe3; }
+}
+
+// ─── Base dark mode sidebar ──────────────────────────────────────────────────
+[data-color-scheme="dark"] {
+  // Tooltip-tuned text colors (tooltip bg is light in dark mode — saturated mid-tones)
+  --od-success-on-tooltip: #0e7c3a;
+  --od-danger-on-tooltip:  #b71c1c;
+  --od-warning-on-tooltip: #a07000;
+  --od-info-on-tooltip:    #0d6c8f;
+  --od-muted-on-tooltip:   #6c757d;
+
+  .app-header                 { background-color: #1a2226 !important; }
+  .app-sidebar a              { color: #b8c7ce; }
+  .app-sidebar a:hover        { text-decoration: none; color: #fff; }
+  .nav-header                 { background: #1a2226; color: var(--bs-secondary-color); }
+  .sidebar-menu .nav-link     { border-left: 3px solid transparent; }
+  .sidebar-menu .nav-item:hover > .nav-link { color: #fff; background: rgba(255, 255, 255, 0.06); border-left-color: transparent; }
+  .sidebar-menu .nav-item.active > .nav-link { color: #fff; background: rgba(255, 255, 255, 0.08); border-left-color: var(--bs-primary); }
+  .user-header                { background-color: var(--bs-tertiary-bg); }
+}
+
+// ─── Theme System ─────────────────────────────────────────────────────────────
+@import 'themes';
+
+.badge.text-bg-bot {
+  background-color: #ede7f3 !important;
+  color: #614279 !important;
+}
+
+[data-bs-theme="dark"] .badge.text-bg-bot {
+  background-color: #3c2f4a !important;
+  color: #dac9ec !important;
+}
+
+[data-color-scheme="classic"] .badge.text-bg-bot {
+  background-color: #705789 !important;
+  color: #fff !important;
+}
+
+[data-color-scheme="parchment"] .badge.text-bg-bot {
+  background-color: #e8dde5 !important;
+  color: #67456c !important;
+}
+
+// Tooltip background contrasts the body (light in dark themes, dark in parchment),
+// so the regular themed text-* colors wash out inside tooltips. Each theme provides
+// --od-*-on-tooltip variants tuned for the tooltip surface.
+// Must come after theme imports so it wins on source order against [data-color-scheme] rules.
+.tooltip-inner {
+  .text-success,
+  .text-green   { color: var(--od-success-on-tooltip) !important; }
+  .text-danger,
+  .text-red     { color: var(--od-danger-on-tooltip)  !important; }
+  .text-warning,
+  .text-orange  { color: var(--od-warning-on-tooltip) !important; }
+  .text-info    { color: var(--od-info-on-tooltip)    !important; }
+  .text-muted   { color: var(--od-muted-on-tooltip)   !important; }
+}
+
+// Sidebar and header badges sit on dark surfaces across every theme, so the
+// per-theme "outline" style (~8% alpha bg + colored border + colored text) loses
+// too much contrast in these contexts. Force solid backgrounds with white text
+// here only — cards/tables keep each theme's intended badge aesthetic. Color must
+// be set per-variant (not on the parent .badge) to match the specificity of
+// per-theme .badge.text-bg-* overrides.
+.app-sidebar .badge,
+.app-header .badge {
+  border-color: transparent !important;
+  &.text-bg-primary { background-color: var(--bs-primary) !important; color: #fff !important; }
+  &.text-bg-info    { background-color: var(--bs-info)    !important; color: #fff !important; }
+  &.text-bg-success { background-color: var(--bs-success) !important; color: #fff !important; }
+  &.text-bg-danger  { background-color: var(--bs-danger)  !important; color: #fff !important; }
+  &.text-bg-warning { background-color: var(--bs-warning) !important; color: #fff !important; }
+}
+
+// Light/Dark inherit BS5's default --bs-info (light cyan) and --bs-warning (yellow),
+// both too light for white text. Shift info to a softer blue distinct from the teal
+// primary, and keep warning as light bg + dark text.
+[data-color-scheme="light"],
+[data-color-scheme="dark"] {
+  .app-sidebar .badge,
+  .app-header .badge {
+    &.text-bg-info    { background-color: #1e90d6 !important; }
+    &.text-bg-warning { color: #000 !important; }
+  }
+}
+
+// Dusk & Grimoire's accent colors are tuned for outline-style badges (light tones
+// read AS text, not backed by it). Filled with white text they wash out, so swap
+// to the *-dark / primary-bg variants in the sidebar/header context.
+[data-color-scheme="dusk"] {
+  .app-sidebar .badge,
+  .app-header .badge {
+    &.text-bg-primary { background-color: var(--od-primary-bg)   !important; }
+    &.text-bg-info    { background-color: var(--od-info-dark)    !important; }
+    &.text-bg-success { background-color: var(--od-success-dark) !important; }
+    &.text-bg-danger  { background-color: var(--od-danger-dark)  !important; }
+    &.text-bg-warning { background-color: var(--od-warning-dark) !important; }
+  }
+}
+
+[data-color-scheme="grimoire"] {
+  .app-sidebar .badge,
+  .app-header .badge {
+    &.text-bg-primary { background-color: var(--od-primary-dark) !important; }
+    &.text-bg-info    { background-color: var(--od-info-dark)    !important; }
+    &.text-bg-success { background-color: var(--od-success-dark) !important; }
+    &.text-bg-danger  { background-color: var(--od-danger-dark)  !important; }
+    &.text-bg-warning { background-color: var(--od-warning-dark) !important; }
+  }
+}
+
+// DM Sans (Frost / Dusk body font) seats cap-height glyphs near the top of
+// the em-box, so with the inline-flex centering above they feel crowded
+// against the upper edge. A small top-padding bias pushes the line down
+// visually so the text reads as seated rather than top-anchored.
+[data-color-scheme="frost"],
+[data-color-scheme="dusk"] {
+  .badge {
+    padding-top: 0.40em;
+    padding-bottom: 0.35em;
+  }
+}
+
+// Crimson Pro (Parchment / Grimoire body font) reads tighter than DM Sans,
+// so Bootstrap's symmetric 0.35em padding feels loose around the thinner
+// serif letterforms. Trim total padding for a more proportional badge, with
+// a small bottom bias so the baseline sits comfortably above the lower edge.
+[data-color-scheme="parchment"],
+[data-color-scheme="grimoire"] {
+  .badge {
+    padding-top: 0.25em;
+    padding-bottom: 0.3em;
+  }
+}
+
+// Treasure map dig game (pages/dominion/relics/treasure-map). Theme-neutral: colours come
+// from Bootstrap variables so every colour scheme works.
+.treasure-map-supplies {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.treasure-map-rations {
+  display: inline-flex;
+  gap: 3px;
+  font-size: 18px;
+  color: var(--bs-warning);
+
+  i {
+    transition: opacity .4s, transform .4s;
+  }
+
+  .spent {
+    opacity: .2;
+    transform: translateY(3px) rotate(-12deg);
+  }
+}
+
+.treasure-map-site {
+  position: relative;
+  border-color: color-mix(in srgb, var(--bs-emphasis-color) 15%, transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--bs-emphasis-color) 10%, transparent);
+  transition: transform .2s, opacity .2s;
+
+  .row > :nth-child(odd) > & {
+    transform: rotate(-.5deg);
+  }
+
+  .row > :nth-child(even) > & {
+    transform: rotate(.5deg);
+  }
+
+  &.dug {
+    opacity: .65;
+  }
+
+  .card-title {
+    padding-right: 3.5rem;
+  }
+}
+
+.treasure-map-stamp {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  transform: rotate(8deg);
+}
+
+.treasure-map-log li {
+  margin: 4px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .treasure-map-rations i,
+  .treasure-map-site {
+    transition: none;
+  }
+}

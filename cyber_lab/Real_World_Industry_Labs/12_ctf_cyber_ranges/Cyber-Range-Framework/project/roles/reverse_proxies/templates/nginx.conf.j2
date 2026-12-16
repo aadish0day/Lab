@@ -1,0 +1,53 @@
+worker_processes 1;
+
+events { worker_connections 1024; }
+
+http {
+
+    sendfile on;
+    large_client_header_buffers 4 32k;
+
+    {%+ for vars in machine_vars %}
+    
+    upstream service-{{ loop.index }} {
+    {% for target in vars.targets %}
+    server {{ ((selected_machines | selectattr('name', '==', target.name))[0]['networks'] | selectattr('name', '==', target.network) | map(attribute='ipv4_address')) | first }}:{{ target.port }};
+    {% endfor -%}
+    }
+
+    server {
+        listen 80;
+        server_name {{ vars.domain }};
+
+        location / {
+            return 301 https://$host$request_uri;
+        }
+    }
+
+    server {
+        listen 443 ssl;
+        server_name {{ vars.domain }};
+
+        ssl_certificate /etc/ssl/certs/{{ vars.domain }}.crt;
+        ssl_certificate_key /etc/ssl/private/{{ vars.domain }}.key;
+
+        location / {
+            proxy_pass         http://service-{{ loop.index }};
+            proxy_redirect     off;
+            proxy_http_version 1.1;
+            proxy_cache_bypass $http_upgrade;
+            proxy_set_header   Upgrade $http_upgrade;
+            proxy_set_header   Connection keep-alive;
+            proxy_set_header   Host $host;
+            proxy_set_header   X-Real-IP $remote_addr;
+            proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto $scheme;
+            proxy_set_header   X-Forwarded-Host $server_name;
+            proxy_buffer_size           128k;
+            proxy_buffers               4 256k;
+            proxy_busy_buffers_size     256k;
+        }
+    }
+    {% endfor %}
+
+}

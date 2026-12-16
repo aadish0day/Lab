@@ -1,0 +1,9 @@
+myname: "visuals.mydomain"
+hostname: "visuals.mydomain"
+ansible_host: "1.2.3.4"
+domain_name: "visuals.mydomain"
+visuals_ext_ip: "1.2.3.4"
+interconnect_interface: "vio1"
+
+REPO: "/home/visuals/visuals.mydomain"
+interconnect_interface_ip: "10.0.0.124"

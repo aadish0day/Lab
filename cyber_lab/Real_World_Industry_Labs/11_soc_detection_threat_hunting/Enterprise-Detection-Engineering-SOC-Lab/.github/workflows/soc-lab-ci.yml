@@ -1,0 +1,130 @@
+name: SOC Lab CI — Validate Configs
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-configs:
+    runs-on: ubuntu-latest
+    name: Validate detection rules and configs
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation tools
+        run: |
+          pip install pyyaml jsonschema --break-system-packages 2>/dev/null || pip install pyyaml jsonschema
+
+      - name: Validate Sigma rules (YAML syntax)
+        run: |
+          echo "Validating Sigma rules..."
+          find detection-rules/sigma -name "*.yml" -exec python3 -c "
+          import yaml, sys
+          for f in sys.argv[1:]:
+              try:
+                  with open(f) as fh: data = yaml.safe_load(fh)
+                  assert 'title' in data, f'Missing title in {f}'
+                  assert 'detection' in data, f'Missing detection in {f}'
+                  print(f'  ✅ {f}')
+              except Exception as e:
+                  print(f'  ❌ {f}: {e}')
+                  sys.exit(1)
+          " {} +
+
+      - name: Validate ElastAlert2 rules
+        run: |
+          echo "Validating ElastAlert2 rules..."
+          find config/elastalert2/rules -name "*.yml" -exec python3 -c "
+          import yaml, sys
+          required = ['name','type','index','alert']
+          for f in sys.argv[1:]:
+              with open(f) as fh: data = yaml.safe_load(fh)
+              for field in required:
+                  assert field in data, f'Missing {field} in {f}'
+              print(f'  ✅ {f}')
+          " {} +
+
+      - name: Validate docker-compose
+        run: |
+          docker compose config --quiet && echo "  ✅ docker-compose.yml valid"
+
+      - name: Validate Vector config
+        run: |
+          python3 -c "
+          import re
+          with open('config/vector/vector.toml') as f: content = f.read()
+          sources = re.findall(r'\[sources\.\w+\]', content)
+          sinks   = re.findall(r'\[sinks\.\w+\]', content)
+          print(f'  ✅ Vector: {len(sources)} sources, {len(sinks)} sinks')
+          "
+
+      - name: Check .env.example completeness
+        run: |
+          python3 -c "
+          with open('.env.example') as f:
+              keys = [l.split('=')[0].strip() for l in f if '=' in l and not l.startswith('#')]
+          print(f'  ✅ .env.example: {len(keys)} variables defined')
+          assert len(keys) >= 15, f'Expected at least 15 env vars, got {len(keys)}'
+          "
+
+      - name: Transpile Sigma rules to OpenSearch Query DSL
+        run: |
+          echo "Transpiling Sigma rules to OpenSearch Query DSL..."
+          python3 tools/transpile-sigma-to-opensearch.py
+          echo "  ✅ Sigma-to-OpenSearch transpilation verified"
+
+      - name: Run Detection & Telemetry Test Harness (Offline)
+        run: |
+          echo "Running automated detection test harness..."
+          python3 tools/test-e2e-harness.py --mode offline
+          echo "  ✅ Detection test harness passed"
+
+      - name: Validate OpenSearch Dashboards Export (NDJSON)
+        run: |
+          echo "Validating Dashboards NDJSON..."
+          python3 -c "
+          import json
+          with open('dashboards/opensearch_dashboards_export.ndjson') as f:
+              objs = [json.loads(line) for line in f if line.strip()]
+          print(f'  ✅ Dashboards NDJSON contains {len(objs)} valid saved objects')
+          assert len(objs) >= 5, f'Expected at least 5 objects, found {len(objs)}'
+          "
+
+      - name: Lint Python AI agents
+        run: |
+          pip install pyflakes --break-system-packages 2>/dev/null || pip install pyflakes
+          find ai-agents -name "*.py" -exec python3 -m pyflakes {} \;
+          python3 -m compileall -q ai-agents endpoint-configs tools ws-streamer
+          echo "  ✅ Python agent lint complete"
+
+  security-scan:
+    runs-on: ubuntu-latest
+    name: Security scan
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for committed secrets
+        run: |
+          echo "Scanning for accidental secret commits..."
+          if grep -RIn --exclude-dir='.git' --exclude='README.md' --exclude='.env.example' \
+              -E 'AdminPassword'"123!"'|CHANGE_ME'"_SET_STRONG_PASSWORD" .; then
+            echo "  ❌ Sentinel/default credentials found in tracked configuration"
+            exit 1
+          fi
+          # Ensure .env is gitignored
+          if grep -q "^\.env$" .gitignore; then
+            echo "  ✅ .env is in .gitignore"
+          else
+            echo "  ❌ .env is NOT in .gitignore — FIX THIS"
+            exit 1
+          fi
+          echo "  ✅ Security scan complete"

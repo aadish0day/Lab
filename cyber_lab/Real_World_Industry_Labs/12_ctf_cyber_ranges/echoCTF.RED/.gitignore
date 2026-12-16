@@ -1,0 +1,5 @@
+/echoCTF-full*.sql
+/echoCTF-dataonly.sql
+/init.sh
+/notes/
+/migrations/

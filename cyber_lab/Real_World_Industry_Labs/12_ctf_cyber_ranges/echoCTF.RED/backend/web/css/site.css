@@ -1,0 +1,264 @@
+html,
+body {
+  height: 100%;
+  font-size: 0.95em;
+}
+
+.wrap {
+  min-height: 100%;
+  height: auto;
+}
+
+.wrap>.container {
+  padding-top: 20px;
+}
+
+.footer {
+  height: 60px;
+  background-color: #f5f5f5;
+  border-top: 1px solid #ddd;
+  padding-top: 20px;
+}
+
+a {
+  text-decoration: none;
+}
+
+a.asc:after,
+a.desc:after {
+  position: relative;
+  top: 1px;
+  display: inline-block;
+  font-family: 'bootstrap-icons';
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  padding-left: 5px;
+}
+
+a.asc:after {
+  content: "\F574";
+}
+
+a.desc:after {
+  content: "\F575";
+}
+
+.dropdown.nav-item button.btn.btn-link.logout {
+  text-decoration: none;
+  color: #ddd;
+  font-weight: 600;
+}
+
+.not-set {
+  color: #c55;
+  font-style: italic;
+}
+
+.bi-target-status-online::before {
+  content: "\F287";
+  color: greenyellow;
+}
+
+.bi-target-status-offline::before {
+  content: "\F28A";
+  color: red;
+}
+
+.bi-target-status-powerup::before {
+  content: "\F4F6";
+  color: goldenrod;
+}
+
+.bi-target-status-powerdown::before {
+  content: "\F4F7";
+  color: orangered;
+}
+
+.fa-nf-claims:before {
+  content: "\f024";
+}
+
+.fa-nf-failed_claims:before {
+  content: "\f11e";
+}
+
+.fa-nf-failed_login:before {
+  content: "\f071";
+}
+
+.grid-view th {
+  white-space: nowrap;
+}
+
+.approved_avatar>img {
+  border: 1px solid lightgray;
+}
+
+.pending_avatar>img {
+  border: 1px solid orangered;
+}
+
+.wordwrap {
+  white-space: pre;
+  /* CSS 2.0 */
+  white-space: pre-wrap;
+  /* CSS 2.1 */
+  white-space: pre-line;
+  /* CSS 3.0 */
+  white-space: -pre-wrap;
+  /* Opera 4-6 */
+  white-space: -o-pre-wrap;
+  /* Opera 7 */
+  white-space: -moz-pre-wrap;
+  /* Mozilla */
+  word-wrap: break-word;
+  /* IE 5+ */
+}
+
+.icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.icon i {
+  font-size: 2.25rem;
+}
+
+.icon-shape {
+  display: inline-flex;
+  padding: 12px;
+  text-align: center;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+}
+
+div.has-error {
+  border: 1px dashed red;
+  padding: 4px;
+}
+
+div.has-error>input {
+  background-color: lightpink;
+}
+
+div.has-error>input:focus {
+  background-color: lightpink;
+}
+
+.help-block {
+  color: red;
+  font-weight: 600;
+}
+
+.btn-purple,
+.btn-purple:hover,
+.btn-purple:active,
+.btn-purple:visited {
+  background-color: #8064A2;
+}
+
+.text-purple {
+  color: #8064A2;
+}
+
+.text-white {
+  color: white;
+}
+
+.hint-block,
+#configureForm input[type="text"]::placeholder {
+  font-size: small;
+  color: rgb(111, 111, 111);
+}
+
+#configureForm input[type="text"],
+#configureForm select {
+  font-family: var(--bs-font-monospace);
+  /* Bootstrap monospace */
+  font-size: 0.9em;
+}
+
+.dd-handle .dropdown-header {
+  color: gray;
+}
+
+h6.dropdown-header,h6.dropdown-header>div.dropdown-header {
+  padding-top: 0.1rem !important;
+  padding-bottom: 0.1rem !important;
+  font-weight: bold;
+}
+
+.markdown pre,
+.markdown pre code {
+    white-space: pre-wrap;   /* preserve line breaks, allow wrapping */
+    word-wrap: break-word;   /* force long lines to wrap */
+    overflow-wrap: anywhere; /* better support for very long words */
+}
+
+/*
+ * Sideways (fly-out) submenus for nested navbar dropdowns.
+ * The .has-submenu class is added by js/site.js to the element wrapping
+ * a nested dropdown toggle and its menu.
+ */
+.navbar .dropdown-menu .has-submenu {
+  position: relative;
+}
+
+.navbar .dropdown-menu .has-submenu>.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+/* expanded navbar (matches navbar-expand-xl): open to the side */
+@media (min-width: 1200px) {
+  .navbar .dropdown-menu .has-submenu>.dropdown-toggle::after {
+    margin-left: 1em;
+    border-top: 0.3em solid transparent;
+    border-bottom: 0.3em solid transparent;
+    border-left: 0.3em solid;
+    border-right: 0;
+  }
+
+  .navbar .dropdown-menu .has-submenu>.dropdown-menu {
+    top: 0;
+    left: 100%;
+    right: auto;
+    /* line the first submenu entry up with the parent entry */
+    margin-top: calc(-1 * (var(--bs-dropdown-padding-y, 0.5rem) + var(--bs-dropdown-border-width, 1px)));
+    margin-left: -1px;
+  }
+
+  .navbar .dropdown-menu .has-submenu.open-left>.dropdown-menu {
+    left: auto;
+    right: 100%;
+    margin-left: 0;
+    margin-right: -1px;
+  }
+
+  .navbar .dropdown-menu .has-submenu:hover>.dropdown-menu,
+  .navbar .dropdown-menu .has-submenu:focus-within>.dropdown-menu {
+    display: block;
+  }
+}
+
+/* a header label stored inside a submenu toggle should look like a regular entry */
+.navbar .dropdown-menu .has-submenu>.dropdown-toggle>.dropdown-header {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: bold;
+}
+
+/* collapsed navbar: no room to fly out, indent the submenu inline instead */
+@media (max-width: 1199.98px) {
+  .navbar .dropdown-menu .has-submenu>.dropdown-menu {
+    border: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-left: 1rem;
+  }
+}

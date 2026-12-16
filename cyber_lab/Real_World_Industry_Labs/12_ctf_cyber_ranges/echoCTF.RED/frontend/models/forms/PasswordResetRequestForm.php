@@ -1,0 +1,78 @@
+<?php
+
+namespace app\models\forms;
+
+use Yii;
+use yii\base\Model;
+use app\models\Player;
+use yii\behaviors\AttributeTypecastBehavior;
+
+/**
+ * Password reset request form
+ */
+class PasswordResetRequestForm extends Model
+{
+  public $email;
+  public $captcha;
+
+
+  /**
+   * {@inheritdoc}
+   */
+  public function rules()
+  {
+    return [
+      ['email', 'trim'],
+      ['email', 'required'],
+      ['email', 'email'],
+      [
+        'email',
+        'exist',
+        'targetClass' => '\app\models\Player',
+        'filter' => ['status' => Player::STATUS_ACTIVE],
+        'message' => \Yii::t('app', 'There is no user with this email address.')
+      ],
+      ['captcha', 'captcha'],
+    ];
+  }
+
+  /**
+   * Sends an email with a link, for resetting the password.
+   *
+   * @return bool whether the email was send
+   */
+  public function sendEmail()
+  {
+    /* @var $player Player */
+    $player = Player::findOne([
+      'status' => Player::STATUS_ACTIVE,
+      'email' => $this->email,
+    ]);
+    $password_reset_ip = intval(Yii::$app->cache->memcache->get('password_reset_ip:' . \Yii::$app->request->userIp));
+    $password_reset_email = intval(Yii::$app->cache->memcache->get('password_reset_email:' . $this->email));
+    if ((Yii::$app->sys->password_reset_ip !== false && $password_reset_ip >= intval(Yii::$app->sys->password_reset_ip)) || (Yii::$app->sys->password_reset_email !== false && $password_reset_email >= intval(Yii::$app->sys->password_reset_email))) {
+      $this->addError('email', \Yii::t('app', 'Too many password reset requests. Please wait and try again later.'));
+      return false;
+    }
+
+    if ($player === null) {
+      return false;
+    }
+
+    if (!Player::isPasswordResetTokenValid($player->password_reset_token)) {
+      $player->generatePasswordResetToken();
+    }
+    $mc = Yii::$app->cache->memcache;
+    if (!$mc->add('password_reset_ip:' . \Yii::$app->request->userIp, 1, \Yii::$app->sys->password_reset_ip_timeout))
+      $mc->increment('password_reset_ip:' . \Yii::$app->request->userIp);
+    if (!$mc->add('password_reset_email:' . $this->email, 1, \Yii::$app->sys->password_reset_email_timeout))
+      $mc->increment('password_reset_email:' . $this->email);
+    $subject = \Yii::t('app', 'Password reset request for {event_name}', ['event_name' => trim(Yii::$app->sys->event_name)]);
+    $resetLink = \Yii::$app->urlManager->createAbsoluteUrl(['site/reset-password', 'token' => $player->password_reset_token]);
+    $mailHeaders = [
+      ['X-tag', 'password-reset'],
+      ['X-Metadata-Requestor-IP', \Yii::$app->request->userIp],
+    ];
+    return $player->mailTemplate('passwordResetToken', $subject, ['resetLink' => $resetLink], $mailHeaders);
+  }
+}

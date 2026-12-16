@@ -1,0 +1,59 @@
+@extends('layouts.topnav')
+
+@section('content')
+    <div class="row">
+        <div class="col-sm-6 offset-sm-3">
+
+            <div class="card card-primary">
+                <div class="card-header">
+                    <span class="card-title">Login</span>
+                </div>
+                <form action="{{ route('auth.login') }}" method="post" role="form">
+                    @csrf
+
+                    <div class="card-body">
+
+                        {{-- Email --}}
+                        <div class="row mb-3">
+                            <label for="email" class="col-sm-3 col-form-label">Email</label>
+                            <div class="col-sm-9">
+                                <input type="email" name="email" id="email" class="form-control" placeholder="Email" value="{{ old('email') }}" required autofocus>
+                            </div>
+                        </div>
+
+                        {{-- Password --}}
+                        <div class="row mb-3">
+                            <label for="password" class="col-sm-3 col-form-label">Password</label>
+                            <div class="col-sm-9">
+                                <input type="password" name="password" id="password" class="form-control" placeholder="Password" required>
+                                <span class="form-text">
+                                    Forgot your password? <a href="{{ route('auth.password.request') }}">Reset Password</a>
+                                </span>
+                            </div>
+                        </div>
+
+                        {{-- Remember Me --}}
+                        <div class="row mb-3">
+                            <div class="offset-sm-3 col-sm-9">
+                                <div class="form-check">
+                                    <input type="checkbox" name="remember" id="remember" class="form-check-input" checked>
+                                    <label for="remember" class="form-check-label">Remember me</label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                        <div class="float-end">
+                            Don't have an account? <a href="{{ route('auth.register') }}">Register</a>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+@endsection

@@ -1,0 +1,46 @@
+name: fj2-autotype
+
+services:
+  artifact:
+    build:
+      context: ./artifact
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    tmpfs:
+      - /www:rw,nosuid,nodev,size=8m,uid=65532,gid=65532,mode=1777
+      - /build:rw,nosuid,nodev,size=8m,uid=65532,gid=65532,mode=1777
+      - /tmp:rw,nosuid,nodev,size=8m,uid=65532,gid=65532,mode=1777
+    networks: [fj2lab]
+
+  target:
+    build:
+      context: ./target
+      args:
+        BASE_IMAGE: ${LAB_BASE_IMAGE:-eclipse-temurin:8-jdk}
+        FASTJSON2_VERSION: ${LAB_FASTJSON2_VERSION:-2.0.62}
+    depends_on: [artifact]
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    environment:
+      # safeMode is a fastjson2 SYSTEM PROPERTY read at provider init, so it is set here.
+      JAVA_TOOL_OPTIONS: >-
+        -Djava.io.tmpdir=/tmp
+        -Dfastjson2.parser.safeMode=${LAB_SAFE_MODE:-false}
+        -Dfastjson.parser.safeMode=${LAB_SAFE_MODE:-false}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m,uid=65532,gid=65532,mode=1777
+    networks: [fj2lab]
+
+networks:
+  fj2lab:
+    internal: true

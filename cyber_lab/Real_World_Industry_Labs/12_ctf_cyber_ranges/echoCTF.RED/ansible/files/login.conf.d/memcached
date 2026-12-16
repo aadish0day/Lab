@@ -1,0 +1,6 @@
+memcached:\
+  :datasize-cur=4608M:\
+  :datasize-max=4608M:\
+  :openfiles-cur=200000:\
+  :openfiles-max=200000:\
+  :tc=daemon:

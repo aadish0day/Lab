@@ -1,0 +1,123 @@
+{
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+    "cveId": "",
+    "assignerOrgId": "d745fec1-a142-45ad-8db6-5b688e786db6",
+    "requesterUserId": "00000000-0000-4000-9000-000000000000",
+    "serial": 1,
+    "state": "PUBLISHED"
+  },
+  "containers": {
+    "cna": {
+      "x_theConversation": [
+        {
+          "authorRole": "CNA-LR",
+          "visibility": "public"
+        }
+      ],
+      "x_Read_Landing": {
+        "x_Acknowledge": "NO"
+      },
+      "x_Other_CNA": {
+        "x_CNA_Contact": "IN-CNA-LR-SCOPE"
+      },
+      "x_Request_Type": {
+        "x_Publication_Request": "NO"
+      },
+      "providerMetadata": {
+        "orgId": "d745fec1-a142-45ad-8db6-5b688e786db6"
+      },
+      "problemTypes": [
+        {
+          "descriptions": [
+            {
+              "lang": "en",
+              "description": "",
+              "type": "CWE"
+            }
+          ]
+        }
+      ],
+      "affected": [
+        {
+          "vendor": "",
+          "product": "",
+          "versions": [
+            {
+              "status": "affected",
+              "version": ""
+            }
+          ],
+          "defaultStatus": "unaffected"
+        }
+      ],
+      "descriptions": [
+        {
+          "lang": "en",
+          "value": "[EXAMPLE DESCRIPTION] Supplier Product through version is affected by vulnerability type because file/function fails to enforce the intended control. Attack chain: a caller sends parameter to endpoint (source), which reaches sink without sanitization. Vulnerable code in src/path/File.ext:\n\npublic ReturnType method(String param) {\n    sink(param);\n}\n\nHTTP PoC:\n\nGET /path HTTP/1.1\nHost: TARGET\n\nImpact: a remote attacker can cause the stated impact on a default deployment.",
+          "supportingMedia": [
+            {
+              "type": "text/html",
+              "base64": false,
+              "value": "<p>[EXAMPLE DESCRIPTION] Supplier Product through version is affected by vulnerability type because file/function fails to enforce the intended control.</p><p>Attack chain: a caller sends parameter to endpoint (source), which reaches sink without sanitization.</p><p>Vulnerable code in <code>src/path/File.ext</code>:</p><pre>public ReturnType method(String param) {\n    sink(param);\n}</pre><pre>GET /path HTTP/1.1\nHost: TARGET</pre><p>Impact: a remote attacker can cause the stated impact on a default deployment.</p>"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "url": "https://"
+        }
+      ],
+      "metrics": [
+        {
+          "format": "CVSS",
+          "scenarios": [
+            {
+              "lang": "en",
+              "value": "GENERAL"
+            }
+          ],
+          "cvssV3_1": {
+            "version": "3.1",
+            "attackVector": "NETWORK",
+            "attackComplexity": "LOW",
+            "privilegesRequired": "NONE",
+            "userInteraction": "NONE",
+            "scope": "UNCHANGED",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "HIGH",
+            "availabilityImpact": "HIGH",
+            "baseSeverity": "CRITICAL",
+            "baseScore": 9.8,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          },
+          "cvssV4_0": {
+            "version": "4.0",
+            "attackVector": "NETWORK",
+            "attackComplexity": "LOW",
+            "attackRequirements": "NONE",
+            "privilegesRequired": "NONE",
+            "userInteraction": "NONE",
+            "vulnConfidentialityImpact": "HIGH",
+            "vulnIntegrityImpact": "HIGH",
+            "vulnAvailabilityImpact": "HIGH",
+            "subConfidentialityImpact": "NONE",
+            "subIntegrityImpact": "NONE",
+            "subAvailabilityImpact": "NONE",
+            "baseSeverity": "CRITICAL",
+            "baseScore": 9.3,
+            "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+          }
+        }
+      ],
+      "source": {
+        "discovery": "UNKNOWN"
+      },
+      "x_generator": {
+        "engine": "CVE-Request-form 0.0.1"
+      }
+    }
+  }
+}

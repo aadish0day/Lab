@@ -1,0 +1,13 @@
+myname: "conductor.mydomain"
+hostname: "conductor.mydomain"
+ansible_host: "1.2.3.4"
+domain_name: "conductor.mydomain"
+interconnect_interface: "vio2"
+targets_interface: vio1
+targets_if_ipv4: 10.0.0.123
+interconnect_interface_ip: 10.7.0.123
+targets_netmask: 255.255.0.0
+grafana_user: admin
+grafan_password: grafana
+APP_DIR: "/root/sources"
+REPO: "/root/sources"

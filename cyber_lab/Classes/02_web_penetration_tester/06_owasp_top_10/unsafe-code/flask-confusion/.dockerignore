@@ -1,0 +1,11 @@
+__pycache__
+**/*.pyc
+.DS_Store
+.env
+
+# PoC files
+**/*.http
+# Auto-generated docs
+**/README.md
+**/readme.yml
+**/index.yml

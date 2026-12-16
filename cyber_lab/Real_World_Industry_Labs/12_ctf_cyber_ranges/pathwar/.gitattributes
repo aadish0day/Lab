@@ -1,0 +1,21 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Collapse generated files on GitHub
+vendor/* linguist-vendored
+*/vendor/* linguist-vendored
+deployments/keycloak/themes/pathwar/**/lib/** linguist-vendored
+*.gen.go linguist-generated
+*.gen.yml linguist-generated
+*.gen.graphql linguist-generated
+*.pb.go linguist-generated
+*.swagger.json linguist-generated
+swagger.yaml linguist-generated
+go.sum linguist-generated
+gen.sum linguist-generated
+AUTHORS linguist-generated
+tool/forestadmin/**/*.js linguist-generated
+tool/forestadmin/**/*.json linguist-generated
+
+# Reduce conflicts on markdown files
+*.md merge=union

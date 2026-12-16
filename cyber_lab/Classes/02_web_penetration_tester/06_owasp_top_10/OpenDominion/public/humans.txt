@@ -1,0 +1,25 @@
+/* PROJECT */
+    Name:           OpenDominion
+    URL:            https://opendominion.net
+    Repository:     https://github.com/OpenDominion/OpenDominion
+    Created:        2013-02-04
+    Languages:      PHP, MySQL, JavaScript, HTML, CSS
+    Components:     Laravel, AdminLTE, jQuery
+    Services:       Scaleway, NameCheap, CloudFlare, Bugsnag, Zabbix, Travis, StyleCI, Scrutinizer
+    Editors:        PhpStorm, VS Code
+
+/* TEAM */
+    Project Lead:   InternetFett
+    Contact:        internetfett [at] gmail [dot] com
+
+    Developer:      Slz
+
+/* THANKS */
+    Original Creator: Ross
+
+    Dominion Veterans: (too many to list, you know who you are)
+
+    Homepage Artwork: Mevnie
+
+/* SITE */
+    Language:       English

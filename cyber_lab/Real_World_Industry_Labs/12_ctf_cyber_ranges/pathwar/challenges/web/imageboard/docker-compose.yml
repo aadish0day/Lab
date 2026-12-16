@@ -1,0 +1,37 @@
+version: '3.7'
+
+# releases metadata (optional)
+x-pathwar:
+  challenge:
+    name: "Image Board"
+    slug: imageboard
+    locale: "en"
+    author: "Pathwar Staff"
+    homepage: https://github.com/pathwar/pathwar/tree/master/challenges/web/imageboard
+  flavor:
+    purchase_price: 5
+    validation_reward: 15
+    body: "The passphrase is commented somewhere in the source."
+    passphrases: 1
+    category: web
+    tags:
+      - injection
+    redump-policy:
+      - strategy: on-validation
+      - strategy: every
+        delay: 1d
+
+services:
+  front:
+    build: front
+    ports:
+      - 80
+    depends_on:
+      - mysql
+    links:
+      - mysql
+
+  mysql:
+    build: mysql
+    expose:
+      - 3306

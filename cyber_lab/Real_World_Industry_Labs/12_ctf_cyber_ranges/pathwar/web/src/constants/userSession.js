@@ -1,0 +1,1 @@
+export const USER_AUTH_SESSION_TOKEN = "AUTH_TOKEN";

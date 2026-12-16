@@ -1,0 +1,7 @@
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/Threat-Hunting-Docker-Lab/mordor/empire_mimikatz_lsadump_patch_2020-08-07103913.json filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/Threat-Hunting-Docker-Lab/mordor/empire_mimikatz_opth_2019-03-19131123.json filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/Threat-Hunting-Docker-Lab/mordor/covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/Threat-Hunting-Docker-Lab/mordor/empire_persistence_registry_modification_run_keys_standard_user_2020-09-04030609.json filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/11_soc_detection_threat_hunting/Threat-Hunting-Docker-Lab/mordor/empire_schtasks_creation_execution_elevated_user_2020-09-21175806.json filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/12_ctf_cyber_ranges/BloodCodeCTF/Reverse_Engineering/LPC/LPC/stockfish/stockfish filter=lfs diff=lfs merge=lfs -text
+cyber_lab/Real_World_Industry_Labs/12_ctf_cyber_ranges/MyAwesomeWebChallenge/challenges/LonelyBoy/php/phantomjs/bin/phantomjs filter=lfs diff=lfs merge=lfs -text

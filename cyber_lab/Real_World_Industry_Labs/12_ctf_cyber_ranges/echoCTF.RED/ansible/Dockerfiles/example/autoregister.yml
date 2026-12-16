@@ -1,0 +1,120 @@
+#!/usr/bin/env ansible-playbook
+---
+- name: Update container with gameplay data
+  hosts: 127.0.0.1
+  connection: local
+  gather_facts: true
+  serial: 1
+  vars:
+  tasks:
+  - include_vars: /tmp/variables.yml
+
+  - name: Ensure groups exist
+    group:
+      name: "{{item.group}}"
+      gid: "{{item.uid|default(omit)}}"
+      state: present
+    with_items: "{{DETAILS}}"
+    when: DETAILS is defined and item.module is defined and item.module=='user' and item.group is defined
+
+  - name: users based on details
+    user:
+      name: "{{item.username}}"
+      shell: "{{item.shell|default('/bin/bash')}}"
+      comment: "{{item.gecos}}"
+      uid: "{{item.uid|default(omit)}}"
+      group: "{{item.group|default(omit)}}"
+      groups: "{{item.groups|default(omit)}}"
+      password: "{{item.password}}"
+      generate_ssh_key: "{{item.generate_ssh_key|default(omit)}}"
+      ssh_key_file: "{{item.ssh_key_file|default(omit)}}"
+      system: "{{item.system|default(omit)}}"
+      home: "{{item.home|default(omit)}}"
+      state: present
+      update_password: always
+    with_items: "{{DETAILS}}"
+    when: DETAILS is defined and item.module is defined and item.module=='user'
+
+  - name: "Create flags on local filesystem"
+    when: item.path is defined
+    with_items: "{{ETSCTF_TREASURES}}"
+    file:
+      path: "{{item.path}}{{item.code}}"
+      state: touch
+
+  - name: "Create flag with content on local filesystem to be used as volumes"
+    when: item.fullpath is defined
+    with_items: "{{ETSCTF_TREASURES}}"
+    lineinfile:
+      create: yes
+      dest: "{{item.fullpath}}"
+      line: '{{item.content|default("ETSCTF_"+item.code)}}'
+
+  - name: Replace ETSCTF placeholders
+    when: item.replace is defined
+    with_items: "{{ETSCTF_TREASURES}}"
+    replace:
+      dest: '{{item.file}}'
+      regexp: '{{item.replace}}'
+      replace: 'ETSCTF_{{item.code}}'
+      backup: no
+
+  - name: BUILD_COMMANDS.exec
+    become_user: "{{item.become|default('root')}}"
+    become: "{{ item.become is defined }}"
+    when: BUILD_COMMANDS is defined and BUILD_COMMANDS.exec is defined and EXEC_BEFORE_REPLACE is defined
+    with_items: "{{BUILD_COMMANDS.exec}}"
+    raw: "{{item.cmd}}"
+
+
+  - name: BUILD_COMMANDS.replace
+    when: BUILD_COMMANDS is defined and BUILD_COMMANDS.replace is defined
+    with_items: "{{BUILD_COMMANDS.replace}}"
+    replace:
+      dest: '{{item.file}}'
+      regexp: '{{item.pattern}}'
+      replace: '{{item.value}}'
+      backup: no
+
+  - name: BUILD_COMMANDS.exec
+    become_user: "{{item.become|default('root')}}"
+    become: "{{ item.become is defined }}"
+    when: BUILD_COMMANDS is defined and BUILD_COMMANDS.exec is defined and EXEC_BEFORE_REPLACE is not defined
+    with_items: "{{BUILD_COMMANDS.exec}}"
+    raw: "{{item.cmd}}"
+
+  - name: Generate INI files
+    when: INI_FILES is defined
+    ini_file:
+      path: "{{item.file}}"
+      section: "{{item.section|default(omit)}}"
+      option: "{{item.option}}"
+      value: "{{item.value|default(omit)}}"
+      backup: false
+    with_items: "{{INI_FILES}}"
+
+  - name: Parse defined templates
+    when: templates is defined
+    template:
+      src: "{{item.src}}"
+      dest: "{{item.dest}}"
+      owner: "{{item.owner|default(omit)}}"
+      group: "{{item.group|default(omit)}}"
+      mode: "{{item.mode|default(omit)}}"
+    with_items: "{{templates}}"
+
+  - name: Copy raw configs
+    when: RAW_CONFS is defined
+    copy:
+      content: "{{item.value.content}}\n"
+      dest: "{{item.key}}"
+      mode: "{{item.value.mode|default(omit)}}"
+      owner: "{{item.value.uid|default(0)}}"
+      group: "{{item.value.gid|default(0)}}"
+    with_dict: "{{RAW_CONFS}}"
+
+  - name: Create Decoy flags
+    when: ETSCTF_DECOY is defined
+    debug:
+      var: ETSCTF_DECOY
+    with_sequence: start=1 end={{ ETSCTF_DECOY.number }}

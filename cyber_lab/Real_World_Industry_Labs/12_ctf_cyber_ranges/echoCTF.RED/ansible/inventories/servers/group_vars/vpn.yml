@@ -1,0 +1,26 @@
+REPO: /root/sources
+vpngw: "vpngw.example.red"
+egress_if: "vio0"
+targets_if: "vio1"
+echoCTF_VPN_mgmt_passwd: "openvpn"
+db_host: "10.7.0.253"
+db_name: "echoCTF"
+db_user: "vpnuser"
+db_pass: "vpnuserpass"
+#interconnect_mtu: 1500
+
+# List of files we take backups. This is simple tar.gz files of the folders
+backups:
+  - { tgz: "/altroot/root.tgz", src: '/root' }
+  - { tgz: "/altroot/etc.tgz", src: '/etc'  }
+  - { tgz: "/altroot/home.tgz", src: '/home'  }
+  - { tgz: "/altroot/var.tgz", src: '/var' }
+  - { tgz: "/altroot/usrlocal.tgz", src: '/usr/local' }
+  - { tgz: "/altroot/echoctf-federated.tgz", src: '/altroot/echoctf-federated.sql' }
+
+# Commands to execute priot to backup
+pre_backups:
+  - "mysqldump --no-data echoCTF > /altroot/echoctf-federated.sql"
+
+APP_DIR: /root/sources
+#rcctl_order: mysqld memcached qemu_ga openvpn supervisord heartbeatd findingsd

@@ -1,0 +1,3 @@
+gitPython
+pyyaml
+pymongo

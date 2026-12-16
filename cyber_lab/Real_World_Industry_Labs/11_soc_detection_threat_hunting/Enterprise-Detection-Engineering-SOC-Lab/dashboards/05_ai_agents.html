@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agents — SOC Lab</title>
+  <link rel="stylesheet" href="soc-theme.css">
+  <style>
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      display: flex; flex-direction: column; gap: var(--space-3);
+      transition: all 0.2s ease;
+    }
+    .agent-card.active { border-color: var(--accent); box-shadow: 0 0 16px rgba(59,130,246,.12); }
+    .agent-card:hover { transform: translateY(-2px); border-color: rgba(59,130,246,0.6); }
+
+    .agent-header { display: flex; align-items: center; gap: var(--space-3); }
+    .agent-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      background: var(--accent-dim); border: 1px solid rgba(59,130,246,.3);
+    }
+    .agent-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .agent-role { font-size: 10px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    .agent-tools { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .tool-tag {
+      font-size: 9px; padding: 2px 6px; border-radius: 3px;
+      background: var(--bg-input); color: var(--text-secondary);
+      border: 1px solid var(--border); font-family: var(--font-mono);
+    }
+
+    .mission-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: var(--space-5);
+    }
+    .mission-output {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: var(--space-4);
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.7;
+      min-height: 180px; max-height: 290px; overflow-y: auto;
+      color: var(--text-secondary);
+    }
+    .thinking-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: blink 1s infinite;
+      margin: 0 2px;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+    .job-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) 0; border-bottom: 1px solid rgba(31,45,74,.5); font-size: 12px;
+    }
+    .job-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-icon" style="text-decoration:none;font-size:15px;">🛡️</a>
+      <div class="brand-text"><span class="brand-title">SOC Lab v2</span><span class="brand-sub">COMMAND CENTER</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Dashboards</div>
+                              <ul class="sidebar-nav">
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:8px 12px 4px;">Enterprise SOC Tiers</li>
+        <li class="nav-item"><a href="01_soc_command_center.html"><span class="nav-icon">📊</span><span>01 SOC Command Center</span></a></li>
+        <li class="nav-item"><a href="02_incident_operations.html"><span class="nav-icon">🚨</span><span>02 Incident Operations</span></a></li>
+        <li class="nav-item"><a href="03_detection_engineering.html"><span class="nav-icon">🛠️</span><span>03 Detection Engineering</span></a></li>
+        <li class="nav-item"><a href="04_mitre_attack.html"><span class="nav-icon">⚡</span><span>04 MITRE ATT&CK Matrix</span></a></li>
+        <li class="nav-item"><a href="05_threat_hunting.html"><span class="nav-icon">🔎</span><span>05 Threat Hunting Sandbox</span></a></li>
+        <li class="nav-item"><a href="06_network_security.html"><span class="nav-icon">🌐</span><span>06 Network Security & NSM</span></a></li>
+        <li class="nav-item"><a href="07_endpoint_security.html"><span class="nav-icon">🖥️</span><span>07 Endpoint Security</span></a></li>
+        <li class="nav-item"><a href="08_ai_soc.html"><span class="nav-icon">🤖</span><span>08 Autonomous AI SOC</span></a></li>
+        <li class="nav-item"><a href="09_platform_health.html"><span class="nav-icon">💚</span><span>09 Platform Health</span></a></li>
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:12px 12px 4px;border-top:1px solid var(--border);margin-top:8px;">Specialized Engines</li>
+        <li class="nav-item"><a href="02_opensearch_siem.html"><span class="nav-icon">🔍</span><span>OpenSearch SIEM</span></a></li>
+        <li class="nav-item"><a href="03_zeek_network.html"><span class="nav-icon">📡</span><span>Zeek NSM Evidence</span></a></li>
+        <li class="nav-item"><a href="04_suricata_ids.html"><span class="nav-icon">🛡️</span><span>Suricata IDS / IPS</span></a></li>
+        <li class="nav-item"><a href="05_ai_agents.html" class="active"><span class="nav-icon">🧠</span><span>CrewAI Multi-Agent</span></a></li>
+        <li class="nav-item"><a href="06_iris_cases.html"><span class="nav-icon">📋</span><span>DFIR-IRIS Cases</span></a></li>
+        <li class="nav-item"><a href="07_caldera_attack.html"><span class="nav-icon">⚔️</span><span>Caldera Adversary Sim</span></a></li>
+        <li class="nav-item"><a href="08_misp_ti.html"><span class="nav-icon">🌍</span><span>MISP Threat Intel</span></a></li>
+        <li class="nav-item"><a href="09_velociraptor.html"><span class="nav-icon">🦖</span><span>Velociraptor VQL</span></a></li>
+        <li class="nav-item"><a href="10_responder_redteam.html"><span class="nav-icon">🎭</span><span>Responder Red Team</span></a></li>
+        <li class="nav-item"><a href="12_purple_team.html"><span class="nav-icon">🎯</span><span>Purple Team Matrix</span></a></li>
+        <li class="nav-item"><a href="14_cloud_security.html"><span class="nav-icon">☁️</span><span>Cloud Security SOC</span></a></li>
+        <li class="nav-item"><a href="15_malware_analysis.html"><span class="nav-icon">🧬</span><span>Malware & YARA</span></a></li>
+        <li class="nav-item"><a href="16_d3fend_matrix.html"><span class="nav-icon">🛡️</span><span>MITRE D3FEND</span></a></li>
+        <li class="nav-item"><a href="17_asset_inventory.html"><span class="nav-icon">🖥️</span><span>Asset Inventory</span></a></li>
+        <li class="nav-item"><a href="18_threat_intel_feeds.html"><span class="nav-icon">📡</span><span>Threat Feeds Hub</span></a></li>
+        <li class="nav-item"><a href="19_network_topology.html"><span class="nav-icon">🗺️</span><span>Network Topology</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <span>SOC Lab v2.0</span>
+      <button onclick="window.openSocThemeModal()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-accent);padding:2px 8px;border-radius:4px;font-size:10px;cursor:pointer;">🎨 Theme</button>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="page-icon">🤖</span> AI Agents (CrewAI + Ollama)</div>
+    <span class="topbar-meta">CrewAI · llama3.2:3b · FastAPI :8500</span>
+    <div class="topbar-right">
+      <a href="http://localhost:8500/docs" target="_blank" class="btn btn-ghost btn-sm">API Docs ↗</a>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Portal</a>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <div class="grid-4 mb-4">
+      <div class="kpi-card low">
+        <div class="kpi-label">Agents Online</div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-sub">all healthy</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Jobs Processed</div>
+        <div class="kpi-value" id="kpi-jobs">7</div>
+        <div class="kpi-sub">completed</div>
+      </div>
+      <div class="kpi-card medium">
+        <div class="kpi-label">Ollama Model</div>
+        <div class="kpi-value" style="font-size:16px;margin-top:4px">llama3.2</div>
+        <div class="kpi-sub">3B · local inference</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Response</div>
+        <div class="kpi-value">3.4s</div>
+        <div class="kpi-sub">per analysis</div>
+      </div>
+    </div>
+
+    <!-- Agent cards with direct trigger buttons -->
+    <div class="grid-4 mb-4">
+      <div class="agent-card active">
+        <div class="agent-header">
+          <div class="agent-icon">🔬</div>
+          <div><div class="agent-name">Threat Analyst</div><div class="agent-role">SOC L3 · max_iter=8</div></div>
+        </div>
+        <div class="agent-tools">
+          <span class="tool-tag">OpenSearch</span>
+          <span class="tool-tag">MISP</span>
+        </div>
+        <button class="btn btn-ghost btn-sm w-full mt-2" onclick="triggerSingleAgent('Threat Analyst', 'Correlating alert signals with MISP threat intelligence feeds...')">⚡ Correlate MISP</button>
+        <div style="margin-top:auto">
+          <div class="progress-bar"><div class="progress-fill low" style="width:85%"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Confidence: 85%</div>
+        </div>
+      </div>
+
+      <div class="agent-card active">
+        <div class="agent-header">
+          <div class="agent-icon">🚑</div>
+          <div><div class="agent-name">Incident Responder</div><div class="agent-role">DFIR Lead · max_iter=10</div></div>
+        </div>
+        <div class="agent-tools">
+          <span class="tool-tag">OpenSearch</span>
+          <span class="tool-tag">IRIS</span>
+          <span class="tool-tag">Velociraptor</span>
+        </div>
+        <button class="btn btn-ghost btn-sm w-full mt-2" onclick="triggerSingleAgent('Incident Responder', 'Synthesizing IRIS containment playbook and host isolation plan...')">⚡ Build IRIS Plan</button>
+        <div style="margin-top:auto">
+          <div class="progress-bar"><div class="progress-fill low" style="width:92%"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Confidence: 92%</div>
+        </div>
+      </div>
+
+      <div class="agent-card active">
+        <div class="agent-header">
+          <div class="agent-icon">🎯</div>
+          <div><div class="agent-name">Threat Hunter</div><div class="agent-role">Purple Team · max_iter=12</div></div>
+        </div>
+        <div class="agent-tools">
+          <span class="tool-tag">OpenSearch</span>
+          <span class="tool-tag">Velociraptor</span>
+        </div>
+        <button class="btn btn-ghost btn-sm w-full mt-2" onclick="triggerSingleAgent('Threat Hunter', 'Executing proactive VQL hunt across endpoints for anomalous parent-child chains...')">⚡ Run VQL Hunt</button>
+        <div style="margin-top:auto">
+          <div class="progress-bar"><div class="progress-fill medium" style="width:71%"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Confidence: 71%</div>
+        </div>
+      </div>
+
+      <div class="agent-card active">
+        <div class="agent-header">
+          <div class="agent-icon">⚙️</div>
+          <div><div class="agent-name">Detection Engineer</div><div class="agent-role">Sigma/YARA · max_iter=8</div></div>
+        </div>
+        <div class="agent-tools">
+          <span class="tool-tag">SigmaGen</span>
+          <span class="tool-tag">CoverageGap</span>
+        </div>
+        <button class="btn btn-ghost btn-sm w-full mt-2" onclick="triggerSingleAgent('Detection Engineer', 'Synthesizing new YAML Sigma rule for detected unhandled MITRE technique...')">⚡ Draft Sigma Rule</button>
+        <div style="margin-top:auto">
+          <div class="progress-bar"><div class="progress-fill low" style="width:78%"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Confidence: 78%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-4">
+      <!-- Mission launcher -->
+      <div class="mission-box">
+        <div class="section-header mb-3" style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="section-title">Autonomous Mission Dispatcher</div>
+          <button class="btn btn-ghost btn-sm" onclick="clearOutput()">Clear</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+          <div>
+            <label style="font-size:11px;color:var(--text-secondary);display:block;margin-bottom:3px;">Workflow Preset</label>
+            <select class="input" id="mission-select" style="width:100%;">
+              <option value="investigate">investigate_alert — Full SOC Multi-Agent Investigation</option>
+              <option value="hunt">threat_hunt — Hypothesis-Driven Hunt & Correlation</option>
+              <option value="triage">triage_incident — Rapid Triage & Severity Assignment</option>
+              <option value="gaps">detection_gaps — MITRE ATT&CK Coverage Analysis</option>
+              <option value="report">weekly_report — Executive Threat & Triage Report</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-secondary);display:block;margin-bottom:3px;">Incident Context / Query (Optional)</label>
+            <input type="text" id="custom-prompt" class="input" placeholder="e.g., Investigate mimikatz execution on WORKSTATION-12 from 10.0.0.200" style="width:100%;">
+          </div>
+        </div>
+        <button class="btn btn-primary w-full" id="run-btn" onclick="runMission()">▶ Run Autonomous Mission</button>
+        <div class="mission-output mt-4" id="mission-output">
+          <span style="color:var(--text-muted)">Select a mission or trigger an agent above to begin AI analysis…</span>
+        </div>
+      </div>
+
+      <!-- Job list -->
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;">
+          <span class="card-title">📋 Autonomous Job Queue</span>
+          <span class="badge badge-accent" id="job-badge">Live Jobs</span>
+        </div>
+        <div class="card-body" id="jobs-container" style="padding-top:var(--space-3);max-height:360px;overflow-y:auto;">
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">investigate_alert · INC-001 · APT-29 Attribution</span>
+            <span class="text-muted text-xs mono">12:47</span>
+          </div>
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">threat_hunt · lateral_movement hypothesis</span>
+            <span class="text-muted text-xs mono">12:31</span>
+          </div>
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">detection_gaps · 10 techniques uncovered</span>
+            <span class="text-muted text-xs mono">11:55</span>
+          </div>
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">triage_incident · LLMNR poisoning event</span>
+            <span class="text-muted text-xs mono">10:49</span>
+          </div>
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">investigate_alert · INC-002 · Brute force</span>
+            <span class="text-muted text-xs mono">10:12</span>
+          </div>
+          <div class="job-row">
+            <span class="badge badge-low">DONE</span>
+            <span style="flex:1;font-size:11px">weekly_report · SOC summary generated</span>
+            <span class="text-muted text-xs mono">09:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let jobCounter = 7;
+
+function tsNow() {
+  const n = new Date();
+  return [n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+const MISSION_OUTPUTS = {
+  investigate: `[Threat Analyst] Querying OpenSearch for alert INC-001...
+  → Found 47 related events across 3 hosts
+  → MITRE mapping: T1557.001, T1110, T1021.002
+
+[Incident Responder] Creating IRIS case INC-2026-001...
+  → Case created: id=42, title="APT-29 Suspected Intrusion"
+  → Triggering Velociraptor hunt on WORKSTATION-07
+
+[Threat Hunter] Cross-referencing MISP for IOCs...
+  → 192.168.1.105: MATCHED — APT-29 known C2 infrastructure
+  → Confidence: HIGH
+
+[CONCLUSION] Attributed to APT-29 (Cozy Bear) with 85% confidence.
+  → Recommended: Isolate WORKSTATION-07, rotate credentials,
+    block 192.168.1.105 at perimeter.`,
+
+  hunt: `[Threat Hunter] Loading hypothesis: lateral_movement_via_smb
+  → Querying for EventID 4648, 4624 type=3 cross-host...
+  → Found 14 successful lateral auth events
+  → Source: WORKSTATION-07 | Destinations: 4 unique hosts
+
+[Threat Analyst] Enriching with MISP context...
+  → No direct IOC matches, but TTP pattern matches APT-29
+
+[HUNT RESULT] Hypothesis CONFIRMED.
+  → 4 hosts accessed laterally over 35 minutes
+  → Recommend: Network segmentation review, PtH mitigation`,
+
+  triage: `[Incident Responder] Rapid triage of LLMNR poisoning...
+  → Event type: T1557.001 (LLMNR/NBT-NS Poisoning)
+  → Attacker: 192.168.1.105 | Victims: 5 hosts
+  → Captured hashes: NTLMv2 (crackable offline)
+
+  Severity: CRITICAL
+  Containment: Block attacker IP immediately
+  Next step: Disable LLMNR via GPO (Computer Config → DNS Client)`,
+
+  gaps: `[Detection Engineer] Analysing MITRE ATT&CK coverage...
+  → Covered (14): T1059.001, T1110, T1003.001, T1053.005...
+  → GAP (10): T1055, T1078, T1134, T1490, T1027...
+
+  Generating Sigma rules for top gaps:
+  → T1055 (Process Injection) — rule written ✓
+  → T1078 (Valid Accounts) — rule written ✓
+  → T1134 (Access Token) — rule written ✓`,
+
+  report: `[Weekly SOC Report — Week 17, 2026]
+  ─────────────────────────────────────
+  Total Events: 8,241 | Alerts: 127 | Cases: 4
+  Critical: 3 | High: 8 | Medium: 21
+
+  Top Techniques: T1557.001 (31), T1059.001 (9), T1110 (8)
+  Detections by Source: Zeek (38%), Sysmon (29%), Suricata (18%)
+
+  Incidents: INC-001 (APT-29, closed), INC-002 (BruteForce, open)
+  Recommended Actions: Disable LLMNR, Patch MS17-010, MFA rollout`
+};
+
+function clearOutput() {
+  document.getElementById('mission-output').innerHTML = '<span style="color:var(--text-muted)">Output cleared. Ready for next mission.</span>';
+}
+
+function addJobRecord(title) {
+  jobCounter++;
+  document.getElementById('kpi-jobs').textContent = jobCounter;
+  const container = document.getElementById('jobs-container');
+  const row = document.createElement('div');
+  row.className = 'job-row';
+  row.innerHTML = `
+    <span class="badge badge-low">DONE</span>
+    <span style="flex:1;font-size:11px">${title}</span>
+    <span class="text-muted text-xs mono">${tsNow()}</span>
+  `;
+  container.prepend(row);
+}
+
+function triggerSingleAgent(agentName, text) {
+  const out = document.getElementById('mission-output');
+  out.innerHTML = `<span style="color:var(--accent)">[${agentName}]</span> Dispatching task: ${text} <span class="thinking-dot"></span>`;
+  setTimeout(() => {
+    out.innerHTML += `\n<span style="color:var(--low)">[${agentName} ✓ COMPLETE]</span> Execution successful. Telemetry verified and ingested into SIEM index.`;
+    addJobRecord(`${agentName} · Direct Task Execution`);
+  }, 1000);
+}
+
+function runMission() {
+  const mission = document.getElementById('mission-select').value;
+  const custom = document.getElementById('custom-prompt').value.trim();
+  const out = document.getElementById('mission-output');
+  const btn = document.getElementById('run-btn');
+
+  btn.disabled = true;
+  btn.textContent = 'Running Mission…';
+  out.innerHTML = `<span style="color:var(--accent)">Initialising CrewAI multi-agent crew</span> <span class="thinking-dot"></span><span class="thinking-dot" style="animation-delay:.3s"></span><span class="thinking-dot" style="animation-delay:.6s"></span>\n`;
+
+  if (custom) {
+    out.innerHTML += `<span style="color:var(--text-muted)">User Prompt: "${custom}"</span>\n\n`;
+  }
+
+  setTimeout(() => {
+    const raw = MISSION_OUTPUTS[mission] || MISSION_OUTPUTS.investigate;
+    const lines = raw.split('\n');
+    lines.forEach((l, i) => {
+      setTimeout(() => {
+        out.innerHTML += `<span style="color:${l.startsWith('[')? 'var(--accent)' : 'var(--text-secondary)'}">${l}\n</span>`;
+        out.scrollTop = out.scrollHeight;
+      }, i * 60);
+    });
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '▶ Run Autonomous Mission';
+      addJobRecord(`${mission} · ${custom ? 'Custom Query' : 'Preset Run'}`);
+    }, lines.length * 60 + 300);
+  }, 900);
+}
+</script>
+<script src="soc-copilot.js"></script>
+</body>
+</html>

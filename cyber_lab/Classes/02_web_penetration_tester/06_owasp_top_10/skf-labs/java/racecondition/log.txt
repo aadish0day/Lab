@@ -1,0 +1,2 @@
+hello.sh updated -- Mon Dec 05 11:03:28 CET 2022
+hello.sh cleaned -- Mon Dec 05 11:03:28 CET 2022

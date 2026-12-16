@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tier 1: SOC Command Center — Enterprise SOC Lab</title>
+  <link rel="stylesheet" href="soc-theme.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      width: 540px; max-width: 90vw; padding: var(--space-5); box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .chart-container-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .chart-container-card .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-icon" style="text-decoration:none;font-size:15px;">🛡️</a>
+      <div class="brand-text">
+        <span class="brand-title">SOC Lab v2</span>
+        <span class="brand-sub">ENTERPRISE PLATFORM</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+            <ul class="sidebar-nav">
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:8px 12px 4px;">Enterprise SOC Tiers</li>
+        <li class="nav-item"><a href="01_soc_command_center.html" class="active"><span class="nav-icon">📊</span><span>01 SOC Command Center</span></a></li>
+        <li class="nav-item"><a href="02_incident_operations.html"><span class="nav-icon">🚨</span><span>02 Incident Operations</span></a></li>
+        <li class="nav-item"><a href="03_detection_engineering.html"><span class="nav-icon">🛠️</span><span>03 Detection Engineering</span></a></li>
+        <li class="nav-item"><a href="04_mitre_attack.html"><span class="nav-icon">⚡</span><span>04 MITRE ATT&CK Matrix</span></a></li>
+        <li class="nav-item"><a href="05_threat_hunting.html"><span class="nav-icon">🔎</span><span>05 Threat Hunting Sandbox</span></a></li>
+        <li class="nav-item"><a href="06_network_security.html"><span class="nav-icon">🌐</span><span>06 Network Security & NSM</span></a></li>
+        <li class="nav-item"><a href="07_endpoint_security.html"><span class="nav-icon">🖥️</span><span>07 Endpoint Security</span></a></li>
+        <li class="nav-item"><a href="08_ai_soc.html"><span class="nav-icon">🤖</span><span>08 Autonomous AI SOC</span></a></li>
+        <li class="nav-item"><a href="09_platform_health.html"><span class="nav-icon">💚</span><span>09 Platform Health</span></a></li>
+        <li class="sidebar-section-header" style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;padding:12px 12px 4px;border-top:1px solid var(--border);margin-top:8px;">Specialized Engines</li>
+        <li class="nav-item"><a href="02_opensearch_siem.html"><span class="nav-icon">🔍</span><span>OpenSearch SIEM</span></a></li>
+        <li class="nav-item"><a href="03_zeek_network.html"><span class="nav-icon">📡</span><span>Zeek NSM Evidence</span></a></li>
+        <li class="nav-item"><a href="04_suricata_ids.html"><span class="nav-icon">🛡️</span><span>Suricata IDS / IPS</span></a></li>
+        <li class="nav-item"><a href="05_ai_agents.html"><span class="nav-icon">🧠</span><span>CrewAI Multi-Agent</span></a></li>
+        <li class="nav-item"><a href="06_iris_cases.html"><span class="nav-icon">📋</span><span>DFIR-IRIS Cases</span></a></li>
+        <li class="nav-item"><a href="07_caldera_attack.html"><span class="nav-icon">⚔️</span><span>Caldera Adversary Sim</span></a></li>
+        <li class="nav-item"><a href="08_misp_ti.html"><span class="nav-icon">🌍</span><span>MISP Threat Intel</span></a></li>
+        <li class="nav-item"><a href="09_velociraptor.html"><span class="nav-icon">🦖</span><span>Velociraptor VQL</span></a></li>
+        <li class="nav-item"><a href="10_responder_redteam.html"><span class="nav-icon">🎭</span><span>Responder Red Team</span></a></li>
+        <li class="nav-item"><a href="12_purple_team.html"><span class="nav-icon">🎯</span><span>Purple Team Matrix</span></a></li>
+        <li class="nav-item"><a href="14_cloud_security.html"><span class="nav-icon">☁️</span><span>Cloud Security SOC</span></a></li>
+        <li class="nav-item"><a href="15_malware_analysis.html"><span class="nav-icon">🧬</span><span>Malware & YARA</span></a></li>
+        <li class="nav-item"><a href="16_d3fend_matrix.html"><span class="nav-icon">🛡️</span><span>MITRE D3FEND</span></a></li>
+        <li class="nav-item"><a href="17_asset_inventory.html"><span class="nav-icon">🖥️</span><span>Asset Inventory</span></a></li>
+        <li class="nav-item"><a href="18_threat_intel_feeds.html"><span class="nav-icon">📡</span><span>Threat Feeds Hub</span></a></li>
+        <li class="nav-item"><a href="19_network_topology.html"><span class="nav-icon">🗺️</span><span>Network Topology</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <span>SOC Lab v2.0</span>
+      <button onclick="window.openSocThemeModal()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-accent);padding:2px 8px;border-radius:4px;font-size:10px;cursor:pointer;">🎨 Theme</button>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="page-icon">📊</span> Tier 1 — SOC Command Center &amp; Threat Telemetry</div>
+    <span class="topbar-meta" id="last-update">Real-Time Sensor Ingestion Stream</span>
+    <div class="topbar-right">
+      <div class="ws-indicator">
+        <div class="ws-dot connected" id="ws-dot"></div>
+        <span id="ws-label" style="color:var(--low);font-size:11px;">Live EPS: 842</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openSimModal()">+ Simulate Threat Event</button>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Portal</a>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Executive KPI Bar -->
+    <div class="grid-4 mb-4">
+      <div class="kpi-card critical">
+        <div class="kpi-label">Active Critical Alerts</div>
+        <div class="kpi-value" id="kpi-crit">3</div>
+        <div class="kpi-sub">T1003.001 (LSASS), T1059.001 (PowerShell)</div>
+      </div>
+      <div class="kpi-card high">
+        <div class="kpi-label">High Severity Triggers</div>
+        <div class="kpi-value" id="kpi-high">8</div>
+        <div class="kpi-sub">T1557 Responder, T1562.001 Defender Off</div>
+      </div>
+      <div class="kpi-card medium">
+        <div class="kpi-label">Total Events (24h)</div>
+        <div class="kpi-value" id="kpi-total">48,291</div>
+        <div class="kpi-sub">Normalized via Vector VRL Ingestion</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Pipeline Ingestion Rate</div>
+        <div class="kpi-value">842 EPS</div>
+        <div class="kpi-sub">6 Sensors Active · Zero Backlog</div>
+      </div>
+    </div>
+
+    <!-- Graph Charts Row 1: Ingestion Timeline & Severity Breakdown -->
+    <div class="grid-2 mb-4">
+      <div class="chart-container-card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>📈 24h Multi-Sensor Telemetry Ingestion Timeline (EPS)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="badge badge-accent" style="font-size:10px;">🖥️ Sysmon</span>
+            <span class="badge badge-low" style="font-size:10px;">📡 Zeek</span>
+            <span class="badge badge-critical" style="font-size:10px;">🛡️ Suricata</span>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container-card">
+        <div class="card-title">
+          <span>🎯 Alert Distribution by Severity Tier</span>
+          <span class="badge badge-critical">soc-alerts-*</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="severityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph Charts Row 2: MITRE Tactics & Adversary Emulation Radar -->
+    <div class="grid-2 mb-4">
+      <div class="chart-container-card">
+        <div class="card-title">
+          <span>⚡ MITRE ATT&amp;CK Tactic Detection Frequency</span>
+          <span class="badge badge-info">13 Sigma Rules</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="mitreBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container-card">
+        <div class="card-title">
+          <span>🕸️ Adversary Emulation &amp; Kill Chain Coverage Radar</span>
+          <span class="badge badge-low">Caldera &amp; Atomic Red Team</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="killchainRadarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph Charts Row 3: Protocol Traffic & Autonomous AI Triage -->
+    <div class="grid-2 mb-4">
+      <div class="chart-container-card">
+        <div class="card-title">
+          <span>🌐 Network Traffic Protocols &amp; Anomaly Volume (Zeek)</span>
+          <span class="badge badge-medium">Zeek conn.log / dns.log</span>
+        </div>
+        <div class="chart-wrap" style="height:260px;">
+          <canvas id="protoFlowChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container-card">
+        <div class="card-title">
+          <span>🤖 CrewAI Autonomous Multi-Agent Triage Verdicts</span>
+          <span class="badge badge-low">Llama-3 (94.2% Acc)</span>
+        </div>
+        <div class="chart-wrap" style="height:260px;">
+          <canvas id="aiVerdictsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Operational Triage Stream -->
+    <div class="grid-2-1 mb-4">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+          <span class="card-title">🚨 Real-Time Detection Alert Feed</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="feed-search" placeholder="Search alerts..." oninput="filterAlerts()" style="background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:3px 8px;border-radius:4px;font-size:11px;width:120px;">
+            <button class="filter-btn active" onclick="setSevFilter('all', this)">All</button>
+            <button class="filter-btn" onclick="setSevFilter('critical', this)">Crit</button>
+            <button class="filter-btn" onclick="setSevFilter('high', this)">High</button>
+            <button class="filter-btn" onclick="setSevFilter('medium', this)">Med</button>
+          </div>
+        </div>
+        <div id="alert-feed" class="alert-feed" style="max-height:380px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🎯 Top Target Endpoints &amp; Victims</span>
+        </div>
+        <div class="card-body-sm">
+          <div class="status-row"><span class="status-label" style="font-family:var(--font-mono)">WIN-DC01.corp.local</span><span class="badge badge-critical">14 Alerts (LSASS / Auth)</span></div>
+          <div class="status-row"><span class="status-label" style="font-family:var(--font-mono)">SRV-APP01.corp.local</span><span class="badge badge-high">6 Alerts (WMI / PsExec)</span></div>
+          <div class="status-row"><span class="status-label" style="font-family:var(--font-mono)">WS-FIN-04.corp.local</span><span class="badge badge-high">5 Alerts (PowerShell Macro)</span></div>
+          <div class="status-row"><span class="status-label" style="font-family:var(--font-mono)">LNX-PROXY01.dmz</span><span class="badge badge-medium">3 Alerts (DNS Tunnel / Recon)</span></div>
+          <div class="status-row"><span class="status-label" style="font-family:var(--font-mono)">SRV-SQL02.corp.local</span><span class="badge badge-low">1 Alert (Scheduled Task)</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal for Threat Simulation -->
+<div class="modal-overlay" id="sim-modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;font-size:16px;">⚡ Adversary Emulation &amp; Alert Injection</h3>
+    <p style="color:var(--text-secondary);font-size:12px;">Trigger realistic attack telemetry to validate end-to-end detection and SIEM alerting pipelines.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin:15px 0;">
+      <button class="btn btn-secondary" onclick="simulateAttack('T1003.001', 'LSASS Memory Dump', 'critical', 'WIN-DC01')">🔴 Mimikatz LSASS Dump (T1003.001)</button>
+      <button class="btn btn-secondary" onclick="simulateAttack('T1059.001', 'Encoded PowerShell C2', 'critical', 'WS-FIN-04')">🔴 Encoded PowerShell Download C2 (T1059.001)</button>
+      <button class="btn btn-secondary" onclick="simulateAttack('T1557', 'LLMNR/NBT-NS Poisoning', 'high', 'WIN-DC01')">🟠 Responder Poisoning Attack (T1557)</button>
+      <button class="btn btn-secondary" onclick="simulateAttack('T1562.001', 'Disable Windows Defender', 'high', 'SRV-APP01')">🟠 Disable Real-Time Monitoring (T1562.001)</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="closeSimModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-popup" id="toast"></div>
+
+<script src="soc-copilot.js"></script>
+<script>
+let alerts = [
+  { id: 1, time: "13:54:10 UTC", rule: "LSASS Memory Access & Dumping", mitre: "T1003.001", sev: "critical", host: "WIN-DC01", desc: "Mimikatz sekurlsa::logonpasswords requested 0x1010 access to lsass.exe" },
+  { id: 2, time: "13:52:45 UTC", rule: "Base64 Encoded PowerShell Command", mitre: "T1059.001", sev: "critical", host: "WS-FIN-04", desc: "powershell.exe -enc SQBFAFgA... invoked from winword.exe" },
+  { id: 3, time: "13:48:12 UTC", rule: "Pass-the-Hash Lateral Movement", mitre: "T1550.002", sev: "critical", host: "SRV-APP01", desc: "NTLM Logon Type 9 authenticated using captured Administrator hash" },
+  { id: 4, time: "13:40:02 UTC", rule: "LLMNR / NBT-NS Poisoning Detected", mitre: "T1557", sev: "high", host: "WIN-DC01", desc: "Responder broadcast poisoning on UDP 5355 / 137" },
+  { id: 5, time: "13:35:19 UTC", rule: "Windows Defender Protection Disabled", mitre: "T1562.001", sev: "high", host: "SRV-APP01", desc: "Set-MpPreference -DisableRealtimeMonitoring $true executed via PowerShell" },
+  { id: 6, time: "13:20:00 UTC", rule: "Suspicious SMB Admin Share Access", mitre: "T1021.002", sev: "high", host: "WIN-DC01", desc: "PsExec remote service creation on IPC$ / ADMIN$" },
+  { id: 7, time: "13:10:44 UTC", rule: "DNS Tunneling & High Entropy Query", mitre: "T1071.004", sev: "medium", host: "LNX-PROXY01", desc: "High entropy TXT query: a8f9bc712e0.c2.evil-attacker.org" }
+];
+
+let currentFilter = 'all';
+
+function renderAlerts() {
+  const feed = document.getElementById('alert-feed');
+  const search = document.getElementById('feed-search').value.toLowerCase();
+  
+  const filtered = alerts.filter(a => {
+    const matchesSev = currentFilter === 'all' || a.sev === currentFilter;
+    const matchesSearch = a.rule.toLowerCase().includes(search) || a.host.toLowerCase().includes(search) || a.mitre.toLowerCase().includes(search);
+    return matchesSev && matchesSearch;
+  });
+
+  feed.innerHTML = filtered.map(a => `
+    <div class="alert-item ${a.sev}" style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+          <span class="badge badge-${a.sev}">${a.sev.toUpperCase()}</span>
+          <strong style="font-size:13px;">${a.rule}</strong>
+          <span class="badge badge-accent" style="font-family:var(--font-mono);font-size:10px;">${a.mitre}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);">${a.desc}</div>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-accent);">${a.host}</span><br>
+        <span style="font-size:10px;color:var(--text-muted);">${a.time}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setSevFilter(sev, btn) {
+  currentFilter = sev;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlerts();
+}
+
+function filterAlerts() {
+  renderAlerts();
+}
+
+function openSimModal() {
+  document.getElementById('sim-modal').classList.add('open');
+}
+
+function closeSimModal() {
+  document.getElementById('sim-modal').classList.remove('open');
+}
+
+function simulateAttack(mitre, rule, sev, host) {
+  const newAlert = {
+    id: Date.now(),
+    time: "Just now",
+    rule: rule,
+    mitre: mitre,
+    sev: sev,
+    host: host,
+    desc: `Simulated adversary technique ${mitre} generated by test engine.`
+  };
+  alerts.unshift(newAlert);
+  renderAlerts();
+  closeSimModal();
+  if (window.showSocToast) window.showSocToast(`[+] Simulated ${rule} (${mitre}) injected successfully!`);
+}
+
+// Initialize Charts
+window.addEventListener('DOMContentLoaded', () => {
+  renderAlerts();
+
+  // Chart 1: 24h Ingestion Timeline
+  new Chart(document.getElementById('timelineChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00', 'Now'],
+      datasets: [
+        {
+          label: '🖥️ Sysmon (Windows Endpoints)',
+          data: [210, 240, 290, 480, 520, 610, 580, 490, 540],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.12)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 3
+        },
+        {
+          label: '📡 Zeek (NSM Bro Network Flows)',
+          data: [180, 190, 210, 340, 390, 410, 370, 310, 360],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 3
+        },
+        {
+          label: '🛡️ Suricata 7.0 (IDS/IPS Signatures)',
+          data: [15, 12, 18, 45, 85, 92, 60, 40, 55],
+          borderColor: '#f43f5e',
+          backgroundColor: 'rgba(244, 63, 94, 0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#9cb2d6', font: { size: 10 } } }
+      },
+      scales: {
+        x: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { color: '#1a3366' } }
+      }
+    }
+  });
+
+  // Chart 2: Severity Distribution Donut
+  new Chart(document.getElementById('severityChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical', 'High', 'Medium', 'Low', 'Informational'],
+      datasets: [{
+        data: [9, 28, 44, 85, 310],
+        backgroundColor: ['#f43f5e', '#fb923c', '#fbbf24', '#10b981', '#38bdf8']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9cb2d6', font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Chart 3: MITRE Tactics Horizontal Bar
+  new Chart(document.getElementById('mitreBarChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Credential Access', 'Execution', 'Lateral Movement', 'Defense Evasion', 'Command & Control', 'Discovery', 'Persistence', 'Exfiltration'],
+      datasets: [{
+        label: 'Detection Hits',
+        data: [18, 14, 11, 9, 7, 5, 4, 3],
+        backgroundColor: ['#f43f5e', '#fb923c', '#f43f5e', '#fbbf24', '#38bdf8', '#10b981', '#a855f7', '#06b6d4'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { color: '#1a3366' } },
+        y: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 4: Kill Chain Radar Chart
+  new Chart(document.getElementById('killchainRadarChart').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['Recon', 'Initial Access', 'Execution', 'Persistence', 'PrivEsc', 'Defense Evasion', 'Cred Access', 'Lateral Move', 'C2', 'Exfil'],
+      datasets: [
+        {
+          label: 'Adversary Emulation Coverage (%)',
+          data: [85, 90, 100, 80, 75, 95, 100, 90, 85, 70],
+          borderColor: '#f43f5e',
+          backgroundColor: 'rgba(244, 63, 94, 0.2)',
+          pointBackgroundColor: '#f43f5e'
+        },
+        {
+          label: 'Automated Detection Efficacy (%)',
+          data: [90, 85, 100, 85, 80, 90, 100, 95, 90, 80],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.2)',
+          pointBackgroundColor: '#10b981'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#9cb2d6', font: { size: 10 } } }
+      },
+      scales: {
+        r: {
+          grid: { color: '#1a3366' },
+          angleLines: { color: '#1a3366' },
+          pointLabels: { color: '#9cb2d6', font: { size: 9 } },
+          ticks: { backdropColor: 'transparent', color: '#57709a', font: { size: 8 } }
+        }
+      }
+    }
+  });
+
+  // Chart 5: Protocol Flow
+  new Chart(document.getElementById('protoFlowChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['HTTPS/TLS', 'DNS', 'SMB/RPC', 'HTTP', 'SSH', 'LLMNR (Poisoned)'],
+      datasets: [{
+        label: 'Flow Events (k)',
+        data: [28.4, 14.2, 8.6, 4.1, 1.8, 0.9],
+        backgroundColor: ['#38bdf8', '#10b981', '#fb923c', '#fbbf24', '#a855f7', '#f43f5e'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: '#9cb2d6', font: { size: 10 } }, grid: { color: '#1a3366' } }
+      }
+    }
+  });
+
+  // Chart 6: Autonomous AI Triage Verdicts
+  new Chart(document.getElementById('aiVerdictsChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['True Positive Escalated', 'False Positive Suppressed', 'Benign Test Activity', 'Human Review Queue'],
+      datasets: [{
+        data: [14, 68, 42, 4],
+        backgroundColor: ['#f43f5e', '#10b981', '#38bdf8', '#fbbf24']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9cb2d6', font: { size: 10 } } }
+      }
+    }
+  });
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+version: '2.4'
+
+# The file defines the configuration for simple Nauachia challenge where a
+# sucessful man-in-the-middle (MTIM) attack (such as ARP poisoning) provides a
+# solution
+
+# If you are unfamiliar with docker-compose this might be helpful:
+# * https://docs.docker.com/compose/
+# * https://docs.docker.com/compose/compose-file/
+#
+# But the gist is that the services block below specifies two containers, which
+# act as parties in a vulnerable communication
+
+services:
+    bob:
+        build: ./bob
+        image: naumachia/example.bob
+        environment:
+            - CTF_FLAG=fOOBaR
+        restart: unless-stopped
+        networks:
+            default:
+                ipv4_address: 172.30.0.2
+
+    alice:
+        build: ./alice
+        image: naumachia/example.alice
+        depends_on:
+            - bob
+        environment:
+            - CTF_FLAG=fOOBaR
+        restart: unless-stopped
+        networks:
+            default:
+                ipv4_address: 172.30.0.3
+
+networks:
+    default:
+        driver: l2bridge
+        ipam:
+            driver: static
+            config:
+                - subnet: 172.30.0.0/28

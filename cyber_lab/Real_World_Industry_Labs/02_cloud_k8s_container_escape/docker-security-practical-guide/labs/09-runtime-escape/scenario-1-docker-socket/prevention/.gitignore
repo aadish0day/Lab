@@ -1,0 +1,20 @@
+# Ignore test artifacts (users generate their own when running tests)
+
+# Test artifacts directories
+test-1-socket-proxy/artifacts/
+test-2-kaniko/artifacts/
+test-3-rootless/artifacts/
+
+# Test result logs (regenerated each run)
+test-1-socket-proxy/test-results.txt
+test-2-kaniko/test-results.txt
+test-3-rootless/test-results.txt
+
+# Kaniko generated files
+test-2-kaniko/*.tar
+test-2-kaniko/Dockerfile
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store

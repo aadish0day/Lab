@@ -1,0 +1,81 @@
+version: '3'
+services:
+
+  attacker:
+    container_name: attacker
+    image: 'fabiocinicolo/kali-light-vnc:latest'
+    networks:
+      public_network:
+        ipv4_address: 192.168.10.35
+    ports:
+    - "5900:5900"
+    cap_add:
+      - NET_ADMIN
+    privileged: true
+      
+  ping-api:
+    container_name: ping-api
+    image: 'fabiocinicolo/ping-api:latest'
+    env_file: .ping-api.env
+    networks:
+      public_network:
+        ipv4_address: 192.168.10.70
+      internal_devs_network:
+        ipv4_address: 192.168.20.51
+      internal_employees_network:
+        ipv4_address: 192.168.30.20
+
+  ping-web-app:
+    container_name: ping-web-app
+    image: 'fabiocinicolo/ping-web-app:latest'
+    networks:
+      public_network:
+        ipv4_address: 192.168.10.69
+
+  admin-dashboard:
+    container_name: admin-dashboard
+    image: 'fabiocinicolo/admin-dashboard:latest'
+    networks:
+      internal_devs_network:
+        ipv4_address: 192.168.20.53
+  
+  employee-host-1:
+    container_name: employee-host-1
+    image: 'fabiocinicolo/employee-host-1:latest'
+    env_file: .employee-host-1.env
+    networks:
+      internal_employees_network:
+        ipv4_address: 192.168.30.21
+
+  employee-host-2:
+    container_name: employee-host-2
+    image: 'fabiocinicolo/employee-host-2:latest'
+    networks:
+      internal_employees_network:
+        ipv4_address: 192.168.30.22
+      dummy_network:
+        ipv4_address: 192.168.40.90
+
+networks:
+  public_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+  internal_devs_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.20.0/24
+  internal_employees_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.30.0/24
+  dummy_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.40.0/24
+
+

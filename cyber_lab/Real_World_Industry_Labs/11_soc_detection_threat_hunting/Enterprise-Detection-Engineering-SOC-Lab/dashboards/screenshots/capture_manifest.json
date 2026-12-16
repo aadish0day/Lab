@@ -1,0 +1,215 @@
+{
+  "generated_at": "2026-09-27T08:54:22.876034+00:00",
+  "dashboard_count": 26,
+  "theme": "darkblue",
+  "captures": [
+    {
+      "id": "00_portal",
+      "filename": "00_portal.png",
+      "label": "Security Operations Command Center Portal",
+      "url": "http://localhost:8080/index.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:27.521473+00:00"
+    },
+    {
+      "id": "01_soc_command_center",
+      "filename": "01_soc_command_center.png",
+      "label": "Tier 1: SOC Command Center",
+      "url": "http://localhost:8080/01_soc_command_center.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:32.544197+00:00"
+    },
+    {
+      "id": "02_incident_operations",
+      "filename": "02_incident_operations.png",
+      "label": "Tier 2: Incident Operations & IRIS Cases",
+      "url": "http://localhost:8080/02_incident_operations.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:37.614164+00:00"
+    },
+    {
+      "id": "03_detection_engineering",
+      "filename": "03_detection_engineering.png",
+      "label": "Tier 3: Detection Engineering & Sigma",
+      "url": "http://localhost:8080/03_detection_engineering.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:42.160231+00:00"
+    },
+    {
+      "id": "04_mitre_attack",
+      "filename": "04_mitre_attack.png",
+      "label": "Tier 4: MITRE ATT&CK Matrix & Scoring",
+      "url": "http://localhost:8080/04_mitre_attack.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:46.713495+00:00"
+    },
+    {
+      "id": "05_threat_hunting",
+      "filename": "05_threat_hunting.png",
+      "label": "Tier 5: Threat Hunting Sandbox & VQL",
+      "url": "http://localhost:8080/05_threat_hunting.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:51.736583+00:00"
+    },
+    {
+      "id": "06_network_security",
+      "filename": "06_network_security.png",
+      "label": "Tier 6: Network Security & NSM",
+      "url": "http://localhost:8080/06_network_security.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:54:56.852695+00:00"
+    },
+    {
+      "id": "07_endpoint_security",
+      "filename": "07_endpoint_security.png",
+      "label": "Tier 7: Endpoint Security & Process Trees",
+      "url": "http://localhost:8080/07_endpoint_security.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:02.019441+00:00"
+    },
+    {
+      "id": "08_ai_soc",
+      "filename": "08_ai_soc.png",
+      "label": "Tier 8: Autonomous AI SOC & Multi-Agent Triage",
+      "url": "http://localhost:8080/08_ai_soc.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:07.174610+00:00"
+    },
+    {
+      "id": "09_platform_health",
+      "filename": "09_platform_health.png",
+      "label": "Tier 9: Platform Health & Reliability",
+      "url": "http://localhost:8080/09_platform_health.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:11.565227+00:00"
+    },
+    {
+      "id": "02_opensearch_siem",
+      "filename": "02_opensearch_siem.png",
+      "label": "OpenSearch SIEM & Detection Engine",
+      "url": "http://localhost:8080/02_opensearch_siem.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:17.942015+00:00"
+    },
+    {
+      "id": "03_zeek_network",
+      "filename": "03_zeek_network.png",
+      "label": "Zeek NSM Network Connection & DNS Evidence",
+      "url": "http://localhost:8080/03_zeek_network.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:22.980952+00:00"
+    },
+    {
+      "id": "04_suricata_ids",
+      "filename": "04_suricata_ids.png",
+      "label": "Suricata 7.0 IDS/IPS & EVE Telemetry",
+      "url": "http://localhost:8080/04_suricata_ids.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:28.160586+00:00"
+    },
+    {
+      "id": "05_ai_agents",
+      "filename": "05_ai_agents.png",
+      "label": "CrewAI Multi-Agent Autonomous SOC Engine",
+      "url": "http://localhost:8080/05_ai_agents.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:33.129013+00:00"
+    },
+    {
+      "id": "06_iris_cases",
+      "filename": "06_iris_cases.png",
+      "label": "DFIR-IRIS Incident Response & Case Management",
+      "url": "http://localhost:8080/06_iris_cases.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:38.407438+00:00"
+    },
+    {
+      "id": "07_caldera_attack",
+      "filename": "07_caldera_attack.png",
+      "label": "MITRE Caldera Adversary Emulation & Scoring",
+      "url": "http://localhost:8080/07_caldera_attack.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:43.068307+00:00"
+    },
+    {
+      "id": "08_misp_ti",
+      "filename": "08_misp_ti.png",
+      "label": "MISP Threat Intelligence & Attribution Platform",
+      "url": "http://localhost:8080/08_misp_ti.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:47.557760+00:00"
+    },
+    {
+      "id": "09_velociraptor",
+      "filename": "09_velociraptor.png",
+      "label": "Velociraptor Live DFIR & VQL Artifact Engine",
+      "url": "http://localhost:8080/09_velociraptor.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:52.501122+00:00"
+    },
+    {
+      "id": "10_responder_redteam",
+      "filename": "10_responder_redteam.png",
+      "label": "Red Team Responder LLMNR/NBT-NS Poisoning",
+      "url": "http://localhost:8080/10_responder_redteam.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:55:57.495043+00:00"
+    },
+    {
+      "id": "12_purple_team",
+      "filename": "12_purple_team.png",
+      "label": "Purple Team Matrix & SOAR Flowchart Visualizer",
+      "url": "http://localhost:8080/12_purple_team.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:02.003576+00:00"
+    },
+    {
+      "id": "14_cloud_security",
+      "filename": "14_cloud_security.png",
+      "label": "Cloud SOC & Multi-Cloud Posture",
+      "url": "http://localhost:8080/14_cloud_security.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:06.954451+00:00"
+    },
+    {
+      "id": "15_malware_analysis",
+      "filename": "15_malware_analysis.png",
+      "label": "Malware Analysis & Memory Forensics Sandbox",
+      "url": "http://localhost:8080/15_malware_analysis.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:12.032319+00:00"
+    },
+    {
+      "id": "16_d3fend_matrix",
+      "filename": "16_d3fend_matrix.png",
+      "label": "MITRE D3FEND Defensive Countermeasure Matrix",
+      "url": "http://localhost:8080/16_d3fend_matrix.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:16.771805+00:00"
+    },
+    {
+      "id": "17_asset_inventory",
+      "filename": "17_asset_inventory.png",
+      "label": "Asset Inventory & EDR Health Radar",
+      "url": "http://localhost:8080/17_asset_inventory.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:21.282541+00:00"
+    },
+    {
+      "id": "18_threat_intel_feeds",
+      "filename": "18_threat_intel_feeds.png",
+      "label": "Live Threat Intelligence Feed Hub",
+      "url": "http://localhost:8080/18_threat_intel_feeds.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:26.435176+00:00"
+    },
+    {
+      "id": "19_network_topology",
+      "filename": "19_network_topology.png",
+      "label": "Live SOC Network Topology & Flow Visualizer",
+      "url": "http://localhost:8080/19_network_topology.html",
+      "status": "success",
+      "timestamp": "2026-09-27T08:56:31.636716+00:00"
+    }
+  ]
+}

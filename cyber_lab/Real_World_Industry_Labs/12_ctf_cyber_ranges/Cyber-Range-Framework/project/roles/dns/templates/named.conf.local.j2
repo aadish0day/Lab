@@ -1,0 +1,51 @@
+acl "exclude" {
+    {{ (machines | selectattr('name', '==', 'edge_router'))[0]['networks'] | selectattr('name', '==', 'dmz_net') | map(attribute='ipv4_address') | first }};
+};
+
+acl internals {
+    !exclude;
+    172.{{ networks.internal_net.random_byte }}.0.0/24;
+    172.{{ networks.dmz_net.random_byte }}.0.0/24;
+};
+
+view "internal" {
+    match-clients { internals; };
+
+    {% for info in dns -%}
+    zone "{{ info.domain }}" {
+        type master;
+        file "/var/bind/db.internal.{{ info.domain }}";
+    };
+    {% endfor +%}
+};
+
+view "external" {
+    match-clients { any; };
+
+    {% for info in dns -%}
+    zone "{{ info.domain }}" {
+        type master;
+        file "/var/bind/db.external.{{ info.domain }}";
+    };
+    {% endfor +%}
+
+    // prime the server with knowledge of the root servers
+    zone "." {
+            type hint;
+            file "/var/bind/named.ca";
+    };
+
+    // be authoritative for the localhost forward and reverse zones, and for
+    // broadcast zones as per RFC 1912
+
+    zone "localhost" {
+            type master;
+            file "/var/bind/pri/localhost.zone";
+    };
+
+    zone "127.in-addr.arpa" {
+            type master;
+            file "/var/bind/pri/127.zone";
+    };
+
+};

@@ -1,0 +1,91 @@
+general:
+  images:
+    - name: ubuntukvm_windows
+      path: ./windows
+    - name: base_image
+      path: .
+  default_container_image_name: base_image
+  # random_byte: "{{ 254 | random(start=30, seed=11) }}"
+
+networks:
+  internal_net:
+    network_addr: 172.{{ random_byte }}.0.0/24
+    gateway_addr: 172.{{ random_byte }}.0.254
+    random_byte: "{{ random_byte }}"
+
+  dmz_net:
+    network_addr: 172.{{ random_byte | int - 5 }}.0.0/24
+    gateway_addr: 172.{{ random_byte | int - 5 }}.0.254
+    random_byte: "{{ random_byte | int - 5 }}"
+
+machines:
+  - name: dhcp_server
+    group:
+      - dhcp_servers
+    networks:
+      - name: internal_net
+        ipv4_address: 172.{{ networks.internal_net.random_byte }}.0.3
+
+  - name: internal_pc_1
+    group:
+      - pcs
+    networks:
+      - name: internal_net
+        ipv4_address: 172.{{ networks.internal_net.random_byte }}.0.2
+
+  - name: internal_router
+    group:
+      - routers
+      - firewalls
+    dns: 
+      name: dns_server
+      network: dmz_net
+    networks:
+      - name: internal_net
+        ipv4_address: 172.{{ networks.internal_net.random_byte }}.0.1
+      - name: dmz_net
+        ipv4_address: 172.{{ networks.dmz_net.random_byte }}.0.1
+
+  - name: edge_router
+    group:
+      - routers
+      - firewalls
+    dns:
+      name: dns_server
+      network: dmz_net
+    networks:
+      - name: dmz_net
+        ipv4_address: 172.{{ networks.dmz_net.random_byte }}.0.2
+
+  - name: dns_server
+    group:
+      - dns_servers
+    exposed_ports:
+      - 53/tcp
+      - 53/udp
+      - 953
+    networks:
+      - name: dmz_net
+        ipv4_address: 172.{{ networks.dmz_net.random_byte }}.0.20
+
+  - name: kvmcontainer
+    image: ubuntukvm_windows
+    privileged: true
+    group:
+      - custom_machines
+      - mesh
+    exposed_ports:
+      - 3389
+      - 5985
+      - 5986
+    dns: 
+      name: dns_server
+      network: dmz_net
+    volumes:
+      - "/sys/fs/cgroup:/sys/fs/cgroup:rw"
+    devices:
+      - "/dev/net/tun"
+      - "/dev/kvm"
+    networks:
+      - name: dmz_net
+        ipv4_address: 172.{{ networks.dmz_net.random_byte }}.0.40
