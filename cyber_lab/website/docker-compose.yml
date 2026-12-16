@@ -8,8 +8,7 @@ services:
     ports:
       # This UI holds the Docker socket (= root on the host): never publish it on the LAN.
       # Remote access: ssh -L 8800:127.0.0.1:8800 <vm>
-      - "127.0.0.1:8800:8800"
-      - "172.17.0.1:8800:8800" # lab containers -> OAST catcher
+      - "8800:8800"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PWD}/..:${PWD}/..
