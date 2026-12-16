@@ -1,6 +1,0 @@
-services:
-  web:
-    image: vulhub/fastjson:1.2.24
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8307:8090"

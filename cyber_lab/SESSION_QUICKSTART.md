@@ -200,14 +200,10 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `cms-phpmyadmin-cve-2016-5734` | `Port 8297` | Phpmyadmin CVE-2016-5734 Vulnerability Target |
 | `phpmyadmin-wooyun-2016-19943` | `Port 8298` | Phpmyadmin WOOYUN-2016-199433 Vulnerability Target |
 | `cms-rails-cve-2018-3760` | `Port 8299` | Rails CVE-2018-3760 Vulnerability Target |
-| `showdoc-3.2.5-sqli` | `Port 8300` | Showdoc 3.2.5-SQLI Vulnerability Target |
-| `cms-showdoc-cnvd-2020-26585` | `Port 8301` | Showdoc CNVD-2020-26585 Vulnerability Target |
 | `cms-thinkphp-2-rce` | `Port 8302` | Thinkphp 2-RCE Vulnerability Target |
 | `cms-thinkphp-5-rce` | `Port 8303` | Thinkphp 5-RCE Vulnerability Target |
 
 | `laravel-cve-2021-3129` | `Port 8422` | Laravel CVE-2021-3129 Vulnerability Target |
-| `next.js-cve-2025-29927` | `Port 8423` | Next.js CVE-2025-29927 Vulnerability Target |
-| `cms-nginx-ui-cve-2026-27944` | `Port 8424` | Nginx-ui CVE-2026-27944 Vulnerability Target |
 | `openclaw-cve-2026-25253` | `Port 8425` | Openclaw CVE-2026-25253 Vulnerability Target |
 | `pdfjs-cve-2024-4367` | `Port 8426` | Pdfjs CVE-2024-4367 Vulnerability Target |
 | `pgadmin-cve-2023-5002` | `Port 8427` | Pgadmin CVE-2023-5002 Vulnerability Target |
@@ -270,35 +266,15 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `1panel-cve-2024-39907` | `Port 8337` | 1panel CVE-2024-39907 Vulnerability Target |
 | `airflow-cve-2020-11981` | `Port 8338` | Airflow CVE-2020-11981 Vulnerability Target |
 | `aj-report-cnvd-2024-15077` | `Port 8339` | Aj-report CNVD-2024-15077 Vulnerability Target |
-| `apereo-cas-4.1-rce` | `Port 8340` | Apereo-cas 4.1-RCE Vulnerability Target |
 | `apisix-cve-2020-13945` | `Port 8341` | Apisix CVE-2020-13945 Vulnerability Target |
 | `budibase-cve-2026-31816` | `Port 8343` | Budibase CVE-2026-31816 Vulnerability Target |
 | `cacti-cve-2023-39361` | `Port 8344` | Cacti CVE-2023-39361 Vulnerability Target |
 | `cacti-cve-2025-24367` | `Port 8345` | Cacti CVE-2025-24367 Vulnerability Target |
 | `celery-celery3_redis_unauth` | `Port 8346` | Celery CELERY3_REDIS_UNAUTH Vulnerability Target |
 | `chartbrew-cve-2026-25887` | `Port 8347` | Chartbrew CVE-2026-25887 Vulnerability Target |
-| `infra-comfyui-cve-2025-67303` | `Port 8348` | Comfyui CVE-2025-67303 Vulnerability Target |
-| `infra-comfyui-cve-2026-22777` | `Port 8349` | Comfyui CVE-2026-22777 Vulnerability Target |
-| `elasticsearch-wooyun-2015-11` | `Port 8352` | Elasticsearch CVE-2015-5531 Vulnerability Target |
-| `infra-elfinder-cve-2021-32682` | `Port 8353` | Elfinder CVE-2021-32682 Vulnerability Target |
-| `infra-erlang-cve-2025-32433` | `Port 8354` | Erlang CVE-2025-32433 Vulnerability Target |
-| `infra-geoserver-cve-2021-40822` | `Port 8355` | Geoserver CVE-2021-40822 Vulnerability Target |
-| `infra-geoserver-cve-2022-24816` | `Port 8356` | Geoserver CVE-2023-35042 Vulnerability Target |
 | `infra-geoserver-cve-2023-25157` | `Port 8357` | Geoserver CVE-2023-25158 Vulnerability Target |
-| `infra-git-cve-2017-8386` | `Port 8358` | Git CVE-2017-8386 Vulnerability Target |
-| `gitea-1.4-rce` | `Port 8359` | Gitea 1.4-RCE Vulnerability Target |
-| `infra-gotenberg-cve-2026-40281` | `Port 8360` | Gotenberg CVE-2026-40281 Vulnerability Target |
-| `infra-gradio-cve-2023-51449` | `Port 8361` | Gradio CVE-2023-51449 Vulnerability Target |
-| `infra-gradio-cve-2024-1561` | `Port 8362` | Gradio CVE-2024-1561 Vulnerability Target |
-| `infra-grafana-cve-2024-9264` | `Port 8363` | Grafana CVE-2024-9264 Vulnerability Target |
-| `infra-grafana-admin-ssrf` | `Port 8364` | Grafana ADMIN-SSRF Vulnerability Target |
 | `hadoop-unauthorized-yarn` | `Port 8365` | Hadoop UNAUTHORIZED-YARN Vulnerability Target |
-| `infra-hertzbeat-cve-2024-42323` | `Port 8366` | Hertzbeat CVE-2024-42323 Vulnerability Target |
-| `infra-httpd-cve-2021-40438` | `Port 8367` | Httpd CVE-2021-40438 Vulnerability Target |
 | `httpd-apache_parsing_vulnera` | `Port 8368` | Httpd APACHE_PARSING_VULNERABILITY Vulnerability Target |
-| `infra-httpd-ssi-rce` | `Port 8369` | Httpd SSI-RCE Vulnerability Target |
-| `infra-hugegraph-cve-2024-43441` | `Port 8370` | Hugegraph CVE-2024-43441 Vulnerability Target |
-| `infra-inetutils-cve-2026-24061` | `Port 8371` | Inetutils CVE-2026-24061 Vulnerability Target |
 
 | `influxdb-cve-2019-20933` | `Port 8372` | Influxdb CVE-2019-20933 Vulnerability Target |
 | `jimureport-cve-2023-4450` | `Port 8373` | Jimureport CVE-2023-4450 Vulnerability Target |
@@ -307,7 +283,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `kibana-cve-2018-17246` | `Port 8376` | Kibana CVE-2018-17246 Vulnerability Target |
 | `kibana-cve-2019-7609` | `Port 8377` | Kibana CVE-2019-7609 Vulnerability Target |
 | `kibana-cve-2020-7012` | `Port 8378` | Kibana CVE-2020-7012 Vulnerability Target |
-| `kkfileview-4.3-zipslip-rce` | `Port 8379` | Kkfileview 4.3-ZIPSLIP-RCE Vulnerability Target |
 | `langflow-cve-2025-3248` | `Port 8380` | Langflow CVE-2025-3248 Vulnerability Target |
 | `langflow-cve-2026-33017` | `Port 8381` | Langflow CVE-2026-33017 Vulnerability Target |
 | `librsvg-cve-2023-38633` | `Port 8382` | Librsvg CVE-2023-38633 Vulnerability Target |
@@ -319,7 +294,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `couchdb-cve-2017-12635` | `Port 8388` | Couchdb CVE-2017-12635 Vulnerability Target |
 | `couchdb-cve-2017-12636` | `Port 8389` | Couchdb CVE-2017-12636 Vulnerability Target |
 | `couchdb-cve-2022-24706` | `Port 8390` | Couchdb CVE-2022-24706 Vulnerability Target |
-| `cloud-cups-browsed-cve-2024-47177` | `Port 8391` | Cups-browsed CVE-2024-47177 Vulnerability Target |
 | `dns-dns-zone-transfer` | `Port 8392` | Dns DNS-ZONE-TRANSFER Vulnerability Target |
 | `elasticsearch-cve-2014-3120` | `Port 8393` | Elasticsearch CVE-2014-3120 Vulnerability Target |
 | `ghostscript-cve-2018-16509` | `Port 8394` | Ghostscript CVE-2018-16509 Vulnerability Target |
@@ -367,13 +341,8 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `spring4shell-rce`           | `Port 8194`                                | Spring Framework Spring4Shell ClassLoader RCE (CVE-2022-22965)                           |
 | `spring-function-rce`        | `Port 8195`                                | Spring Cloud Function SpEL Routing RCE (CVE-2022-22963)                                  |
 | `struts2-s2057`              | `Port 8196`                                | Apache Struts 2 Namespace OGNL Injection RCE (S2-057 / CVE-2018-11776)                   |
-| `struts2-s2052`              | `Port 8197`                                | Apache Struts 2 REST Plugin XStream Deserialization RCE (S2-052 / CVE-2017-9805)         |
 | `weblogic-console-rce`       | `Port 8203`                                | Oracle WebLogic Console Authentication Bypass & Code Execution (CVE-2020-14882)          |
 | `activemq-openwire-rce`      | `Ports 8204, 61617`                        | Apache ActiveMQ OpenWire Deserialization RCE (CVE-2023-46604)                            |
-| `struts2-s2048`              | `Port 8209`                                | Apache Struts 2 Struts 1 Plugin ActionForm OGNL RCE (S2-048 / CVE-2017-9791)             |
-| `struts2-s2053`              | `Port 8210`                                | Apache Struts 2 Freemarker Template Double Evaluation OGNL RCE (S2-053 / CVE-2017-12611) |
-| `struts2-s2059`              | `Port 8211`                                | Apache Struts 2 Tag Attribute Double Evaluation OGNL RCE (S2-059 / CVE-2020-17530)       |
-| `struts2-s2061`              | `Port 8212`                                | Apache Struts 2 OGNL Sandbox Package Blacklist Bypass (S2-061 / CVE-2020-17558)          |
 | `spring-data-rest-rce`       | `Port 8213`                                | Spring Data REST PATCH Request JSON-Patch SpEL Injection RCE (CVE-2017-8046)             |
 | `spring-regex-bypass`        | `Port 8214`                                | Spring Security RegexRequestMatcher Authorization Bypass (CVE-2022-22978)                |
 | `ofbiz-xmlrpc-rce`           | `Port 8220`                                | Apache OFBiz XML-RPC Java Deserialization Remote Code Execution (CVE-2020-9496)          |
@@ -405,44 +374,18 @@ All containers and workspaces are managed through the central `./lab` CLI script
 
 ---
 
-| `middleware-coldfusion-cve-2017-3066` | `Port 8304` | Coldfusion CVE-2017-3066 Vulnerability Target |
-| `middleware-coldfusion-cve-2023-26360` | `Port 8305` | Coldfusion CVE-2023-26360 Vulnerability Target |
-| `middleware-coldfusion-cve-2023-29300` | `Port 8306` | Coldfusion CVE-2023-29300 Vulnerability Target |
-| `fastjson-1.2.24-rce` | `Port 8307` | Fastjson CVE-2017-18349 Vulnerability Target |
-| `fastjson-1.2.47-rce` | `Port 8308` | Fastjson 1.2.47-RCE Vulnerability Target |
-| `fastjson-1.2.83-rce` | `Port 8309` | Fastjson 1.2.83-RCE Vulnerability Target |
-| `middleware-h2database-cve-2018-10054` | `Port 8310` | H2database CVE-2018-10054 Vulnerability Target |
-| `middleware-h2database-cve-2022-23221` | `Port 8311` | H2database CVE-2022-23221 Vulnerability Target |
-| `middleware-jboss-cve-2017-7504` | `Port 8312` | Jboss CVE-2017-7504 Vulnerability Target |
-| `middleware-jetty-cve-2021-28169` | `Port 8313` | Jetty CVE-2021-28169 Vulnerability Target |
-| `middleware-ofbiz-cve-2023-51467` | `Port 8314` | Ofbiz CVE-2023-49070 Vulnerability Target |
-| `middleware-ofbiz-cve-2024-38856` | `Port 8315` | Ofbiz CVE-2024-38856 Vulnerability Target |
-| `middleware-ofbiz-cve-2024-45195` | `Port 8316` | Ofbiz CVE-2024-45195 Vulnerability Target |
-| `middleware-ofbiz-cve-2024-45507` | `Port 8317` | Ofbiz CVE-2024-45507 Vulnerability Target |
 | `middleware-postgres-cve-2018-1058` | `Port 8318` | Postgres CVE-2018-1058 Vulnerability Target |
-| `middleware-redis-4-unacc` | `Port 8319` | Redis 4-UNACC Vulnerability Target |
-| `middleware-rocketmq-cve-2023-33246` | `Port 8320` | Rocketmq CVE-2023-33246 Vulnerability Target |
 | `middleware-rocketmq-cve-2023-37582` | `Port 8321` | Rocketmq CVE-2023-33246 Vulnerability Target |
-| `solr-remote-streaming-filere` | `Port 8322` | Solr REMOTE-STREAMING-FILEREAD Vulnerability Target |
-| `middleware-spring-cve-2025-41242` | `Port 8323` | Spring CVE-2025-41242 Vulnerability Target |
 | `middleware-struts2-s2-048` | `Port 8324` | Struts2 S2-048 Vulnerability Target |
 | `middleware-struts2-s2-052` | `Port 8325` | Struts2 S2-052 Vulnerability Target |
 | `middleware-struts2-s2-053` | `Port 8326` | Struts2 S2-053 Vulnerability Target |
-| `middleware-struts2-s2-066` | `Port 8327` | Struts2 CVE-2023-50164 Vulnerability Target |
-| `middleware-struts2-s2-067` | `Port 8328` | Struts2 CVE-2024-53677 Vulnerability Target |
-| `middleware-tomcat-cve-2026-34486` | `Port 8329` | Tomcat CVE-2026-34486 Vulnerability Target |
 | `tomcat-tomcat8` | `Port 8330` | Tomcat TOMCAT8 Vulnerability Target |
-| `middleware-weblogic-cve-2018-2628` | `Port 8331` | Weblogic CVE-2018-2628 Vulnerability Target |
-| `middleware-weblogic-cve-2018-2894` | `Port 8332` | Weblogic CVE-2018-2894 Vulnerability Target |
-| `middleware-weblogic-cve-2023-21839` | `Port 8333` | Weblogic CVE-2023-21839 Vulnerability Target |
 | `weblogic-ssrf` | `Port 8334` | Weblogic SSRF Vulnerability Target |
 | `weblogic-weak_password` | `Port 8335` | Weblogic WEAK_PASSWORD Vulnerability Target |
-| `middleware-xstream-cve-2021-21351` | `Port 8336` | Xstream CVE-2021-21351 Vulnerability Target |
 
 | `activemq-cve-2016-3088` | `Port 8397` | Activemq CVE-2016-3088 Vulnerability Target |
 | `activemq-cve-2026-34197` | `Port 8398` | Activemq CVE-2026-34197 Vulnerability Target |
 | `adminer-cve-2021-43008` | `Port 8399` | Adminer CVE-2021-43008 Vulnerability Target |
-| `middleware-apache-druid-cve-2021-25646` | `Port 8400` | Apache-druid CVE-2021-25646 Vulnerability Target |
 | `appweb-cve-2018-8715` | `Port 8401` | Appweb CVE-2018-8715 Vulnerability Target |
 | `bash-cve-2014-6271` | `Port 8402` | Bash CVE-2014-6271 Vulnerability Target |
 | `coldfusion-cve-2010-2861` | `Port 8403` | Coldfusion CVE-2010-2861 Vulnerability Target |
@@ -567,7 +510,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `jboss-cve-2015-7501` | `Port 8538` | JBoss CVE-2015-7501-Deser Vulnerability Target |
 | `openssh-cve-2017-1000117` | `Port 8539` | OpenSSH CVE-2017-1000117 Vulnerability Target |
 | `struts2-s2-045` | `Port 8540` | Struts2 S2-045 Vulnerability Target |
-| `middleware-struts2-s2-037` | `Port 8541` | Struts2 S2-037 Vulnerability Target |
 | `struts2-s2-033` | `Port 8542` | Struts2 S2-033 Vulnerability Target |
 | `struts2-s2-029` | `Port 8543` | Struts2 S2-029 Vulnerability Target |
 | `struts2-s2-019` | `Port 8544` | Struts2 S2-019 Vulnerability Target |
@@ -578,7 +520,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `struts2-s2-008` | `Port 8550` | Struts2 S2-008 Vulnerability Target |
 | `struts2-s2-007` | `Port 8551` | Struts2 S2-007 Vulnerability Target |
 | `struts2-s2-001` | `Port 8552` | Struts2 S2-001 Vulnerability Target |
-| `middleware-struts2-s2-devmode` | `Port 8553` | Struts2 S2-devMode Vulnerability Target |
 | `springboot-whitelabel-spel-rce` | `Port 8554` | SpringBoot Whitelabel-SpEL-RCE Vulnerability Target |
 | `nginx-cve-2017-7529-integer-overflow` | `Port 8555` | Nginx CVE-2017-7529-Integer-Overflow Vulnerability Target |
 | `nagios-cve-2016-9565-root-rce` | `Port 8556` | Nagios CVE-2016-9565-Root-RCE Vulnerability Target |
@@ -620,7 +561,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `practice-ofbiz-cve-2023-51467` | `Port 8591` | Ofbiz CVE-2023-51467 Practice Target |
 | `ofbiz-cve-2023-49070` | `Port 8592` | Ofbiz CVE-2023-49070 Practice Target |
 | `log4j-cve-2021-44228` | `Port 8593` | Log4j CVE-2021-44228 Practice Target |
-| `practice-liferay-portal-cve-2020-7961` | `Port 8594` | Liferay-portal CVE-2020-7961 Practice Target |
 | `kkfileview-4-3-zipslip-rce` | `Port 8595` | Kkfileview 4.3-ZIPSLIP-RCE Practice Target |
 | `practice-jetty-cve-2021-28169` | `Port 8596` | Jetty CVE-2021-28169 Practice Target |
 | `jenkins-cve-2018-1000861` | `Port 8597` | Jenkins CVE-2018-1000861 Practice Target |
@@ -642,10 +582,8 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `spark-unacc` | `Port 8613` | Spark UNACC Practice Target |
 | `infra-showdoc-cnvd-2020-26585` | `Port 8614` | Showdoc CNVD-2020-26585 Practice Target |
 | `showdoc-3-2-5-sqli` | `Port 8615` | Showdoc 3.2.5-SQLI Practice Target |
-| `infra-rocketmq-cve-2023-37582` | `Port 8616` | Rocketmq CVE-2023-37582 Practice Target |
 | `infra-rocketmq-cve-2023-33246` | `Port 8617` | Rocketmq CVE-2023-33246 Practice Target |
 | `infra-redis-4-unacc` | `Port 8618` | Redis 4-UNACC Practice Target |
-| `infra-postgres-cve-2018-1058` | `Port 8619` | Postgres CVE-2018-1058 Practice Target |
 
 | `mongo-express-cve-2019-10758` | `Port 8620` | Mongo-express CVE-2019-10758 Vulnerability Target |
 | `practice-django-cve-2020-9402` | `Port 8621` | Django CVE-2020-9402 Vulnerability Target |
@@ -698,7 +636,6 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `confluence-cve-2019-3396` | `Port 8668` | Confluence CVE-2019-3396 Vulnerability Target |
 | `practice-comfyui-cve-2026-22777` | `Port 8669` | Comfyui CVE-2026-22777 Vulnerability Target |
 | `infra-nginx-ui-cve-2026-27944` | `Port 8670` | Nginx-ui CVE-2026-27944 Vulnerability Target |
-| `infra-ingress-nginx-cve-2025-1974` | `Port 8671` | Ingress-nginx CVE-2025-1974 Vulnerability Target |
 | `practice-httpd-ssi-rce` | `Port 8672` | Httpd SSI-RCE Vulnerability Target |
 | `practice-httpd-cve-2021-40438` | `Port 8673` | Httpd CVE-2021-40438 Vulnerability Target |
 | `practice-comfyui-cve-2025-67303` | `Port 8674` | Comfyui CVE-2025-67303 Vulnerability Target |
@@ -799,11 +736,8 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `wordpress-w-6` | `Port 8769` | WordPress Plugin File Upload Remote Code Execution |
 | `weblogic-weak-password` | `Port 8770` | Oracle WebLogic Console Weak Password Target |
 | `weblogic-cve-2020-14882` | `Port 8771` | Oracle WebLogic Console Authentication Bypass RCE (CVE-2020-14882) |
-| `jetty-cve-2021-34429` | `Port 8772` | Eclipse Jetty Information Disclosure Target (CVE-2021-34429) |
-| `jetty-cve-2021-28164` | `Port 8773` | Eclipse Jetty WEB-INF Information Disclosure (CVE-2021-28164) |
 | `mojarra-jsf-deserialization` | `Port 8774` | Mojarra JSF ViewState Deserialization RCE Target |
 | `unomi-cve-2020-13942` | `Port 8775` | Apache Unomi OGNL MVEL Remote Code Execution (CVE-2020-13942) |
-| `xstream-cve-2021-29505` | `Port 8776` | XStream Remote Code Execution Target (CVE-2021-29505) |
 | `skf-java-deserialization` | `Port 8777` | OWASP-SKF Java Deserialization Target |
 | `skf-java-sqli` | `Port 8778` | OWASP-SKF SQL Injection Practice Target |
 | `skf-java-xss` | `Port 8779` | OWASP-SKF Cross-Site Scripting Practice Target |
@@ -847,12 +781,10 @@ All containers and workspaces are managed through the central `./lab` CLI script
 | `skf-csrf-token-bypass` | `Port 8817` | OWASP-SKF Anti-CSRF Token Bypass Vulnerability Target |
 | `skf-cors-null` | `Port 8818` | OWASP-SKF Insecure Null Origin CORS Bypass Target |
 | `skf-cors-trust-all` | `Port 8819` | OWASP-SKF Wildcard Subdomain CORS Trust Target |
-| `jenkins-cve-2024-23897` | `Port 8820` | Jenkins CLI Arbitrary File Read Target (CVE-2024-23897) |
 | `jenkins-cve-2017-1000353` | `Port 8821` | Jenkins Java SignedObject Deserialization RCE Target |
 | `gitlab-cve-2021-22205` | `Port 8822` | GitLab ExifTool Workhorse Arbitrary Code Execution (CVE-2021-22205) |
 | `gitlab-cve-2016-9086` | `Port 8823` | GitLab Project Import Directory Traversal Target (CVE-2016-9086) |
 | `v2board-privilege-escalation` | `Port 8824` | v2board 1.6.1 Password Reset Privilege Escalation |
-| `goahead-cve-2017-17562` | `Port 8825` | GoAhead Embedded Server LD_PRELOAD CGI RCE (CVE-2017-17562) |
 | `ghostscript-cve-2019-6116` | `Port 8826` | Ghostscript Safer Mode Bypass Command Execution (CVE-2019-6116) |
 | `hugegraph-cve-2024-27348` | `Port 8827` | Apache HugeGraph Gremlin Gremlin Server RCE (CVE-2024-27348) |
 | `dubbo-cve-2019-17564` | `Port 8828` | Apache Dubbo HTTP Invoker Deserialization RCE (CVE-2019-17564) |

@@ -3,7 +3,7 @@
 Unit and Integration Test Suite for CyberLab Web Controller Backend.
 
 Validates:
-1. Catalog loading and parsing from `lab` script (800+ labs, structure, integrity).
+1. Catalog loading and parsing from `lab` script (750+ labs, structure, integrity).
 2. Category distribution across all 10 canonical categories matching `lib_tui/core.sh`.
 3. Port parsing helper (`parse_ports`) against diverse string formats.
 4. FastAPI REST API endpoints using `TestClient`:
@@ -61,13 +61,13 @@ class TestCatalogParsing(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = catalog
 
-    def test_catalog_loaded_800_plus_labs(self):
-        """Verify that the master lab script was parsed and contains >= 800 labs."""
+    def test_catalog_loaded_750_plus_labs(self):
+        """Verify that the master lab script was parsed and contains >= 750 labs."""
         total_labs = len(self.catalog.labs)
         self.assertGreaterEqual(
             total_labs,
-            800,
-            f"Expected at least 800 labs in catalog, but found {total_labs}.",
+            750,
+            f"Expected at least 750 labs in catalog, but found {total_labs}.",
         )
 
     def test_lab_structure_integrity(self):
@@ -387,7 +387,7 @@ class TestFastAPIEndpoints(unittest.TestCase):
         self.assertIn("tools", top_names)
 
     def test_get_labs_endpoint(self):
-        """Test GET /api/labs returns 200, total >= 800, and filters properly."""
+        """Test GET /api/labs returns 200, total >= 750, and filters properly."""
         # Unfiltered
         response = self.client.get("/api/labs")
         self.assertEqual(response.status_code, 200)
@@ -396,7 +396,7 @@ class TestFastAPIEndpoints(unittest.TestCase):
         self.assertIn("total", data)
         self.assertIn("filtered", data)
         self.assertIn("labs", data)
-        self.assertGreaterEqual(data["total"], 800)
+        self.assertGreaterEqual(data["total"], 750)
         self.assertEqual(data["filtered"], data["total"])
         self.assertEqual(len(data["labs"]), data["total"])
 
@@ -466,7 +466,7 @@ class TestFastAPIEndpoints(unittest.TestCase):
         for key in expected_keys:
             self.assertIn(key, data, f"Missing telemetry key '{key}'.")
 
-        self.assertGreaterEqual(data["total_labs_count"], 800)
+        self.assertGreaterEqual(data["total_labs_count"], 750)
         self.assertGreater(data["host_disk_total_gb"], 0)
 
     def test_get_lab_by_name_known(self):

@@ -1,0 +1,56 @@
+# MITM / ARP spoofing lab. Adapted from gh0st-nemesis/pentestlab network/mitm (MIT).
+# Nothing is published on the host: work from the attacker container.
+services:
+  attacker:
+    build: ./services/attacker
+    container_name: cyberlab_mitm_attacker
+    cap_add: [NET_ADMIN, NET_RAW]
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.send_redirects=0
+      - net.ipv4.conf.eth0.send_redirects=0
+    networks:
+      mitm_net:
+        ipv4_address: 10.50.100.50
+    restart: "no"
+
+  victim-client:
+    image: python:3.10-slim
+    container_name: cyberlab_mitm_victim
+    volumes: [./services/client:/app:ro]
+    working_dir: /app
+    command: sh -c "pip install -q requests && python -u client.py"
+    networks:
+      mitm_net:
+        ipv4_address: 10.50.100.10
+    depends_on: [web-server, ftp-server]
+    restart: "no"
+
+  web-server:
+    image: python:3.10-slim
+    container_name: cyberlab_mitm_web
+    volumes: [./services/webserver:/app:ro]
+    working_dir: /app
+    command: sh -c "pip install -q flask && python -u app.py"
+    networks:
+      mitm_net:
+        ipv4_address: 10.50.100.20
+    restart: "no"
+
+  ftp-server:
+    image: python:3.10-slim
+    container_name: cyberlab_mitm_ftp
+    volumes: [./services/ftp/server.py:/srv/server.py:ro]
+    working_dir: /app
+    command: sh -c "pip install -q pyftpdlib && python -u /srv/server.py"
+    networks:
+      mitm_net:
+        ipv4_address: 10.50.100.21
+    restart: "no"
+
+networks:
+  mitm_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.50.100.0/24

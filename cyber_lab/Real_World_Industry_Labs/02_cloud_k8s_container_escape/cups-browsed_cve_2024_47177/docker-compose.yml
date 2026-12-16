@@ -1,7 +1,0 @@
-services:
-  cups:
-    image: vulhub/cups-browsed:2.0.1
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8391:631/tcp"
-      - "${LAB_BIND:-0.0.0.0}:8391:631/udp"

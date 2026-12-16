@@ -11,7 +11,7 @@ This repository is organized into three clean divisions:
 ## Quick Management via CLI (`./lab`)
 
 ```bash
-./lab list # List all available labs, tools, and shortcuts (847 entries)
+./lab list # List all available labs, tools, and shortcuts (779 entries)
 ./lab start <shortcut> # Start a specific lab/tool container
 ./lab shell <shortcut> # Open interactive shell in container
 ./lab stop <shortcut> # Stop container
@@ -323,14 +323,10 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`phpmyadmin_cve-2016-5734`](Classes/02_web_penetration_tester/12_cms_security/phpmyadmin_cve-2016-5734): `./lab start cms-phpmyadmin-cve-2016-5734` (Port 8297).
 - [`phpmyadmin_wooyun-2016-199433`](Classes/02_web_penetration_tester/12_cms_security/phpmyadmin_wooyun-2016-199433): `./lab start phpmyadmin-wooyun-2016-19943` (Port 8298).
 - [`rails_cve-2018-3760`](Classes/02_web_penetration_tester/12_cms_security/rails_cve-2018-3760): `./lab start cms-rails-cve-2018-3760` (Port 8299).
-- [`showdoc_3_2_5-sqli`](Classes/02_web_penetration_tester/12_cms_security/showdoc_3_2_5-sqli): `./lab start showdoc-3.2.5-sqli` (Port 8300).
-- [`showdoc_cnvd-2020-26585`](Classes/02_web_penetration_tester/12_cms_security/showdoc_cnvd-2020-26585): `./lab start cms-showdoc-cnvd-2020-26585` (Port 8301).
 - [`thinkphp_2-rce`](Classes/02_web_penetration_tester/12_cms_security/thinkphp_2-rce): `./lab start cms-thinkphp-2-rce` (Port 8302).
 - [`thinkphp_5-rce`](Classes/02_web_penetration_tester/12_cms_security/thinkphp_5-rce): `./lab start cms-thinkphp-5-rce` (Port 8303).
 
 - [`laravel_cve_2021_3129`](Classes/02_web_penetration_tester/12_cms_security/laravel_cve_2021_3129): `./lab start laravel-cve-2021-3129` (Port 8422).
-- [`next.js_cve_2025_29927`](Classes/02_web_penetration_tester/12_cms_security/next.js_cve_2025_29927): `./lab start next.js-cve-2025-29927` (Port 8423).
-- [`nginx-ui_cve_2026_27944`](Classes/02_web_penetration_tester/12_cms_security/nginx-ui_cve_2026_27944): `./lab start cms-nginx-ui-cve-2026-27944` (Port 8424).
 - [`openclaw_cve_2026_25253`](Classes/02_web_penetration_tester/12_cms_security/openclaw_cve_2026_25253): `./lab start openclaw-cve-2026-25253` (Port 8425).
 - [`pdfjs_cve_2024_4367`](Classes/02_web_penetration_tester/12_cms_security/pdfjs_cve_2024_4367): `./lab start pdfjs-cve-2024-4367` (Port 8426).
 - [`pgadmin_cve_2023_5002`](Classes/02_web_penetration_tester/12_cms_security/pgadmin_cve_2023_5002): `./lab start pgadmin-cve-2023-5002` (Port 8427).
@@ -354,35 +350,15 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`1panel_cve-2024-39907`](Real_World_Industry_Labs/09_infrastructure_server_cves/1panel_cve-2024-39907): `./lab start 1panel-cve-2024-39907` (Port 8337).
 - [`airflow_cve-2020-11981`](Real_World_Industry_Labs/09_infrastructure_server_cves/airflow_cve-2020-11981): `./lab start airflow-cve-2020-11981` (Port 8338).
 - [`aj-report_cnvd-2024-15077`](Real_World_Industry_Labs/09_infrastructure_server_cves/aj-report_cnvd-2024-15077): `./lab start aj-report-cnvd-2024-15077` (Port 8339).
-- [`apereo-cas_4_1-rce`](Real_World_Industry_Labs/09_infrastructure_server_cves/apereo-cas_4_1-rce): `./lab start apereo-cas-4.1-rce` (Port 8340).
 - [`apisix_cve-2020-13945`](Real_World_Industry_Labs/09_infrastructure_server_cves/apisix_cve-2020-13945): `./lab start apisix-cve-2020-13945` (Port 8341).
 - [`budibase_cve-2026-31816`](Real_World_Industry_Labs/09_infrastructure_server_cves/budibase_cve-2026-31816): `./lab start budibase-cve-2026-31816` (Port 8343).
 - [`cacti_cve-2023-39361`](Real_World_Industry_Labs/09_infrastructure_server_cves/cacti_cve-2023-39361): `./lab start cacti-cve-2023-39361` (Port 8344).
 - [`cacti_cve-2025-24367`](Real_World_Industry_Labs/09_infrastructure_server_cves/cacti_cve-2025-24367): `./lab start cacti-cve-2025-24367` (Port 8345).
 - [`celery_celery3_redis_unauth`](Real_World_Industry_Labs/09_infrastructure_server_cves/celery_celery3_redis_unauth): `./lab start celery-celery3_redis_unauth` (Port 8346).
 - [`chartbrew_cve-2026-25887`](Real_World_Industry_Labs/09_infrastructure_server_cves/chartbrew_cve-2026-25887): `./lab start chartbrew-cve-2026-25887` (Port 8347).
-- [`comfyui_cve-2025-67303`](Real_World_Industry_Labs/09_infrastructure_server_cves/comfyui_cve-2025-67303): `./lab start infra-comfyui-cve-2025-67303` (Port 8348).
-- [`comfyui_cve-2026-22777`](Real_World_Industry_Labs/09_infrastructure_server_cves/comfyui_cve-2026-22777): `./lab start infra-comfyui-cve-2026-22777` (Port 8349).
-- [`elasticsearch_wooyun-2015-110216`](Real_World_Industry_Labs/09_infrastructure_server_cves/elasticsearch_wooyun-2015-110216): `./lab start elasticsearch-wooyun-2015-11` (Port 8352).
-- [`elfinder_cve-2021-32682`](Real_World_Industry_Labs/09_infrastructure_server_cves/elfinder_cve-2021-32682): `./lab start infra-elfinder-cve-2021-32682` (Port 8353).
-- [`erlang_cve-2025-32433`](Real_World_Industry_Labs/09_infrastructure_server_cves/erlang_cve-2025-32433): `./lab start infra-erlang-cve-2025-32433` (Port 8354).
-- [`geoserver_cve-2021-40822`](Real_World_Industry_Labs/09_infrastructure_server_cves/geoserver_cve-2021-40822): `./lab start infra-geoserver-cve-2021-40822` (Port 8355).
-- [`geoserver_cve-2022-24816`](Real_World_Industry_Labs/09_infrastructure_server_cves/geoserver_cve-2022-24816): `./lab start infra-geoserver-cve-2022-24816` (Port 8356).
 - [`geoserver_cve-2023-25157`](Real_World_Industry_Labs/09_infrastructure_server_cves/geoserver_cve-2023-25157): `./lab start infra-geoserver-cve-2023-25157` (Port 8357).
-- [`git_cve-2017-8386`](Real_World_Industry_Labs/09_infrastructure_server_cves/git_cve-2017-8386): `./lab start infra-git-cve-2017-8386` (Port 8358).
-- [`gitea_1_4-rce`](Real_World_Industry_Labs/09_infrastructure_server_cves/gitea_1_4-rce): `./lab start gitea-1.4-rce` (Port 8359).
-- [`gotenberg_cve-2026-40281`](Real_World_Industry_Labs/09_infrastructure_server_cves/gotenberg_cve-2026-40281): `./lab start infra-gotenberg-cve-2026-40281` (Port 8360).
-- [`gradio_cve-2023-51449`](Real_World_Industry_Labs/09_infrastructure_server_cves/gradio_cve-2023-51449): `./lab start infra-gradio-cve-2023-51449` (Port 8361).
-- [`gradio_cve-2024-1561`](Real_World_Industry_Labs/09_infrastructure_server_cves/gradio_cve-2024-1561): `./lab start infra-gradio-cve-2024-1561` (Port 8362).
-- [`grafana_cve-2024-9264`](Real_World_Industry_Labs/09_infrastructure_server_cves/grafana_cve-2024-9264): `./lab start infra-grafana-cve-2024-9264` (Port 8363).
-- [`grafana_admin-ssrf`](Real_World_Industry_Labs/09_infrastructure_server_cves/grafana_admin-ssrf): `./lab start infra-grafana-admin-ssrf` (Port 8364).
 - [`hadoop_unauthorized-yarn`](Real_World_Industry_Labs/09_infrastructure_server_cves/hadoop_unauthorized-yarn): `./lab start hadoop-unauthorized-yarn` (Port 8365).
-- [`hertzbeat_cve-2024-42323`](Real_World_Industry_Labs/09_infrastructure_server_cves/hertzbeat_cve-2024-42323): `./lab start infra-hertzbeat-cve-2024-42323` (Port 8366).
-- [`httpd_cve-2021-40438`](Real_World_Industry_Labs/09_infrastructure_server_cves/httpd_cve-2021-40438): `./lab start infra-httpd-cve-2021-40438` (Port 8367).
 - [`httpd_apache_parsing_vulnerability`](Real_World_Industry_Labs/09_infrastructure_server_cves/httpd_apache_parsing_vulnerability): `./lab start httpd-apache_parsing_vulnera` (Port 8368).
-- [`httpd_ssi-rce`](Real_World_Industry_Labs/09_infrastructure_server_cves/httpd_ssi-rce): `./lab start infra-httpd-ssi-rce` (Port 8369).
-- [`hugegraph_cve-2024-43441`](Real_World_Industry_Labs/09_infrastructure_server_cves/hugegraph_cve-2024-43441): `./lab start infra-hugegraph-cve-2024-43441` (Port 8370).
-- [`inetutils_cve-2026-24061`](Real_World_Industry_Labs/09_infrastructure_server_cves/inetutils_cve-2026-24061): `./lab start infra-inetutils-cve-2026-24061` (Port 8371).
 
 ### 04. Network Penetration Tester (`Classes/04_network_penetration_tester/`)
 
@@ -424,13 +400,8 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`spring_webmvc_spring4shell`](Classes/04_network_penetration_tester/enterprise_middleware/spring_webmvc_spring4shell): `./lab start spring4shell-rce` (Port 8194).
 - [`spring_cloud_function_rce`](Classes/04_network_penetration_tester/enterprise_middleware/spring_cloud_function_rce): `./lab start spring-function-rce` (Port 8195).
 - [`struts2_s2057`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2057): `./lab start struts2-s2057` (Port 8196).
-- [`struts2_s2052`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2052): `./lab start struts2-s2052` (Port 8197).
 - [`weblogic_cve_2020_14882`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_cve_2020_14882): `./lab start weblogic-console-rce` (Port 8203).
 - [`activemq_cve_2023_46604`](Classes/04_network_penetration_tester/enterprise_middleware/activemq_cve_2023_46604): `./lab start activemq-openwire-rce` (Ports 8204, 61617).
-- [`struts2_s2048`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2048): `./lab start struts2-s2048` (Port 8209).
-- [`struts2_s2053`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2053): `./lab start struts2-s2053` (Port 8210).
-- [`struts2_s2059`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2059): `./lab start struts2-s2059` (Port 8211).
-- [`struts2_s2061`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2061): `./lab start struts2-s2061` (Port 8212).
 - [`spring_data_rest_rce`](Classes/04_network_penetration_tester/enterprise_middleware/spring_data_rest_rce): `./lab start spring-data-rest-rce` (Port 8213).
 - [`spring_security_regex_bypass`](Classes/04_network_penetration_tester/enterprise_middleware/spring_security_regex_bypass): `./lab start spring-regex-bypass` (Port 8214).
 - [`ofbiz_xmlrpc_deserialization`](Classes/04_network_penetration_tester/enterprise_middleware/ofbiz_xmlrpc_deserialization): `./lab start ofbiz-xmlrpc-rce` (Port 8220).
@@ -450,44 +421,18 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`jetty_cve_2021_34429`](Classes/04_network_penetration_tester/enterprise_middleware/jetty_cve_2021_34429): `./lab start jetty-u002e-bypass` (Port 8264).
 - [`neo4j_cypher_cve_2021_34371`](Classes/04_network_penetration_tester/enterprise_middleware/neo4j_cypher_cve_2021_34371): `./lab start neo4j-cypher-sqli` (Port 8265).
 
-- [`coldfusion_cve-2017-3066`](Classes/04_network_penetration_tester/enterprise_middleware/coldfusion_cve-2017-3066): `./lab start middleware-coldfusion-cve-2017-3066` (Port 8304).
-- [`coldfusion_cve-2023-26360`](Classes/04_network_penetration_tester/enterprise_middleware/coldfusion_cve-2023-26360): `./lab start middleware-coldfusion-cve-2023-26360` (Port 8305).
-- [`coldfusion_cve-2023-29300`](Classes/04_network_penetration_tester/enterprise_middleware/coldfusion_cve-2023-29300): `./lab start middleware-coldfusion-cve-2023-29300` (Port 8306).
-- [`fastjson_1_2_24-rce`](Classes/04_network_penetration_tester/enterprise_middleware/fastjson_1_2_24-rce): `./lab start fastjson-1.2.24-rce` (Port 8307).
-- [`fastjson_1_2_47-rce`](Classes/04_network_penetration_tester/enterprise_middleware/fastjson_1_2_47-rce): `./lab start fastjson-1.2.47-rce` (Port 8308).
-- [`fastjson_1_2_83-rce`](Classes/04_network_penetration_tester/enterprise_middleware/fastjson_1_2_83-rce): `./lab start fastjson-1.2.83-rce` (Port 8309).
-- [`h2database_cve-2018-10054`](Classes/04_network_penetration_tester/enterprise_middleware/h2database_cve-2018-10054): `./lab start middleware-h2database-cve-2018-10054` (Port 8310).
-- [`h2database_cve-2022-23221`](Classes/04_network_penetration_tester/enterprise_middleware/h2database_cve-2022-23221): `./lab start middleware-h2database-cve-2022-23221` (Port 8311).
-- [`jboss_cve-2017-7504`](Classes/04_network_penetration_tester/enterprise_middleware/jboss_cve-2017-7504): `./lab start middleware-jboss-cve-2017-7504` (Port 8312).
-- [`jetty_cve-2021-28169`](Classes/04_network_penetration_tester/enterprise_middleware/jetty_cve-2021-28169): `./lab start middleware-jetty-cve-2021-28169` (Port 8313).
-- [`ofbiz_cve-2023-51467`](Classes/04_network_penetration_tester/enterprise_middleware/ofbiz_cve-2023-51467): `./lab start middleware-ofbiz-cve-2023-51467` (Port 8314).
-- [`ofbiz_cve-2024-38856`](Classes/04_network_penetration_tester/enterprise_middleware/ofbiz_cve-2024-38856): `./lab start middleware-ofbiz-cve-2024-38856` (Port 8315).
-- [`ofbiz_cve-2024-45195`](Classes/04_network_penetration_tester/enterprise_middleware/ofbiz_cve-2024-45195): `./lab start middleware-ofbiz-cve-2024-45195` (Port 8316).
-- [`ofbiz_cve-2024-45507`](Classes/04_network_penetration_tester/enterprise_middleware/ofbiz_cve-2024-45507): `./lab start middleware-ofbiz-cve-2024-45507` (Port 8317).
 - [`postgres_cve-2018-1058`](Classes/04_network_penetration_tester/enterprise_middleware/postgres_cve-2018-1058): `./lab start middleware-postgres-cve-2018-1058` (Port 8318).
-- [`redis_4-unacc`](Classes/04_network_penetration_tester/enterprise_middleware/redis_4-unacc): `./lab start middleware-redis-4-unacc` (Port 8319).
-- [`rocketmq_cve-2023-33246`](Classes/04_network_penetration_tester/enterprise_middleware/rocketmq_cve-2023-33246): `./lab start middleware-rocketmq-cve-2023-33246` (Port 8320).
 - [`rocketmq_cve-2023-37582`](Classes/04_network_penetration_tester/enterprise_middleware/rocketmq_cve-2023-37582): `./lab start middleware-rocketmq-cve-2023-37582` (Port 8321).
-- [`solr_remote-streaming-fileread`](Classes/04_network_penetration_tester/enterprise_middleware/solr_remote-streaming-fileread): `./lab start solr-remote-streaming-filere` (Port 8322).
-- [`spring_cve-2025-41242`](Classes/04_network_penetration_tester/enterprise_middleware/spring_cve-2025-41242): `./lab start middleware-spring-cve-2025-41242` (Port 8323).
 - [`struts2_s2-048`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2-048): `./lab start middleware-struts2-s2-048` (Port 8324).
 - [`struts2_s2-052`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2-052): `./lab start middleware-struts2-s2-052` (Port 8325).
 - [`struts2_s2-053`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2-053): `./lab start middleware-struts2-s2-053` (Port 8326).
-- [`struts2_s2-066`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2-066): `./lab start middleware-struts2-s2-066` (Port 8327).
-- [`struts2_s2-067`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2-067): `./lab start middleware-struts2-s2-067` (Port 8328).
-- [`tomcat_cve-2026-34486`](Classes/04_network_penetration_tester/enterprise_middleware/tomcat_cve-2026-34486): `./lab start middleware-tomcat-cve-2026-34486` (Port 8329).
 - [`tomcat_tomcat8`](Classes/04_network_penetration_tester/enterprise_middleware/tomcat_tomcat8): `./lab start tomcat-tomcat8` (Port 8330).
-- [`weblogic_cve-2018-2628`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_cve-2018-2628): `./lab start middleware-weblogic-cve-2018-2628` (Port 8331).
-- [`weblogic_cve-2018-2894`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_cve-2018-2894): `./lab start middleware-weblogic-cve-2018-2894` (Port 8332).
-- [`weblogic_cve-2023-21839`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_cve-2023-21839): `./lab start middleware-weblogic-cve-2023-21839` (Port 8333).
 - [`weblogic_ssrf`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_ssrf): `./lab start weblogic-ssrf` (Port 8334).
 - [`weblogic_weak_password`](Classes/04_network_penetration_tester/enterprise_middleware/weblogic_weak_password): `./lab start weblogic-weak_password` (Port 8335).
-- [`xstream_cve-2021-21351`](Classes/04_network_penetration_tester/enterprise_middleware/xstream_cve-2021-21351): `./lab start middleware-xstream-cve-2021-21351` (Port 8336).
 
 - [`activemq_cve_2016_3088`](Classes/04_network_penetration_tester/enterprise_middleware/activemq_cve_2016_3088): `./lab start activemq-cve-2016-3088` (Port 8397).
 - [`activemq_cve_2026_34197`](Classes/04_network_penetration_tester/enterprise_middleware/activemq_cve_2026_34197): `./lab start activemq-cve-2026-34197` (Port 8398).
 - [`adminer_cve_2021_43008`](Classes/04_network_penetration_tester/enterprise_middleware/adminer_cve_2021_43008): `./lab start adminer-cve-2021-43008` (Port 8399).
-- [`apache-druid_cve_2021_25646`](Classes/04_network_penetration_tester/enterprise_middleware/apache-druid_cve_2021_25646): `./lab start middleware-apache-druid-cve-2021-25646` (Port 8400).
 - [`appweb_cve_2018_8715`](Classes/04_network_penetration_tester/enterprise_middleware/appweb_cve_2018_8715): `./lab start appweb-cve-2018-8715` (Port 8401).
 - [`bash_cve_2014_6271`](Classes/04_network_penetration_tester/enterprise_middleware/bash_cve_2014_6271): `./lab start bash-cve-2014-6271` (Port 8402).
 - [`coldfusion_cve_2010_2861`](Classes/04_network_penetration_tester/enterprise_middleware/coldfusion_cve_2010_2861): `./lab start coldfusion-cve-2010-2861` (Port 8403).
@@ -612,7 +557,6 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`jboss_cve_2015_7501`](Classes/04_network_penetration_tester/enterprise_middleware/jboss_cve_2015_7501): `./lab start jboss-cve-2015-7501` (Port 8538).
 - [`openssh_cve_2017_1000117`](Classes/04_network_penetration_tester/enterprise_middleware/openssh_cve_2017_1000117): `./lab start openssh-cve-2017-1000117` (Port 8539).
 - [`struts2_s2_045`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_045): `./lab start struts2-s2-045` (Port 8540).
-- [`struts2_s2_037`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_037): `./lab start middleware-struts2-s2-037` (Port 8541).
 - [`struts2_s2_033`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_033): `./lab start struts2-s2-033` (Port 8542).
 - [`struts2_s2_029`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_029): `./lab start struts2-s2-029` (Port 8543).
 - [`struts2_s2_019`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_019): `./lab start struts2-s2-019` (Port 8544).
@@ -623,7 +567,6 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - [`struts2_s2_008`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_008): `./lab start struts2-s2-008` (Port 8550).
 - [`struts2_s2_007`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_007): `./lab start struts2-s2-007` (Port 8551).
 - [`struts2_s2_001`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_001): `./lab start struts2-s2-001` (Port 8552).
-- [`struts2_s2_devmode`](Classes/04_network_penetration_tester/enterprise_middleware/struts2_s2_devmode): `./lab start middleware-struts2-s2-devmode` (Port 8553).
 - [`springboot_whitelabel_spel_rce`](Classes/04_network_penetration_tester/enterprise_middleware/springboot_whitelabel_spel_rce): `./lab start springboot-whitelabel-spel-rce` (Port 8554).
 - [`nginx_cve_2017_7529_integer_overflow`](Classes/04_network_penetration_tester/enterprise_middleware/nginx_cve_2017_7529_integer_overflow): `./lab start nginx-cve-2017-7529-integer-overflow` (Port 8555).
 - [`nagios_cve_2016_9565_root_rce`](Classes/04_network_penetration_tester/enterprise_middleware/nagios_cve_2016_9565_root_rce): `./lab start nagios-cve-2016-9565-root-rce` (Port 8556).

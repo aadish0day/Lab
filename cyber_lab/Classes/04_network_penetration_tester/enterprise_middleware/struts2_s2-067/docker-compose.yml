@@ -1,6 +1,0 @@
-services:
-  struts2:
-    image: vulhub/struts2:s2-067
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8328:8080"

@@ -1,7 +1,0 @@
-services:
-  es:
-    image: vulhub/elasticsearch:1.5.1-with-tomcat
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8352:9200"
-      - "${LAB_BIND:-0.0.0.0}:9611:8080"

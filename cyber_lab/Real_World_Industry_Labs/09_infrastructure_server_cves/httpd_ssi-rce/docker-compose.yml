@@ -1,8 +1,0 @@
-services:
-  apache:
-    image: vulhub/php:7.4.33-apache
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8369:80"
-    volumes:
-      - ./upload.php:/var/www/html/upload.php

@@ -1,8 +1,0 @@
-services:
-  web:
-    image: vulhub/nextjs:15.2.2
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8423:3000"
-    environment:
-      - NODE_ENV=production

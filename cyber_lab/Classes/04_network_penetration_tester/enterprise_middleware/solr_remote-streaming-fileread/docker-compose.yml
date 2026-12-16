@@ -1,6 +1,0 @@
-services:
-  solr:
-    image: vulhub/solr:8.8.1
-    pull_policy: missing
-    ports:
-      - "${LAB_BIND:-0.0.0.0}:8322:8983"
