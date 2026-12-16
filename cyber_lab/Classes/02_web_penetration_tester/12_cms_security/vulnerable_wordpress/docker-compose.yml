@@ -4,5 +4,5 @@ services:
     pull_policy: missing
     container_name: cyberlab_vulnerable_wordpress
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8107:80"
+      - "${LAB_BIND:-0.0.0.0}:8107:80"
     restart: "no"

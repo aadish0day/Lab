@@ -118,7 +118,7 @@ services:
     container_name: dvap-nginx
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${DVAP_PORT:-10034}:80"
+      - "${LAB_BIND:-0.0.0.0}:${DVAP_PORT:-10034}:80"
     depends_on:
       - api
       - web

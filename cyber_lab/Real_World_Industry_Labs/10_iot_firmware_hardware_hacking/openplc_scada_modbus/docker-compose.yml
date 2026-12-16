@@ -4,8 +4,8 @@ services:
     pull_policy: missing
     container_name: cyberlab_realworld_openplc
     ports:
-      - "${LAB_BIND:-127.0.0.1}:502:502"
-      - "${LAB_BIND:-127.0.0.1}:8123:8080"
+      - "${LAB_BIND:-0.0.0.0}:502:502"
+      - "${LAB_BIND:-0.0.0.0}:8123:8080"
     restart: "no"
     deploy:
       resources:

@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_02_couchdb_cookie
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8199:5984"
+      - "${LAB_BIND:-0.0.0.0}:8199:5984"
     environment:
       - COUCHDB_USER=vulhub
       - COUCHDB_PASSWORD=vulhub

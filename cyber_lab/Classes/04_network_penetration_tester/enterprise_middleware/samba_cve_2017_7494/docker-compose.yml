@@ -9,4 +9,4 @@ services:
     volumes:
       - ./smb.conf:/usr/local/samba/etc/smb.conf
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8491:445"
+      - "${LAB_BIND:-0.0.0.0}:8491:445"

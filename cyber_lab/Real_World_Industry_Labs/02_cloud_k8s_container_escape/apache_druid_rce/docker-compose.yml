@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_druid
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8183:8888"
+      - "${LAB_BIND:-0.0.0.0}:8183:8888"
     deploy:
       resources:
         limits:

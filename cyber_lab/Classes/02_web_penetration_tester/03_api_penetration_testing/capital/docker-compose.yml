@@ -4,7 +4,7 @@ services:
     image: capitalapp/backend:latest
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10015:8000"
+      - "${LAB_BIND:-0.0.0.0}:10015:8000"
     environment:
       DATABASE_URL: "postgresql://postgres:postgres@db/postgres"
       APP_ENV: "prod"
@@ -26,8 +26,8 @@ services:
   redis:
     image: capitalapp/redis:latest
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10016:6379"
+      - "${LAB_BIND:-0.0.0.0}:10016:6379"
   frontend:
     image: capitalapp/frontend:latest
     ports:
-      - "${LAB_BIND:-127.0.0.1}:4100:4100"
+      - "${LAB_BIND:-0.0.0.0}:4100:4100"

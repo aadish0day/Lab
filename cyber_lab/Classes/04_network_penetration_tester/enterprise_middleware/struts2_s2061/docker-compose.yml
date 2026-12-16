@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_struts2_s2061
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8212:8080"
+      - "${LAB_BIND:-0.0.0.0}:8212:8080"
     deploy:
       resources:
         limits:

@@ -72,7 +72,7 @@ services:
       - ./config/opensearch/certs/opensearch-admin-key.pem:/usr/share/opensearch/config/opensearch-admin-key.pem:ro
 
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${OPENSEARCH_PORT:-10068}:9200"
+      - "${LAB_BIND:-0.0.0.0}:${OPENSEARCH_PORT:-10068}:9200"
     networks:
       soc-net: { ipv4_address: 172.20.0.10 }
     healthcheck:
@@ -117,7 +117,7 @@ services:
     depends_on:
       opensearch-node1: { condition: service_healthy }
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${OPENSEARCH_DASHBOARDS_PORT:-10069}:5601"
+      - "${LAB_BIND:-0.0.0.0}:${OPENSEARCH_DASHBOARDS_PORT:-10069}:5601"
     environment:
       OPENSEARCH_HOSTS: '["https://opensearch-node1:9200","https://opensearch-node2:9200"]'
       OPENSEARCH_USERNAME: admin
@@ -179,14 +179,14 @@ services:
     hostname: vector
     <<: *restart
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_API_PORT:-10070}:8686"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_SYSLOG_UDP:-514}:514/udp"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_BEATS_PORT:-10071}:5044"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_WINDOWS_PORT:-6000}:6000"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_LINUX_PORT:-6001}:6001"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_CLOUD_PORT:-6002}:6002"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_ZEEK_PORT:-6003}:6003"
-      - "${LAB_BIND:-127.0.0.1}:${VECTOR_SURICATA_PORT:-6004}:6004"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_API_PORT:-10070}:8686"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_SYSLOG_UDP:-514}:514/udp"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_BEATS_PORT:-10071}:5044"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_WINDOWS_PORT:-6000}:6000"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_LINUX_PORT:-6001}:6001"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_CLOUD_PORT:-6002}:6002"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_ZEEK_PORT:-6003}:6003"
+      - "${LAB_BIND:-0.0.0.0}:${VECTOR_SURICATA_PORT:-6004}:6004"
     volumes:
       - ./config/vector/vector.toml:/etc/vector/vector.toml:ro
       - ./config/opensearch/certs/opensearch-admin.pem:/etc/vector/opensearch-admin.pem:ro
@@ -232,8 +232,8 @@ services:
     <<: *restart
     depends_on: [st-mongo, st-rabbitmq]
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${ST2_API_PORT:-9101}:9101"
-      - "${LAB_BIND:-127.0.0.1}:${ST2_AUTH_PORT:-9102}:9102"
+      - "${LAB_BIND:-0.0.0.0}:${ST2_API_PORT:-9101}:9101"
+      - "${LAB_BIND:-0.0.0.0}:${ST2_AUTH_PORT:-9102}:9102"
     environment:
       - ST2_AUTH_TOKEN=${ST2_AUTH_TOKEN}
       - MONGO_HOST=st-mongo
@@ -270,7 +270,7 @@ services:
     <<: *restart
     depends_on: [iris-db]
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${IRIS_PORT:-10072}:443"
+      - "${LAB_BIND:-0.0.0.0}:${IRIS_PORT:-10072}:443"
     environment:
       - IRIS_SECRET_KEY=${IRIS_SECRET_KEY}
       - IRIS_ADM_USERNAME=administrator
@@ -310,7 +310,7 @@ services:
     <<: *restart
     depends_on: [misp-db, misp-redis]
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${MISP_PORT:-10073}:80"
+      - "${LAB_BIND:-0.0.0.0}:${MISP_PORT:-10073}:80"
     environment:
       - MISP_BASEURL=${MISP_BASEURL}
       - MISP_ADMIN_EMAIL=${MISP_ADMIN_EMAIL}
@@ -355,9 +355,9 @@ services:
     hostname: velociraptor
     <<: *restart
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${VELOCIRAPTOR_PORT:-10074}:8889"
-      - "${LAB_BIND:-127.0.0.1}:${VELOCIRAPTOR_API_PORT:-10075}:8001"
-      - "${LAB_BIND:-127.0.0.1}:${VELOCIRAPTOR_CLIENT_PORT:-10076}:8000"
+      - "${LAB_BIND:-0.0.0.0}:${VELOCIRAPTOR_PORT:-10074}:8889"
+      - "${LAB_BIND:-0.0.0.0}:${VELOCIRAPTOR_API_PORT:-10075}:8001"
+      - "${LAB_BIND:-0.0.0.0}:${VELOCIRAPTOR_CLIENT_PORT:-10076}:8000"
     volumes:
       - velociraptor-data:/velociraptor
       - ./config/velociraptor:/etc/velociraptor
@@ -374,7 +374,7 @@ services:
     hostname: caldera
     <<: *restart
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${CALDERA_PORT:-10077}:8888"
+      - "${LAB_BIND:-0.0.0.0}:${CALDERA_PORT:-10077}:8888"
     environment:
       - CALDERA_URL=http://localhost:${CALDERA_PORT:-8888}
     volumes:
@@ -414,7 +414,7 @@ services:
     hostname: ollama
     <<: *restart
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${OLLAMA_PORT:-10078}:11434"
+      - "${LAB_BIND:-0.0.0.0}:${OLLAMA_PORT:-10078}:11434"
     volumes:
       - ollama-data:/root/.ollama
     environment:
@@ -438,7 +438,7 @@ services:
     <<: *restart
     depends_on: [ollama, opensearch-node1]
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${CREWAI_API_PORT:-10079}:8000"
+      - "${LAB_BIND:-0.0.0.0}:${CREWAI_API_PORT:-10079}:8000"
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
@@ -468,7 +468,7 @@ services:
     depends_on:
       opensearch-node1: { condition: service_healthy }
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${WS_PORT:-10080}:8765"
+      - "${LAB_BIND:-0.0.0.0}:${WS_PORT:-10080}:8765"
     environment:
       - OPENSEARCH_URL=http://opensearch-node1:9200
       - OPENSEARCH_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
@@ -484,7 +484,7 @@ services:
     hostname: nginx
     <<: *restart
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${PORTAL_PORT:-10081}:80"
+      - "${LAB_BIND:-0.0.0.0}:${PORTAL_PORT:-10081}:80"
     volumes:
       - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./config/nginx/certs:/etc/nginx/certs:ro

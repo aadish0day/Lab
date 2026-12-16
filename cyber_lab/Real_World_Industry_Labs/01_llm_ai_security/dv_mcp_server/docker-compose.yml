@@ -3,8 +3,8 @@ services:
     build: .
     container_name: dvmcp
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10039:8081"
-      - "${LAB_BIND:-127.0.0.1}:10040-10054:9001-9015"
+      - "${LAB_BIND:-0.0.0.0}:10039:8081"
+      - "${LAB_BIND:-0.0.0.0}:10040-10054:9001-9015"
     environment:
       - DVMCP_ENV=docker
       - DVMCP_ROLE=all

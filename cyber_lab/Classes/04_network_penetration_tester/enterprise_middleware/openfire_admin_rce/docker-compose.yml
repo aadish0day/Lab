@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_openfire
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8185:9090"
+      - "${LAB_BIND:-0.0.0.0}:8185:9090"
     deploy:
       resources:
         limits:

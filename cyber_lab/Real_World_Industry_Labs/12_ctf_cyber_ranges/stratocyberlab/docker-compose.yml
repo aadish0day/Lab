@@ -8,8 +8,8 @@ services:
     volumes:
       - ./hackerlab/data:/data
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10095:22"
-      - "${LAB_BIND:-127.0.0.1}:10096:8080"
+      - "${LAB_BIND:-0.0.0.0}:10095:22"
+      - "${LAB_BIND:-0.0.0.0}:10096:8080"
     networks:
       playground-net:
         ipv4_address: 172.20.0.2
@@ -25,8 +25,8 @@ services:
     # Allow background task cancellation and managed-container cleanup.
     stop_grace_period: 2m
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10097:80"
-      - "${LAB_BIND:-127.0.0.1}:10098:8080"
+      - "${LAB_BIND:-0.0.0.0}:10097:80"
+      - "${LAB_BIND:-0.0.0.0}:10098:8080"
     networks:
       playground-net:
         ipv4_address: 172.20.0.3

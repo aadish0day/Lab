@@ -11,8 +11,8 @@ services:
       MAGNUS_PORT: ${MAGNUS_PORT:-30000-30020}
     env_file: config.env
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8374:80"
-      - "${LAB_BIND:-127.0.0.1}:9602:2222"
+      - "${LAB_BIND:-0.0.0.0}:8374:80"
+      - "${LAB_BIND:-0.0.0.0}:9602:2222"
     networks:
       - jumpnet
 

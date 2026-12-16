@@ -4,7 +4,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_04_libssh_auth_bypass
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8142:2222"
+      - "${LAB_BIND:-0.0.0.0}:8142:2222"
     restart: "no"
     deploy:
       resources:

@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_nacos
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8207:8848"
+      - "${LAB_BIND:-0.0.0.0}:8207:8848"
     deploy:
       resources:
         limits:

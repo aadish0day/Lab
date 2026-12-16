@@ -4,4 +4,4 @@ services:
     image: vulhub/owncloud:10.12.1
     pull_policy: missing
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8266:8080"
+      - "${LAB_BIND:-0.0.0.0}:8266:8080"

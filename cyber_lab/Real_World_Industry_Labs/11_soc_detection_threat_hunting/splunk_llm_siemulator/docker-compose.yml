@@ -11,11 +11,11 @@ services:
       SPLUNK_HEC_SSL: "false"
       SPLUNK_APPS_URL: /tmp/apps/mcp-ta_012.tgz,/tmp/apps/ta-ollama_015.tgz,/tmp/apps/ta-llmgateway_037.tgz
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10086:8000"
-      - "${LAB_BIND:-127.0.0.1}:10087:8088"
-      - "${LAB_BIND:-127.0.0.1}:10088:8089"                         # management port
-      - "${LAB_BIND:-127.0.0.1}:9997:9997"                         # receiving port for forwarders
-      - "${LAB_BIND:-127.0.0.1}:5514:514/udp"                       # syslog UDP port (changed to avoid conflict)
+      - "${LAB_BIND:-0.0.0.0}:10086:8000"
+      - "${LAB_BIND:-0.0.0.0}:10087:8088"
+      - "${LAB_BIND:-0.0.0.0}:10088:8089"                         # management port
+      - "${LAB_BIND:-0.0.0.0}:9997:9997"                         # receiving port for forwarders
+      - "${LAB_BIND:-0.0.0.0}:5514:514/udp"                       # syslog UDP port (changed to avoid conflict)
     volumes:
       - splunk_var:/opt/splunk/var
       - splunk_etc:/opt/splunk/etc
@@ -53,7 +53,7 @@ services:
       OLLAMA_LOG_REQUESTS: "1"
       OLLAMA_LOG_RESPONSES: "1"
       OLLAMA_ENABLE_LOGGING: "1"
-    ports: ["${LAB_BIND:-127.0.0.1}:11435:11434"]
+    ports: ["${LAB_BIND:-0.0.0.0}:11435:11434"]
     volumes:
       - ollama_models:/root/.ollama
       - ./logs:/var/log/ollama
@@ -77,7 +77,7 @@ services:
     volumes:
       - ./logs:/var/log
       - ./mcp-logger.js:/app/mcp-logger.js:ro
-    ports: ["${LAB_BIND:-127.0.0.1}:3456:3456"]
+    ports: ["${LAB_BIND:-0.0.0.0}:3456:3456"]
 
   # -------------------- Bifrost LLM Gateway --------------------
   bifrost:
@@ -89,7 +89,7 @@ services:
         condition: service_started
     volumes:
       - ./bifrost:/app/data
-    ports: ["${LAB_BIND:-127.0.0.1}:10089:8080"]
+    ports: ["${LAB_BIND:-0.0.0.0}:10089:8080"]
     restart: "no"
 
   # -------------------- LiteLLM Gateway --------------------
@@ -109,7 +109,7 @@ services:
       - ./litellm/custom_callbacks.py:/app/custom_callbacks.py:ro
     command: ["--config", "/app/config.yaml", "--host", "0.0.0.0", "--port", "4000"]
     working_dir: /app
-    ports: ["${LAB_BIND:-127.0.0.1}:4001:4000"]
+    ports: ["${LAB_BIND:-0.0.0.0}:4001:4000"]
     restart: "no"
 
   # ---- Bifrost keepalive — keeps UI 1h window populated ----
@@ -172,7 +172,7 @@ services:
     image: ghcr.io/promptfoo/promptfoo:latest
     container_name: security-range-promptfoo
     # Was host networking (UI open to the LAN); reach Ollama at http://security-range-ollama:11434
-    ports: ["${LAB_BIND:-127.0.0.1}:15500:15500"]
+    ports: ["${LAB_BIND:-0.0.0.0}:15500:15500"]
     volumes:
       - promptfoo_data:/home/promptfoo/.promptfoo
     depends_on: [ollama]
@@ -187,7 +187,7 @@ services:
       LOG_LEVEL: DEBUG
       ENABLE_SIGNUP: "false"
       WEBUI_AUTH: "false"
-    ports: ["${LAB_BIND:-127.0.0.1}:10090:8080"]
+    ports: ["${LAB_BIND:-0.0.0.0}:10090:8080"]
     volumes:
       - openwebui_data:/app/backend/data
     depends_on: [ollama]

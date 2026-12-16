@@ -15,7 +15,7 @@ services:
         define( 'AUTOMATIC_UPDATER_DISABLED', true );
         define( 'WP_AUTO_UPDATE_CORE', false );
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8467:80"
+      - "${LAB_BIND:-0.0.0.0}:8467:80"
   db:
     image: mysql:8.0
     pull_policy: missing

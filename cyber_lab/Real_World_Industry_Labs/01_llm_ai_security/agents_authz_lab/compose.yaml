@@ -28,7 +28,7 @@ services:
       GITHUB_REPO: ${GITHUB_REPO:-rewanthtammana/who-let-the-agents-act}
       GITHUB_REPO_URL: ${GITHUB_REPO_URL:-https://github.com/rewanthtammana/who-let-the-agents-act}
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${APP_PORT:-10055}:8000"
+      - "${LAB_BIND:-0.0.0.0}:${APP_PORT:-10055}:8000"
     networks: [app]
     volumes:
       - .:/workspace
@@ -58,9 +58,9 @@ services:
       ACCESS_LOG_ROLL_KEEP_FOR: ${ACCESS_LOG_ROLL_KEEP_FOR:-2160h}
     command: ["/bin/sh", "/usr/local/bin/render_caddyfile.sh"]
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10056:80"
-      - "${LAB_BIND:-127.0.0.1}:10057:443"
-      - "${LAB_BIND:-127.0.0.1}:10058:443/udp"
+      - "${LAB_BIND:-0.0.0.0}:10056:80"
+      - "${LAB_BIND:-0.0.0.0}:10057:443"
+      - "${LAB_BIND:-0.0.0.0}:10058:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile.template:ro
       - ./scripts/render_caddyfile.sh:/usr/local/bin/render_caddyfile.sh:ro

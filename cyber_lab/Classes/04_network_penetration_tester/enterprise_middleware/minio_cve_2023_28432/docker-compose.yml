@@ -15,8 +15,8 @@ services:
       - http://node2:9000/mnt/data2
       - http://node3:9000/mnt/data3
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8444:9000"
-      - "${LAB_BIND:-127.0.0.1}:9003:9001"
+      - "${LAB_BIND:-0.0.0.0}:8444:9000"
+      - "${LAB_BIND:-0.0.0.0}:9003:9001"
     hostname: node1
     volumes:
       - ./mnt/data1:/mnt/data1

@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_ofbiz_9496
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8220:8443"
+      - "${LAB_BIND:-0.0.0.0}:8220:8443"
     deploy:
       resources:
         limits:

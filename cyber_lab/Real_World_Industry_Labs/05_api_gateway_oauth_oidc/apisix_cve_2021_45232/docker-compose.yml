@@ -5,7 +5,7 @@ services:
     pull_policy: missing
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8226:9080"
+      - "${LAB_BIND:-0.0.0.0}:8226:9080"
     depends_on:
       - etcd
 
@@ -14,7 +14,7 @@ services:
     pull_policy: missing
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8225:9000"
+      - "${LAB_BIND:-0.0.0.0}:8225:9000"
     depends_on:
       - etcd
 

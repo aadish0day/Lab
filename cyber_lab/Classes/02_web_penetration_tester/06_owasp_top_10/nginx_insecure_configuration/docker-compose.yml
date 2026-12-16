@@ -7,9 +7,9 @@ services:
     container_name: cyberlab_nginx_misconfig
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8221:8080"
-      - "${LAB_BIND:-127.0.0.1}:8223:8081"
-      - "${LAB_BIND:-127.0.0.1}:8224:8082"
+      - "${LAB_BIND:-0.0.0.0}:8221:8080"
+      - "${LAB_BIND:-0.0.0.0}:8223:8081"
+      - "${LAB_BIND:-0.0.0.0}:8224:8082"
     deploy:
       resources:
         limits:

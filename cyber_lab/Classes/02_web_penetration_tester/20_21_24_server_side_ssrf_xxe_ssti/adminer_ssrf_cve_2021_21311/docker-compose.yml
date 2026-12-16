@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_02_adminer_21311
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8258:80"
+      - "${LAB_BIND:-0.0.0.0}:8258:80"
     deploy:
       resources:
         limits:

@@ -7,7 +7,7 @@ services:
     volumes:
       - ./index.php:/var/www/html/index.php
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8134:8080"
+      - "${LAB_BIND:-0.0.0.0}:8134:8080"
     restart: "no"
     deploy:
       resources:

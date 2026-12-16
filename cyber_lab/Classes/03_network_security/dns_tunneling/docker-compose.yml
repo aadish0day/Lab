@@ -6,5 +6,5 @@ services:
     cap_add:
       - NET_ADMIN
     ports:
-      - "${LAB_BIND:-127.0.0.1}:5353:53/udp"
+      - "${LAB_BIND:-0.0.0.0}:5353:53/udp"
     restart: "no"

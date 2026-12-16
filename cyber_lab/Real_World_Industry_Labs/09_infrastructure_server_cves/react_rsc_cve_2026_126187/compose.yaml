@@ -3,7 +3,7 @@ services:
     build:
       context: ./lab
     ports:
-      - "${LAB_BIND:-127.0.0.1}:3100:3100"
+      - "${LAB_BIND:-0.0.0.0}:3100:3100"
 
   lab-patched:
     profiles: ["patched"]
@@ -12,4 +12,4 @@ services:
       args:
         NEXT_VERSION: "16.4.1"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:3101:3100"
+      - "${LAB_BIND:-0.0.0.0}:3101:3100"

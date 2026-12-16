@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_02_fastjson_25845
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8254:8090"
+      - "${LAB_BIND:-0.0.0.0}:8254:8090"
     deploy:
       resources:
         limits:

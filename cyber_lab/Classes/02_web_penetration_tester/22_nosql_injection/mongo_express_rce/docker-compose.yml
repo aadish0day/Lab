@@ -6,7 +6,7 @@ services:
     depends_on:
       - mongo
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8140:8081"
+      - "${LAB_BIND:-0.0.0.0}:8140:8081"
     restart: "no"
     deploy:
       resources:

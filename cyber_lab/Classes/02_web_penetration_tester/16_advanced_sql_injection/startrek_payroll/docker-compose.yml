@@ -50,7 +50,7 @@ services:
       - mysql
       - php
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10029:80"
+      - "${LAB_BIND:-0.0.0.0}:10029:80"
     volumes:
       - ./app:/app
       - ./nginx/site.conf:/etc/nginx/conf.d/default.conf

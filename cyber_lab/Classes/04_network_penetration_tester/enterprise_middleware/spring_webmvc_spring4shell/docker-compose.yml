@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_spring4shell
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8194:8080"
+      - "${LAB_BIND:-0.0.0.0}:8194:8080"
     deploy:
       resources:
         limits:

@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_02_solr_xxe_12629
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8255:8983"
+      - "${LAB_BIND:-0.0.0.0}:8255:8983"
     deploy:
       resources:
         limits:

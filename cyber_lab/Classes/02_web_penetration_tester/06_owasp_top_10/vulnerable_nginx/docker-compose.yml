@@ -7,7 +7,7 @@ services:
     depends_on:
       - apache
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10013:5000"
+      - "${LAB_BIND:-0.0.0.0}:10013:5000"
   apache:
     build: apache
     container_name: app_apache

@@ -41,7 +41,7 @@ services:
   web:
     build: .
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${APP_PORT:-10002}:3000"
+      - "${LAB_BIND:-0.0.0.0}:${APP_PORT:-10002}:3000"
     environment:
       DATABASE_URL: postgres://nodebazaar:nodebazaar@db:5432/nodebazaar
       MONGO_URL: mongodb://mongo:27017/nodebazaar

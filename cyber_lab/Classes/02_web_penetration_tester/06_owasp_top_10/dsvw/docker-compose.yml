@@ -6,5 +6,5 @@ services:
     expose:
       - 65412
     ports:
-      - "${LAB_BIND:-127.0.0.1}:65412:65412"
+      - "${LAB_BIND:-0.0.0.0}:65412:65412"
     restart: "no"

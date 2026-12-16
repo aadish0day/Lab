@@ -11,7 +11,7 @@ services:
   testbed:
     build: .
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10023:80"
+      - "${LAB_BIND:-0.0.0.0}:10023:80"
 
   javascript:
     image: node:20-alpine
@@ -23,7 +23,7 @@ services:
       TESTBED_URL: http://localhost:8080
     command: node server.js
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10024:3000"
+      - "${LAB_BIND:-0.0.0.0}:10024:3000"
 
   java:
     # Nashorn ships with the JDK from 8 to 14 and was removed in 15, so the tag is not interchangeable.
@@ -35,4 +35,4 @@ services:
       TESTBED_URL: http://localhost:8080
     command: sh -c "javac Server.java Layout.java -d /tmp/out && java -cp /tmp/out Server"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8088:8088"
+      - "${LAB_BIND:-0.0.0.0}:8088:8088"

@@ -7,8 +7,8 @@ services:
     container_name: cyberlab_opensmtpd
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8192:25"
-      - "${LAB_BIND:-127.0.0.1}:2525:25"
+      - "${LAB_BIND:-0.0.0.0}:8192:25"
+      - "${LAB_BIND:-0.0.0.0}:2525:25"
     deploy:
       resources:
         limits:

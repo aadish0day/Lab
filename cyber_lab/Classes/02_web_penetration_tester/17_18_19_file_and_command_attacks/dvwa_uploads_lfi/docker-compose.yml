@@ -4,7 +4,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_dvwa_lfi_upload
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8087:80"
+      - "${LAB_BIND:-0.0.0.0}:8087:80"
     restart: "no"
     volumes:
       - dvwa_uploads_db_data:/var/lib/mysql

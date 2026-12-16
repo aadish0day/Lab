@@ -8,5 +8,5 @@ services:
     volumes:
        - ./.docker/000-default.conf:/etc/apache2/sites-available/000-default.conf
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10022:80"
+      - "${LAB_BIND:-0.0.0.0}:10022:80"
     image: moeinfatehi/file_upload_vulnerabilities:latest

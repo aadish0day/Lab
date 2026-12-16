@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_01_ctfd
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:9608:8000"
+      - "${LAB_BIND:-0.0.0.0}:9608:8000"
     environment:
       - UPLOAD_FOLDER=/var/uploads
       - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db/ctfd
@@ -46,7 +46,7 @@ services:
     volumes:
       - ./conf/nginx/http.conf:/etc/nginx/nginx.conf:ro
     ports:
-      - "${LAB_BIND:-127.0.0.1}:80:80"
+      - "${LAB_BIND:-0.0.0.0}:80:80"
     depends_on:
       - ctfd
     networks:

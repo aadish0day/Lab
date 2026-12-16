@@ -7,7 +7,7 @@ services:
     environment:
       - DOCKER_TLS_CERTDIR=
     ports:
-      - "${LAB_BIND:-127.0.0.1}:2375:2375"
+      - "${LAB_BIND:-0.0.0.0}:2375:2375"
     restart: "no"
     deploy:
       resources:

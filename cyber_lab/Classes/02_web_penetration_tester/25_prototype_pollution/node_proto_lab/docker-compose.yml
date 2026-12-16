@@ -6,7 +6,7 @@ services:
     image: cyberlab_02_web_prototype_pollution:latest
     container_name: cyberlab_02_web_prototype_pollution
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8096:3000"
+      - "${LAB_BIND:-0.0.0.0}:8096:3000"
     restart: "no"
     deploy:
       resources:

@@ -7,7 +7,7 @@ services:
     volumes:
       - .:/app
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8095:8095"
+      - "${LAB_BIND:-0.0.0.0}:8095:8095"
     command: >
       sh -c 'echo "FLAG{DESERIALIZATION_PICKLE_AND_PHP_PWNED}" > /flag.txt &&
              apk add --no-cache php php-cli &&

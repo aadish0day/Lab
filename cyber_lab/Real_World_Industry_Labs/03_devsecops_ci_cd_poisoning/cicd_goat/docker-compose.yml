@@ -11,7 +11,7 @@ services:
     container_name: cyberlab_cicd_ctfd
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8112:8000"
+      - "${LAB_BIND:-0.0.0.0}:8112:8000"
     networks:
       - cicd-net
     environment:
@@ -26,8 +26,8 @@ services:
     profiles:
       - full
     ports:
-      - "${LAB_BIND:-127.0.0.1}:3004:3000"
-      - "${LAB_BIND:-127.0.0.1}:2224:22"
+      - "${LAB_BIND:-0.0.0.0}:3004:3000"
+      - "${LAB_BIND:-0.0.0.0}:2224:22"
     environment:
       - USER_UID=1000
       - USER_GID=1000
@@ -43,8 +43,8 @@ services:
     profiles:
       - full
     ports:
-      - "${LAB_BIND:-127.0.0.1}:9613:8080"
-      - "${LAB_BIND:-127.0.0.1}:50001:50000"
+      - "${LAB_BIND:-0.0.0.0}:9613:8080"
+      - "${LAB_BIND:-0.0.0.0}:50001:50000"
     networks:
       - cicd-net
 

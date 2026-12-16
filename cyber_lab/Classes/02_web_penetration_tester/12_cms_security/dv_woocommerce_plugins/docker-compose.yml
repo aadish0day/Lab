@@ -11,8 +11,8 @@ services:
       WORDPRESS_DEBUG: "0"
       WORDPRESS_CONFIG_EXTRA: define( 'AUTOMATIC_UPDATER_DISABLED', true );
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10000:80"
-      - "${LAB_BIND:-127.0.0.1}:10001:443"
+      - "${LAB_BIND:-0.0.0.0}:10000:80"
+      - "${LAB_BIND:-0.0.0.0}:10001:443"
 
   wordpress_db:
     image: mariadb:10.2

@@ -3,7 +3,7 @@ services:
     build:
       context: .
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10012:3000"
+      - "${LAB_BIND:-0.0.0.0}:10012:3000"
     extra_hosts:
       # MCP calls are made server-side, so the MCP poisoning challenge needs a
       # way to reach the attacker server the player runs on the host.

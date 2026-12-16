@@ -21,7 +21,7 @@ services:
     depends_on:
       - mongo
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8438:3000"
+      - "${LAB_BIND:-0.0.0.0}:8438:3000"
 
   mongo:
     image: mongo:4.0

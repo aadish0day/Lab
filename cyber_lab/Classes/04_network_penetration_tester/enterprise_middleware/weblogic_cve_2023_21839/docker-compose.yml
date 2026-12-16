@@ -6,5 +6,5 @@ services:
     mem_limit: 1024m
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8580:7001"
-      - "${LAB_BIND:-127.0.0.1}:9607:7001"
+      - "${LAB_BIND:-0.0.0.0}:8580:7001"
+      - "${LAB_BIND:-0.0.0.0}:9607:7001"

@@ -5,14 +5,14 @@ services:
     container_name: cyberlab_samba_ad_dc
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:88:88" # Kerberos KDC (TCP)
-      - "${LAB_BIND:-127.0.0.1}:88:88/udp" # Kerberos KDC (UDP)
-      - "${LAB_BIND:-127.0.0.1}:389:389" # LDAP (TCP)
-      - "${LAB_BIND:-127.0.0.1}:389:389/udp" # LDAP (UDP)
-      - "${LAB_BIND:-127.0.0.1}:445:445" # SMB
-      - "${LAB_BIND:-127.0.0.1}:464:464" # Kerberos kpasswd (TCP)
-      - "${LAB_BIND:-127.0.0.1}:464:464/udp" # Kerberos kpasswd (UDP)
-      - "${LAB_BIND:-127.0.0.1}:636:636" # LDAPS
+      - "${LAB_BIND:-0.0.0.0}:88:88" # Kerberos KDC (TCP)
+      - "${LAB_BIND:-0.0.0.0}:88:88/udp" # Kerberos KDC (UDP)
+      - "${LAB_BIND:-0.0.0.0}:389:389" # LDAP (TCP)
+      - "${LAB_BIND:-0.0.0.0}:389:389/udp" # LDAP (UDP)
+      - "${LAB_BIND:-0.0.0.0}:445:445" # SMB
+      - "${LAB_BIND:-0.0.0.0}:464:464" # Kerberos kpasswd (TCP)
+      - "${LAB_BIND:-0.0.0.0}:464:464/udp" # Kerberos kpasswd (UDP)
+      - "${LAB_BIND:-0.0.0.0}:636:636" # LDAPS
     environment:
       - DOMAIN=LAB
       - REALM=LAB.LOCAL

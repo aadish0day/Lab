@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_saltstack_clearfuncs
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8208:8000"
+      - "${LAB_BIND:-0.0.0.0}:8208:8000"
     deploy:
       resources:
         limits:

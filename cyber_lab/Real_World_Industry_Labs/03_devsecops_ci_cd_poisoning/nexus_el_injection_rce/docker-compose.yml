@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_nexus_el
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8206:8081"
+      - "${LAB_BIND:-0.0.0.0}:8206:8081"
     deploy:
       resources:
         limits:

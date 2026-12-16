@@ -7,7 +7,7 @@ services:
     depends_on:
       - mysql
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8460:80"
+      - "${LAB_BIND:-0.0.0.0}:8460:80"
     volumes:
       - ./www/controller:/var/www/application/index/controller
       - ./www/model:/var/www/application/index/model

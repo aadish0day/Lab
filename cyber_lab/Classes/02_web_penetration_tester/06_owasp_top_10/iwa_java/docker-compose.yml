@@ -5,8 +5,8 @@ services:
     container_name: nginx
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10005:80"
-      - "${LAB_BIND:-127.0.0.1}:10006:443"
+      - "${LAB_BIND:-0.0.0.0}:10005:80"
+      - "${LAB_BIND:-0.0.0.0}:10006:443"
     volumes:
       - ./data/nginx:/etc/nginx/conf.d
       - ./data/certbot/conf:/etc/letsencrypt
@@ -33,7 +33,7 @@ services:
     #  - greenmail
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10007:8080"
+      - "${LAB_BIND:-0.0.0.0}:10007:8080"
     networks:
       - iwa-net
 

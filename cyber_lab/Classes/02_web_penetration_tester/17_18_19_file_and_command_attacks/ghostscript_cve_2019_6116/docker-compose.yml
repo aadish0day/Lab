@@ -8,7 +8,7 @@ services:
     volumes:
       - ./index.php:/var/www/html/index.php
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8222:8080"
+      - "${LAB_BIND:-0.0.0.0}:8222:8080"
     deploy:
       resources:
         limits:

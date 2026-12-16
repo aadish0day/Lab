@@ -5,7 +5,7 @@ services:
       context: ./labs/grpc-001-reflection-enabled
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10020:8001"
+      - "${LAB_BIND:-0.0.0.0}:10020:8001"
     container_name: grpc-goat-001
     networks:
       - grpc-goat-network
@@ -16,7 +16,7 @@ services:
       context: ./labs/grpc-002-plaintext-grpc
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8002:8002"
+      - "${LAB_BIND:-0.0.0.0}:8002:8002"
     container_name: grpc-goat-002
     networks:
       - grpc-goat-network
@@ -27,7 +27,7 @@ services:
       context: ./labs/grpc-003-insecure-tls
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8003:8003"
+      - "${LAB_BIND:-0.0.0.0}:8003:8003"
     container_name: grpc-goat-003
     networks:
       - grpc-goat-network
@@ -38,7 +38,7 @@ services:
       context: ./labs/grpc-004-arbitary-mtls
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8004:8004"
+      - "${LAB_BIND:-0.0.0.0}:8004:8004"
     container_name: grpc-goat-004
     networks:
       - grpc-goat-network
@@ -49,7 +49,7 @@ services:
       context: ./labs/grpc-005-arbitary-mtls-withsubject
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8005:8005"
+      - "${LAB_BIND:-0.0.0.0}:8005:8005"
     container_name: grpc-goat-005
     networks:
       - grpc-goat-network
@@ -71,7 +71,7 @@ services:
       context: ./labs/grpc-007-sql-injection
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8007:8007"
+      - "${LAB_BIND:-0.0.0.0}:8007:8007"
     container_name: grpc-goat-007
     networks:
       - grpc-goat-network
@@ -82,7 +82,7 @@ services:
       context: ./labs/grpc-008-grpc-command-injection
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8008:8008"
+      - "${LAB_BIND:-0.0.0.0}:8008:8008"
     container_name: grpc-goat-008
     networks:
       - grpc-goat-network
@@ -93,7 +93,7 @@ services:
       context: ./labs/grpc-009-ssrf
       dockerfile: Dockerfile
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8009:8009"
+      - "${LAB_BIND:-0.0.0.0}:8009:8009"
     container_name: grpc-goat-009
     networks:
       - grpc-goat-network

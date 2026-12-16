@@ -6,5 +6,5 @@ services:
     environment:
       - PORT=3000
     ports:
-      - "${LAB_BIND:-127.0.0.1}:3001:3000"
+      - "${LAB_BIND:-0.0.0.0}:3001:3000"
     restart: "no"

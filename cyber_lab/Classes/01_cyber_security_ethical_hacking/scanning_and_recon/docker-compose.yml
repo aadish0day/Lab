@@ -4,7 +4,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_01_recon_web
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8081:80"
+      - "${LAB_BIND:-0.0.0.0}:8081:80"
     restart: "no"
 
   ssh:
@@ -12,7 +12,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_01_recon_ssh
     ports:
-      - "${LAB_BIND:-127.0.0.1}:9601:22"
+      - "${LAB_BIND:-0.0.0.0}:9601:22"
     restart: "no"
 
   ftp:
@@ -23,6 +23,6 @@ services:
       - USERS=recon|password
       - ADDRESS=127.0.0.1
     ports:
-      - "${LAB_BIND:-127.0.0.1}:9600:21"
+      - "${LAB_BIND:-0.0.0.0}:9600:21"
       - "21000-21010:21000-21010"
     restart: "no"

@@ -19,7 +19,7 @@ services:
     mongodb:
       image: mongo:8.0.12
       ports:
-       - "${LAB_BIND:-127.0.0.1}:10035:27017"
+       - "${LAB_BIND:-0.0.0.0}:10035:27017"
       volumes:
        - mongodb_data:/data/db
       networks:
@@ -30,7 +30,7 @@ services:
     ollama:
       image: ollama/ollama:latest
       ports:
-       - "${LAB_BIND:-127.0.0.1}:11434:11434"
+       - "${LAB_BIND:-0.0.0.0}:11434:11434"
       volumes:
        - ollama_data:/root/.ollama
       healthcheck:
@@ -75,7 +75,7 @@ services:
         ollama-model-init:
           condition: service_completed_successfully
       ports:
-       - "${LAB_BIND:-127.0.0.1}:10036:8000"
+       - "${LAB_BIND:-0.0.0.0}:10036:8000"
       environment:
        - OLLAMA_URL=http://ollama:11434
        - OLLAMA_MODEL=${OLLAMA_MODEL:-phi3:mini}
@@ -97,7 +97,7 @@ services:
       volumes:
        - ./templates:/etc/nginx/templates
       ports:
-       - "${LAB_BIND:-127.0.0.1}:10037:80"
+       - "${LAB_BIND:-0.0.0.0}:10037:80"
       environment:
        - NGINX_HOST=foobar.com
        - NGINX_PORT=80
@@ -113,7 +113,7 @@ services:
       expose:
         - "1025"
       ports:
-        - "${LAB_BIND:-127.0.0.1}:10038:8025"
+        - "${LAB_BIND:-0.0.0.0}:10038:8025"
       environment:
         - MP_MAX_MESSAGES=5000
         - MP_DATABASE=/data/mailpit.db

@@ -20,7 +20,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${LAB_BIND:-127.0.0.1}:${LAB_PORT:-10059}:80"
+      - "${LAB_BIND:-0.0.0.0}:${LAB_PORT:-10059}:80"
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_USER: wp

@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_weblogic_14882
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8203:7001"
+      - "${LAB_BIND:-0.0.0.0}:8203:7001"
     deploy:
       resources:
         limits:

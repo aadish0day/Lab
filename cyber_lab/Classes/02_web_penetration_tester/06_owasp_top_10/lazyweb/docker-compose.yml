@@ -4,7 +4,7 @@ services:
     container_name: lazyweb-web
     build: .
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10010:80"
+      - "${LAB_BIND:-0.0.0.0}:10010:80"
     depends_on:
       - db
   db:
@@ -19,4 +19,4 @@ services:
       MYSQL_USER: user
       MYSQL_PASSWORD: snf1AvQ74DtF1PJp
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10011:3306"
+      - "${LAB_BIND:-0.0.0.0}:10011:3306"

@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_apereo_cas
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8186:8080"
+      - "${LAB_BIND:-0.0.0.0}:8186:8080"
     deploy:
       resources:
         limits:

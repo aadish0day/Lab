@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_supervisor
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8191:9001"
+      - "${LAB_BIND:-0.0.0.0}:8191:9001"
     deploy:
       resources:
         limits:

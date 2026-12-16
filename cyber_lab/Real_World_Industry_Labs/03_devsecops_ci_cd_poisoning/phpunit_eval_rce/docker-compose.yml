@@ -7,7 +7,7 @@ services:
     container_name: cyberlab_phpunit
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8188:80"
+      - "${LAB_BIND:-0.0.0.0}:8188:80"
     deploy:
       resources:
         limits:

@@ -3,7 +3,7 @@ services:
     image: ghcr.io/m4tx/hackthespace:master
     container_name: hackthespace
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10110:8000"
+      - "${LAB_BIND:-0.0.0.0}:10110:8000"
     restart: "no"
     volumes:
       - ./config/prod.toml:/app/prod.toml:ro

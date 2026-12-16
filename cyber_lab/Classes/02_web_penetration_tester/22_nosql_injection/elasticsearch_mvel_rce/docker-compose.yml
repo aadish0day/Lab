@@ -4,7 +4,7 @@ services:
     pull_policy: missing
     container_name: cyberlab_02_elasticsearch_mvel
     ports:
-      - "${LAB_BIND:-127.0.0.1}:9200:9200"
+      - "${LAB_BIND:-0.0.0.0}:9200:9200"
     restart: "no"
     deploy:
       resources:

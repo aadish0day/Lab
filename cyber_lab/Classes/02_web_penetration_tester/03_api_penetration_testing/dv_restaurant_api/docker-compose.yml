@@ -5,7 +5,7 @@ services:
     volumes:
       - ./app/:/app/
     ports:
-      - "${LAB_BIND:-127.0.0.1}:10019:8091"
+      - "${LAB_BIND:-0.0.0.0}:10019:8091"
     depends_on:
       db:
         condition: service_healthy

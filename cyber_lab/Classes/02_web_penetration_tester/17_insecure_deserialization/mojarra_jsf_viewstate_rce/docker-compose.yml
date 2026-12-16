@@ -5,7 +5,7 @@ services:
     container_name: cyberlab_02_mojarra_viewstate
     restart: "no"
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8201:8080"
+      - "${LAB_BIND:-0.0.0.0}:8201:8080"
     deploy:
       resources:
         limits:

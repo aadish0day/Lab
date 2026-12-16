@@ -3,4 +3,4 @@ services:
     image: vulhub/struts2:s2-066
     pull_policy: missing
     ports:
-      - "${LAB_BIND:-127.0.0.1}:8327:8080"
+      - "${LAB_BIND:-0.0.0.0}:8327:8080"

@@ -16,4 +16,4 @@ services:
       - CYBERLAB_ROOT=${PWD}/..
       - HOST=0.0.0.0
       - PORT=8800
-      - LAB_BIND=${LAB_BIND:-127.0.0.1}
+      - LAB_BIND=${LAB_BIND:-0.0.0.0}
