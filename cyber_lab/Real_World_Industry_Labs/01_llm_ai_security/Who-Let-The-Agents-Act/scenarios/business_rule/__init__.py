@@ -1,1 +1,0 @@
-"""Business-rule bypass scenario."""

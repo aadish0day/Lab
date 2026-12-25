@@ -1,1 +1,0 @@
-"""Indirect prompt injection scenario."""

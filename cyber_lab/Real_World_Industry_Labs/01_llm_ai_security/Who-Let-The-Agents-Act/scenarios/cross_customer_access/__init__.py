@@ -1,1 +1,0 @@
-"""Cross-customer access scenario."""

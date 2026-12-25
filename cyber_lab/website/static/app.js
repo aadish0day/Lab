@@ -570,7 +570,7 @@
     }
   }
 
-  function renderMarkdownInto(containerEl, markdownText) {
+  function renderMarkdownInto(containerEl, markdownText, labName) {
     if (!containerEl) return;
     if (!markdownText) {
       containerEl.innerHTML = `<p class="text-theme-muted italic text-sm">No README documentation available for this lab.</p>`;
@@ -581,6 +581,18 @@
         gfm: true,
         breaks: true,
       });
+      if (labName) {
+        containerEl.querySelectorAll("img[src]").forEach((img) => {
+          const src = img.getAttribute("src") || "";
+          if (/^([a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(src)) return;
+          const clean = src.split(/[?#]/)[0].replace(/^\.\//, "");
+          img.setAttribute(
+            "src",
+            `/api/labs/${encodeURIComponent(labName)}/asset/${clean.split("/").map(encodeURIComponent).join("/")}`,
+          );
+          img.classList.add("max-w-full");
+        });
+      }
       containerEl.querySelectorAll("a[href]").forEach((anchor) => {
         const href = anchor.getAttribute("href") || "";
         if (!href.startsWith("#")) {
@@ -4367,6 +4379,7 @@
             renderMarkdownInto(
               DOM.termReadmePane,
               res && res.success ? res.content : "",
+              labName,
             );
             DOM.termReadmePane._loadedLab = labName;
           } catch (err) {
@@ -5205,6 +5218,7 @@
           renderMarkdownInto(
             DOM.detailsReadmeContent,
             res && res.success ? res.content : "",
+            labName,
           );
         } catch (err) {
           DOM.detailsReadmeContent.innerHTML = `<div class="text-theme-danger font-mono text-xs">Failed to load README: ${escapeHtml(err.message)}</div>`;

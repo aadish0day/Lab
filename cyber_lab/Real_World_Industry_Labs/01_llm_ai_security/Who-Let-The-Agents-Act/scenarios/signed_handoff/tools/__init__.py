@@ -1,1 +1,0 @@
-"""Application-enforced handoff tools."""

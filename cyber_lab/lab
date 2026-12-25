@@ -15,6 +15,18 @@ LABS["recon"]="Classes/01_cyber_security_ethical_hacking/scanning_and_recon|Reco
 LABS["meta-target"]="Classes/01_cyber_security_ethical_hacking/metasploit_and_system_hacking|Metasploitable2 Classic Target|Ports 2121, 2222, 2323, 8082, 6200"
 LABS["dvwa-basic"]="Classes/01_cyber_security_ethical_hacking/web_basics_dvwa|Basic DVWA (Intro XSS/SQLi)|Port 8083"
 LABS["ctfd"]="Classes/01_cyber_security_ethical_hacking/ctf_intro_challenges|CTFd Challenges Platform|Port 9608"
+LABS["hlw-lab1-packet-capture"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab1-packet-capture|Hacking Workbench Packet Capture & Traffic Analysis|Port 14501"
+LABS["hlw-lab2-osint-recon"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab2-osint-recon|Hacking Workbench OSINT & Active Host Discovery|Port none (attacker shell)"
+LABS["hlw-lab3-nmap-scanning"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab3-nmap-scanning|Hacking Workbench Nmap Port & Service Scanning|Port none (attacker shell)"
+LABS["hlw-lab4-web-enumeration"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab4-web-enumeration|Hacking Workbench Web Enumeration|Port none (attacker shell)"
+LABS["hlw-lab5-service-enumeration"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab5-service-enumeration|Hacking Workbench Directory Service & DB Enumeration|Port none (attacker shell)"
+LABS["hlw-lab6-password-attacks"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab6-password-attacks|Hacking Workbench Password Attacks|Port none (attacker shell)"
+LABS["hlw-lab7-web-exploitation"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab7-web-exploitation|Hacking Workbench Web Application Exploitation (DVWA + Juice Shop)|Ports 8287, 3112"
+LABS["hlw-lab8-buffer-overflow"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab8-buffer-overflow|Hacking Workbench Exploit Development Buffer Overflow|Port none (attacker shell)"
+LABS["hlw-lab9-pivoting"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab9-pivoting|Hacking Workbench Lateral Movement & Pivoting|Port none (attacker shell)"
+LABS["hlw-lab10-persistence"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab10-persistence|Hacking Workbench Persistence & Backdoors|Port none (attacker shell)"
+LABS["hlw-lab11-log-anti-forensics"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab11-log-anti-forensics|Hacking Workbench Log Manipulation & Anti-Forensics|Port none (attacker shell)"
+LABS["hlw-lab12-full-chain-ctf"]="Classes/01_cyber_security_ethical_hacking/hacking_labs_workbench/lab12-full-chain-ctf|Hacking Workbench Full-Chain Capstone CTF|Port none (attacker shell)"
 
 # Classes - 02 Web Pentesting
 LABS["vampi"]="Classes/02_web_penetration_tester/03_api_penetration_testing/rest_vampi|VAmPI REST API Pentest|Port 5000"
@@ -169,6 +181,8 @@ LABS["neo4j-cypher-sqli"]="Classes/04_network_penetration_tester/enterprise_midd
 # Classes - 05 Exploit Writing
 LABS["bof"]="Classes/05_exploit_writing/05_stack_buffer_overflow_env|Stack Buffer Overflow (GDB+pwntools)|Terminal"
 LABS["shellcoder"]="Classes/05_exploit_writing/06_13_14_shellcoding_and_encoders|Shellcoding & Encoders Container|Terminal"
+LABS["ropchain-lab"]="Classes/05_exploit_writing/ropchain_lab|ROP Chain Buffer Overflow Lab (32-bit, gdb)|Port none (shell)"
+LABS["bof-ret2win"]="Classes/05_exploit_writing/bof_basic_ret2win|Buffer Overflow ret2win Remote Target|Port 9301"
 
 # Real World Industry Labs
 LABS["ai-pygoat"]="Real_World_Industry_Labs/01_llm_ai_security/pygoat_ai_owasp|LLM / AI Security & Modern Python|Port 8091"
@@ -824,6 +838,27 @@ LABS["vwa-wazuh"]="Real_World_Industry_Labs/11_soc_detection_threat_hunting/vwa_
 LABS["stratocyberlab"]="Real_World_Industry_Labs/12_ctf_cyber_ranges/stratocyberlab|StratoCyberLab Cyber Range|Ports 10097, 10098, 10095, 10096"
 LABS["bsidessf-ctf-2017"]="Real_World_Industry_Labs/12_ctf_cyber_ranges/bsidessf_ctf_2017|BSidesSF CTF 2017 Challenges|Ports 10104, 9007, 10105, 10100, 10101, 10106, 9004, 10107, 9006, 10103, 10108, 10109, 10102, 10099"
 LABS["hackthespace"]="Real_World_Industry_Labs/12_ctf_cyber_ranges/hackthespace|Hack the Space CTF Game|Port 10110"
+
+# Batch Vulhub Collection (remaining uncatalogued cases)
+LABS["vulhub-adminer-cve-2021-21311"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/adminer/CVE-2021-21311|Adminer Server-side Request Forgery on Error Page of Elasticsearch and ClickHouse (CVE-202 (Vulhub)|Port 8080"
+LABS["vulhub-aria2-rce"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/aria2/rce|Aria2 Arbitrary File Write Vulnerability (Vulhub)|Port 6800"
+LABS["vulhub-docker-unauthorized-rce"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/docker/unauthorized-rce|Docker Remote API Unauthorized Access Leads to Remote Code Execution (Vulhub)|Port 2375"
+LABS["vulhub-gitlab-cve-2026-97229"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/gitlab/CVE-2026-97229|GitLab CI/CD Regular Expression Compiler Remote Code Execution (CVE-2026-97229) (Vulhub)|Ports 8080, 10022"
+LABS["vulhub-gitlist-cve-2018-1000533"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/gitlist/CVE-2018-1000533|GitList 0.6.0 Remote Command Execution (CVE-2018-1000533) (Vulhub)|Port 8080"
+LABS["vulhub-httpd-cve-2017-15715"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/httpd/CVE-2017-15715|Apache HTTPD Newline Parsing Vulnerability (CVE-2017-15715) (Vulhub)|Port 8080"
+LABS["vulhub-httpd-cve-2021-41773"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/httpd/CVE-2021-41773|Path traversal and file disclosure vulnerability in Apache HTTP Server 2.4.49 (CVE-2021-41 (Vulhub)|Port 8080"
+LABS["vulhub-httpd-cve-2021-42013"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/httpd/CVE-2021-42013|Path traversal and file disclosure vulnerability in Apache HTTP Server 2.4.50 (CVE-2021-42 (Vulhub)|Port 8080"
+LABS["vulhub-metersphere-plugin-rce"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/metersphere/plugin-rce|MeterSphere Plugin Endpoint Remote Code Execution (Vulhub)|Ports 8081, 5005"
+LABS["vulhub-openssh-cve-2018-15473"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/openssh/CVE-2018-15473|OpenSSH Username Enumeration (CVE-2018-15473) (Vulhub)|Port 20022"
+LABS["vulhub-rsync-common"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/rsync/common|Rsync Unauthorized Access (Vulhub)|Port 873"
+LABS["vulhub-struts2-s2-005"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/struts2/s2-005|S2-005 Remote Code Execution Vulnerability (Vulhub)|Port 8080"
+LABS["vulhub-struts2-s2-009"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/struts2/s2-009|S2-009 Remote Code Execution Vulnerablity (Vulhub)|Port 8080"
+LABS["vulhub-tomcat-cve-2017-12615"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/tomcat/CVE-2017-12615|Tomcat Arbitrary Write-file Vulnerability through PUT Method (CVE-2017-12615) (Vulhub)|Port 8080"
+LABS["vulhub-tomcat-cve-2020-1938"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/tomcat/CVE-2020-1938|Aapache Tomcat AJP Arbitrary File Read / Include Vulnerability（CVE-2020-1938） (Vulhub)|Ports 8080, 8009"
+LABS["vulhub-tomcat-cve-2025-24813"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/tomcat/CVE-2025-24813|Tomcat Session Deserialization Remote Code Execution (CVE-2025-24813) (Vulhub)|Port 8080"
+LABS["vulhub-xxl-job-unacc"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/xxl-job/unacc|XXL-JOB Executor Unauthorized Access (Vulhub)|Ports 8080, 9999"
+LABS["vulhub-zabbix-cve-2016-10134"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/zabbix/CVE-2016-10134|Zabbix latest.php SQL Injection (CVE-2016-10134) (Vulhub)|Port 8080"
+LABS["vulhub-zabbix-cve-2017-2824"]="Real_World_Industry_Labs/09_infrastructure_server_cves/vulhub/zabbix/CVE-2017-2824|Zabbix Server Active Proxy Trapper Command Injection (CVE-2017-2824) (Vulhub)|Ports 10051, 8080"
 
 print_help() {
 	echo "================================================================="

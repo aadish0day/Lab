@@ -6,6 +6,7 @@
 set -eo pipefail
 
 DOWNLOAD_DIR="${HOME}/Downloads/VPN_Videos"
+ARCHIVE="${VPN_DL_ARCHIVE:-$HOME/.vpn-download-archive.txt}"
 SPECIFIED_COUNTRY=""
 AUTO_DISCONNECT=false
 WE_STARTED_VPN=false
@@ -34,8 +35,6 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-mkdir -p "$DOWNLOAD_DIR"
-
 usage() {
     local exit_code="${1:-1}"
     echo -e "${BLUE}=== ProtonVPN Safe Video Downloader ===${NC}"
@@ -56,17 +55,23 @@ usage() {
     echo "  --max-duration TIME    Skip videos longer than TIME (e.g., 1200, 20m, 20 min, 1h)"
     echo "  -o, --output DIR       Save directory (default: $DOWNLOAD_DIR)"
     echo "  -h, --help             Show this help message"
+    echo "  -- ARGS...             Pass remaining args straight to yt-dlp (override defaults)"
+    echo ""
+    echo "Already-downloaded IDs are recorded in $ARCHIVE and skipped next time"
+    echo "(bypass with: -- --no-download-archive)."
     echo ""
     echo "Examples:"
     echo "  $0 \"https://example.com/watch?v=...\""
     echo "  $0 -f links.txt -d"
     echo "  $0 -q 1080 -f links.txt -d"
+    echo "  $0 URL -- --no-download-archive --sponsorblock-remove sponsor"
     exit "$exit_code"
 }
 
 # Parse command line flags
 INPUT_FILE=""
-URL=""
+URLS=()
+EXTRA_ARGS=() # after "--": passed verbatim to yt-dlp, placed last so they win
 KEEP_VPN=false
 
 while [[ $# -gt 0 ]]; do
@@ -126,17 +131,31 @@ while [[ $# -gt 0 ]]; do
     -h | --help)
         usage 0
         ;;
+    --)
+        shift
+        EXTRA_ARGS=("$@")
+        break
+        ;;
+    -*)
+        echo -e "${RED}[!] Unknown option: $1${NC}"
+        usage
+        ;;
     *)
-        URL="$1"
+        URLS+=("$1")
         shift
         ;;
     esac
 done
 
-if [[ -z "$URL" && -z "$INPUT_FILE" ]]; then
+if [[ ${#URLS[@]} -eq 0 && -z "$INPUT_FILE" ]]; then
     echo -e "${RED}[!] Error: No URL or input file provided.${NC}"
     usage
 fi
+if [[ -n "$INPUT_FILE" && ! -f "$INPUT_FILE" ]]; then
+    echo -e "${RED}[!] Input file '$INPUT_FILE' not found!${NC}"
+    exit 1
+fi
+mkdir -p "$DOWNLOAD_DIR"
 
 # Resolve the Gluetun HTTP proxy path (see gluetun/docker-compose.yml).
 # Priority: -x/--proxy flag > auto-detect $DEFAULT_PROXY > protonvpn CLI path.
@@ -163,7 +182,7 @@ resolve_proxy() {
             return
         }
         echo -e "${YELLOW}[*] Waiting for the VPN tunnel to come up (max 45s)...${NC}"
-        for i in $(seq 1 15); do
+        for _ in {1..15}; do
             sleep 3
             if curl -s --max-time 5 -x "$DEFAULT_PROXY" "https://ipinfo.io" >/dev/null 2>&1; then
                 PROXY_URL="$DEFAULT_PROXY"
@@ -188,8 +207,10 @@ preflight_proxy() {
     # provider before declaring the tunnel broken.
     if [[ -z "$exit_country" ]]; then
         echo -e "${YELLOW}[*] ipinfo.io did not answer with country info (rate limit?), trying fallback providers...${NC}"
-        exit_country=$(curl -s --max-time 20 -x "$PROXY_URL" "https://ifconfig.co/country" || true)
-        [[ -z "$exit_ip" ]] && exit_ip=$(curl -s --max-time 20 -x "$PROXY_URL" "https://api.ipify.org" || true)
+        # country-iso returns "NL"; plain /country returns "Netherlands", which
+        # would never match PROTECTED_COUNTRY. -f so an error page isn't a "country".
+        exit_country=$(curl -sf --max-time 20 -x "$PROXY_URL" "https://ifconfig.co/country-iso" || true)
+        [[ -z "$exit_ip" ]] && exit_ip=$(curl -sf --max-time 20 -x "$PROXY_URL" "https://api.ipify.org" || true)
     fi
     if [[ -z "$exit_country" ]]; then
         echo -e "${RED}[!] Proxy is unreachable or not a working HTTP proxy: $PROXY_URL${NC}"
@@ -256,25 +277,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# 1. Route through Gluetun proxy when available, otherwise start Proton VPN
-resolve_proxy
-# An explicit -x of the Gluetun address counts as using the stack too,
-# so -d can tear it down.
-if [[ "$PROXY_URL" == "$DEFAULT_PROXY" ]]; then
-    USING_GLUETUN_STACK=true
-fi
-if [[ -n "$PROXY_URL" ]]; then
-    preflight_proxy
-else
-    check_vpn
-fi
-
-# 3. Renumber: Run yt-dlp (playlist etc.)
 echo -e "${GREEN}[+] Target Quality: ${QUALITY}p (optimized size)${NC}"
 echo -e "${GREEN}[+] Saving videos to: ${DOWNLOAD_DIR}${NC}"
 
-# Format selector: Prioritize requested max height (e.g. 720p), fallback to best available
-FORMAT_STR="bestvideo[height<=${QUALITY}]+bestaudio/best[height<=${QUALITY}]/best"
+# Format selector: prefer mp4+m4a at <= requested height (remux only, plays
+# everywhere), then any codec at that height, then best available.
+FORMAT_STR="bv*[height<=${QUALITY}][ext=mp4]+ba[ext=m4a]/bv*[height<=${QUALITY}]+ba/b[height<=${QUALITY}]/b"
 
 # Fast downloader: prefer aria2c for direct (mp4) downloads when installed.
 # It splits each file into multiple parallel connections (-x 8), which is a
@@ -296,27 +304,27 @@ pick_downloader_args() {
 }
 
 YTDLP_ARGS=(
-    --continue
     --windows-filenames
     --retries "$RETRIES"
     --fragment-retries "$FRAGMENT_RETRIES"
     --concurrent-fragments "$CONCURRENT_FRAGMENTS"
     --socket-timeout 30
-    -o "${DOWNLOAD_DIR}/%(title)s [%(id)s].%(ext)s"
+    --trim-filenames 200
+    # %(playlist_title&{}/|)s -> "<playlist>/" subfolder for playlists, nothing for single videos
+    -o "${DOWNLOAD_DIR}/%(playlist_title&{}/|)s%(title)s [%(id)s].%(ext)s"
     --format "$FORMAT_STR"
+    --merge-output-format mp4
+    --embed-metadata --embed-thumbnail --embed-chapters --convert-thumbnails jpg
+    --download-archive "$ARCHIVE"
 )
 
 if [[ "$ALLOW_PLAYLIST" = true ]]; then
     YTDLP_ARGS+=(--yes-playlist)
-    if [[ -n "$MAX_DOWNLOADS" ]]; then
-        YTDLP_ARGS+=(--max-downloads "$MAX_DOWNLOADS")
-    fi
 else
     YTDLP_ARGS+=(--no-playlist)
 fi
-
-if [[ -n "$PROXY_URL" ]]; then
-    YTDLP_ARGS+=(--proxy "$PROXY_URL")
+if [[ -n "$MAX_DOWNLOADS" ]]; then
+    YTDLP_ARGS+=(--max-downloads "$MAX_DOWNLOADS")
 fi
 
 parse_duration() {
@@ -334,7 +342,8 @@ parse_duration() {
     elif [[ "$val" =~ ^([0-9]+):([0-9]+):([0-9]+)$ ]]; then
         echo $((10#${BASH_REMATCH[1]} * 3600 + 10#${BASH_REMATCH[2]} * 60 + 10#${BASH_REMATCH[3]}))
     else
-        echo "$val"
+        echo -e "${RED}[!] Invalid duration: '$raw' (try 180, 4m, 1h, 4:00)${NC}" >&2
+        return 1
     fi
 }
 
@@ -351,27 +360,28 @@ if [[ -n "$MIN_DURATION" || -n "$MAX_DURATION" ]]; then
         echo -e "${BLUE}[*] Filtering videos: maximum duration ${MAX_SECS}s (skipping longer videos).${NC}"
     fi
 
-    MATCH_FILTER=""
-    for cond in "${FILTER_CONDITIONS[@]}"; do
-        if [[ -z "$MATCH_FILTER" ]]; then
-            MATCH_FILTER="$cond"
-        else
-            MATCH_FILTER="${MATCH_FILTER} & ${cond}"
-        fi
-    done
-    YTDLP_ARGS+=(--match-filter "$MATCH_FILTER")
+    YTDLP_ARGS+=(--match-filter "$(IFS='&'; echo "${FILTER_CONDITIONS[*]}")")
+fi
+
+# Everything is validated; only now touch the VPN.
+# Route through Gluetun proxy when available, otherwise start Proton VPN
+resolve_proxy
+# An explicit -x of the Gluetun address counts as using the stack too,
+# so -d can tear it down.
+if [[ "$PROXY_URL" == "$DEFAULT_PROXY" ]]; then
+    USING_GLUETUN_STACK=true
+fi
+if [[ -n "$PROXY_URL" ]]; then
+    preflight_proxy
+    YTDLP_ARGS+=(--proxy "$PROXY_URL")
+else
+    check_vpn
 fi
 
 pick_downloader_args
 
-if [[ -n "$INPUT_FILE" ]]; then
-    if [[ ! -f "$INPUT_FILE" ]]; then
-        echo -e "${RED}[!] Input file '$INPUT_FILE' not found!${NC}"
-        exit 1
-    fi
-    yt-dlp "${YTDLP_ARGS[@]}" -a "$INPUT_FILE"
-else
-    yt-dlp "${YTDLP_ARGS[@]}" "$URL"
-fi
+SOURCES=("${URLS[@]}")
+[[ -n "$INPUT_FILE" ]] && SOURCES+=(-a "$INPUT_FILE")
+yt-dlp "${YTDLP_ARGS[@]}" "${EXTRA_ARGS[@]}" "${SOURCES[@]}"
 
 echo -e "${GREEN}[✔] All downloads finished successfully!${NC}"

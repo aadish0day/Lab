@@ -265,6 +265,22 @@ async def get_lab_readme(name: str):
     return docker_manager.get_readme_content(name)
 
 
+_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
+
+
+@app.get("/api/labs/{name}/asset/{path:path}")
+async def get_lab_asset(name: str, path: str):
+    lab = catalog.get_lab(name)
+    if not lab or os.path.splitext(path)[1].lower() not in _IMAGE_EXTS:
+        raise HTTPException(status_code=404, detail="Not found")
+    base = os.path.realpath(lab["abs_path"])
+    full = os.path.realpath(os.path.join(base, path))
+    if not full.startswith(base + os.sep) or not os.path.isfile(full):
+        raise HTTPException(status_code=404, detail="Not found")
+    headers = {"Content-Security-Policy": "sandbox"} if full.lower().endswith(".svg") else None
+    return FileResponse(full, headers=headers)
+
+
 @app.post("/api/bulk/{action}")
 async def bulk_action(action: str, req: BulkRequest):
     if action not in ["start", "stop", "pull"]:
