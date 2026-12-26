@@ -99,7 +99,9 @@
             <i data-lucide="shield-alert" class="w-4 h-4"></i>
           </div>
 
-          <h1 class="font-semibold text-theme-primary whitespace-nowrap">CyberLab</h1>
+          <h1 class="font-semibold text-theme-primary whitespace-nowrap">
+            CyberLab
+          </h1>
         </div>
 
         <!-- Cohesive Status Pill, Theme Switcher & Action Bar -->
@@ -371,7 +373,10 @@
             data-proxy-click="btnOpenTelemetry"
             class="h-9 rounded-lg btn-ghost flex items-center justify-center gap-1.5 text-xs font-medium"
           >
-            <i data-lucide="activity" class="w-3.5 h-3.5 text-theme-running"></i>
+            <i
+              data-lucide="activity"
+              class="w-3.5 h-3.5 text-theme-running"
+            ></i>
             <span>Stats</span>
           </button>
         </div>
@@ -644,10 +649,7 @@
           aria-label="Workspace Overview"
           class="hidden space-y-3"
         >
-          <div
-            id="domainBentoCards"
-            class="grid grid-cols-3 gap-2 md:gap-3"
-          >
+          <div id="domainBentoCards" class="grid grid-cols-3 gap-2 md:gap-3">
             <!-- Rendered dynamically by app.js: Classes, Real-World Industry Labs, Security Tools -->
           </div>
           <div
@@ -700,7 +702,9 @@
             </div>
 
             <!-- Filter, Sort & View Controls -->
-            <div class="scroll-row flex items-center flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible gap-2 shrink-0 text-xs -mx-1 px-1 md:mx-0 md:px-0">
+            <div
+              class="scroll-row flex items-center flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible gap-2 shrink-0 text-xs -mx-1 px-1 md:mx-0 md:px-0"
+            >
               <!-- Has CVE Filter Chip -->
               <button
                 id="btnFilterCve"
@@ -1317,7 +1321,10 @@
       </div>
 
       <!-- Drawer Content Area -->
-      <div id="inspectorScrollBody" class="flex-1 p-5 overflow-y-auto space-y-5">
+      <div
+        id="inspectorScrollBody"
+        class="flex-1 p-5 overflow-y-auto space-y-5"
+      >
         <!-- Tab 1: Overview & Notes -->
         <div id="detailsOverviewContent" class="space-y-5">
           <!-- Lab Metadata & Quick Controls -->
@@ -2472,7 +2479,7 @@ curl -s http://localhost:8800/oast/&lt;token&gt;</pre>
             <textarea
               id="customLabCompose"
               rows="8"
-              placeholder='services:&#10;  target:&#10;    image: nginx:alpine&#10;    ports:&#10;      - &quot;${LAB_BIND:-127.0.0.1}:8080:80&quot;'
+              placeholder='services:&#10;  target:&#10;    image: nginx:alpine&#10;    ports:&#10;      - "${LAB_BIND:-127.0.0.1}:8080:80"'
               class="w-full theme-input rounded-lg p-3 font-mono text-xs leading-relaxed resize-y"
             ></textarea>
           </div>
