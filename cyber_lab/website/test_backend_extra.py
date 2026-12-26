@@ -553,5 +553,28 @@ class TestBuildkitLines(unittest.TestCase):
         self.assertEqual(buildkit_lines(event), ["a: done", "hi"])
 
 
+class PreflightConfigTests(unittest.TestCase):
+    """Preflight reports compose problems (missing .env / FLAG) before Start."""
+
+    def setUp(self):
+        self.client = TestClient(app, base_url="http://localhost")
+
+    def _preflight(self, code, stderr):
+        with patch.object(
+            docker_manager, "run_command", AsyncMock(return_value=(code, "", stderr))
+        ):
+            return self.client.get("/api/labs/juice-shop/preflight").json()
+
+    def test_config_error_is_reported(self):
+        res = self._preflight(
+            1, "warning: x\nrequired variable FLAG is missing a value: set FLAG\n"
+        )
+        self.assertTrue(res["success"])
+        self.assertIn("FLAG", res["config_error"])
+
+    def test_valid_config_has_no_error(self):
+        self.assertEqual(self._preflight(0, "")["config_error"], "")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

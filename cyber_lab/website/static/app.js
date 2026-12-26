@@ -3146,6 +3146,18 @@
         const pre = await apiFetch(
           `/api/labs/${encodeURIComponent(labName)}/preflight`,
         );
+        if (pre && pre.config_error) {
+          showConfirm(
+            "LAB NEEDS SETUP",
+            `'${labName}' will probably fail to start: ${pre.config_error}`,
+            () => {
+              recordRecentLab(labName);
+              startStreamingLabTask("start", labName);
+            },
+            "Start Anyway",
+          );
+          return;
+        }
         if (pre && Array.isArray(pre.conflicts) && pre.conflicts.length > 0) {
           const conflictSummary = pre.conflicts
             .map((c) => `:${c.port} (used by ${c.owner_lab})`)

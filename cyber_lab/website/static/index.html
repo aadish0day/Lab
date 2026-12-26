@@ -1046,6 +1046,9 @@
     <!-- 1. INTERACTIVE WEB TERMINAL MODAL -->
     <div
       id="terminalModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Interactive shell"
       class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
     >
       <div
@@ -1817,6 +1820,9 @@ Send a request to inspect status, headers, and response body.</pre>
     <!-- 4. BULK OPERATIONS MODAL -->
     <div
       id="bulkModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bulk operations"
       class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
     >
       <div
@@ -1849,6 +1855,7 @@ Send a request to inspect status, headers, and response body.</pre>
             <span class="text-theme-muted font-medium">Action</span>
             <select
               id="bulkActionSelect"
+              aria-label="Bulk action"
               class="theme-select px-2.5 py-1.5 rounded-lg focus:outline-none"
             >
               <option value="start">Bulk Start (docker compose up -d)</option>
@@ -1862,6 +1869,7 @@ Send a request to inspect status, headers, and response body.</pre>
             <span class="text-theme-muted font-medium">Category</span>
             <select
               id="bulkCategorySelect"
+              aria-label="Bulk category"
               class="theme-select px-2.5 py-1.5 rounded-lg focus:outline-none max-w-xs"
             >
               <option value="all">All Categories</option>
@@ -1923,6 +1931,9 @@ Send a request to inspect status, headers, and response body.</pre>
     <!-- 5. SYSTEM TELEMETRY MODAL -->
     <div
       id="systemModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Docker host telemetry"
       class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
     >
       <div
@@ -2107,6 +2118,9 @@ Send a request to inspect status, headers, and response body.</pre>
     <!-- 6. CONFIRMATION DIALOG -->
     <div
       id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm action"
       class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center"
     >
       <div

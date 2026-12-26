@@ -649,12 +649,23 @@ class DockerManager:
             for img in req_images
             if _normalize_image_ref(img) not in cached_set and img not in cached_set
         ]
+        # Catch labs that cannot start as shipped (missing .env / FLAG, bad YAML) up
+        # front instead of after the user presses Start.
+        config_error = ""
+        code_c, _, err_c = await self.run_command(
+            [*compose_cmd(lab), "config", "-q"], cwd=lab["abs_path"], timeout=20
+        )
+        if code_c != 0:
+            lines = [ln for ln in (err_c or "").strip().splitlines() if ln.strip()]
+            config_error = (lines[-1] if lines else "docker compose config failed")[:300]
+
         return {
             "success": True,
             "lab": name,
             "conflicts": conflicts,
             "cached": len(missing_images) == 0 and bool(req_images),
             "missing_images": missing_images,
+            "config_error": config_error,
         }
 
     def set_lab_ttl(self, name: str, minutes: int) -> dict[str, Any]:
