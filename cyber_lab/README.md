@@ -176,15 +176,6 @@ Imported from the `lab_cyerb` crawler collection. Every port is bound to `${LAB_
 - **CVE-2026-87902 Lab** ([`cve_2026_87902`](Real_World_Industry_Labs/09_infrastructure_server_cves/cve_2026_87902)): Shortcut: `./lab start cve-2026-87902` | **Port 10061**.
 - **React Server Components RCE (CVE-2026-126187)** ([`react_rsc_cve_2026_126187`](Real_World_Industry_Labs/09_infrastructure_server_cves/react_rsc_cve_2026_126187)): Shortcut: `./lab start react-rsc-cve-2026-126187` | **Port 3100**.
 
-### SOC, Detection & Threat Hunting (`Real_World_Industry_Labs/11_soc_detection_threat_hunting/`)
-
-- **AFTERMATH Incident Response SIEM Lab** ([`aftermath`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/aftermath)): Shortcut: `./lab start aftermath-ir` | **Ports 10062, 10063, 5601, 10064, 10065**.
-- **Threat Hunting ELK Lab** ([`threat_hunting_elk`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/threat_hunting_elk)): Shortcut: `./lab start threat-hunting-elk` | **Ports 10066, 10067, 5044**. ⚠ Mordor datasets in `mordor/` are gitignored (~1.2 GB).
-- **Enterprise Detection Engineering SOC Lab** ([`detection_engineering_soc`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/detection_engineering_soc)): Shortcut: `./lab start detection-eng-soc` | **Ports 10077, 10079, 10072, 10073, 10081, 10078, 10069, 10068, 9101, 9102, 10070, 514, 10071, 6000, 6001, 6002, 6003, 6004, 10074, 10075, 10076, 10080**. ⚠ Zeek/Suricata use host networking (passive sniffing).
-- **Splunk Multi-Cloud Threat Analysis** ([`splunk_multicloud`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/splunk_multicloud)): Shortcut: `./lab start splunk-multicloud` | **Ports 10085, 10082, 10083, 10084**.
-- **Splunk MCP/LLM SIEMulator (MITRE ATLAS)** ([`splunk_llm_siemulator`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/splunk_llm_siemulator)): Shortcut: `./lab start splunk-llm-siemulator` | **Ports 10089, 4001, 11435, 3456, 10090, 15500, 10086, 10087, 10088, 9997, 5514**.
-- **Vulnerable Web App + Wazuh Detection** ([`vwa_wazuh`](Real_World_Industry_Labs/11_soc_detection_threat_hunting/vwa_wazuh)): Shortcut: `./lab start vwa-wazuh` | **Ports 10094, 10093, 10092, 1514, 1515, 10091, 55000**.
-
 ### CTF & Cyber Ranges (`Real_World_Industry_Labs/12_ctf_cyber_ranges/`)
 
 - **StratoCyberLab Cyber Range** ([`stratocyberlab`](Real_World_Industry_Labs/12_ctf_cyber_ranges/stratocyberlab)): Shortcut: `./lab start stratocyberlab` | **Ports 10097, 10098, 10095, 10096**. ⚠ mounts the Docker socket.
