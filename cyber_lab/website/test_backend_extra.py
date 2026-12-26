@@ -10,14 +10,14 @@ Validates:
    `/diff`, `/file-content`, `/topology`, `/diagnose`, `/verify-flag`, `/memory-limit`, `/guardrails`).
 """
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 import sys
 import tempfile
 import threading
 import unittest
-from unittest.mock import AsyncMock, patch
 import warnings
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import AsyncMock, patch
 
 warnings.filterwarnings("ignore")
 
@@ -44,10 +44,10 @@ WEBSITE_DIR = os.path.dirname(os.path.abspath(__file__))
 if WEBSITE_DIR not in sys.path:
     sys.path.insert(0, WEBSITE_DIR)
 
-from fastapi.testclient import TestClient  # noqa: E402
-from backend.catalog import catalog  # noqa: E402
-from backend.docker_manager import docker_manager  # noqa: E402
-from backend.main import app  # noqa: E402
+from backend.catalog import catalog
+from backend.docker_manager import docker_manager
+from backend.main import app
+from fastapi.testclient import TestClient
 
 
 class _MockProbeHandler(BaseHTTPRequestHandler):
@@ -61,7 +61,7 @@ class _MockProbeHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
-        body = f"GET {self.path}".encode("utf-8")
+        body = f"GET {self.path}".encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.send_header("X-Probe-Test", "ok")
@@ -72,7 +72,7 @@ class _MockProbeHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         req_body = self.rfile.read(length).decode("utf-8", errors="replace")
-        resp = f"POST:{self.path}:{req_body}".encode("utf-8")
+        resp = f"POST:{self.path}:{req_body}".encode()
         self.send_response(201)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Content-Length", str(len(resp)))
@@ -206,7 +206,9 @@ class TestHttpMicroRepeater(unittest.TestCase):
                 f"/api/labs/{self.known_lab}/http-probe",
                 json={"port": self.port, "method": "GET", "path": bad_path},
             )
-            self.assertEqual(res.status_code, 400, f"Expected 400 for path {bad_path!r}")
+            self.assertEqual(
+                res.status_code, 400, f"Expected 400 for path {bad_path!r}"
+            )
 
     def test_probe_live_get_post_and_body_cap(self):
         with patch("os.path.exists", return_value=False):
@@ -265,7 +267,11 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
                 "abs_path": tmpdir,
                 "poc_files": [
                     {"filename": "poc.py", "rel_path": "poc.py", "size_bytes": 20013},
-                    {"filename": "passwd", "rel_path": "../../etc/passwd", "size_bytes": 100},
+                    {
+                        "filename": "passwd",
+                        "rel_path": "../../etc/passwd",
+                        "size_bytes": 100,
+                    },
                 ],
             }
             with patch.object(catalog, "get_lab", return_value=fake_lab):
@@ -294,7 +300,9 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         self.assertIsInstance(tags_res.json()["tags"], list)
         self.assertGreater(len(tags_res.json()["tags"]), 0)
 
-        with patch.object(catalog, "reload", return_value={"total": len(catalog.labs)}) as mock_reload:
+        with patch.object(
+            catalog, "reload", return_value={"total": len(catalog.labs)}
+        ) as mock_reload:
             reload_res = self.client.post("/api/catalog/reload")
             self.assertEqual(reload_res.status_code, 200)
             self.assertTrue(reload_res.json()["success"])
@@ -358,7 +366,12 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "get_container_diff",
-            new=AsyncMock(return_value={"success": True, "changes": [{"type": "A", "path": "/tmp/x"}]}),
+            new=AsyncMock(
+                return_value={
+                    "success": True,
+                    "changes": [{"type": "A", "path": "/tmp/x"}],
+                }
+            ),
         ) as m_diff:
             r = self.client.get(f"/api/labs/{lab}/diff?container=web")
             self.assertEqual(r.status_code, 200)
@@ -368,9 +381,18 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "read_container_file",
-            new=AsyncMock(return_value={"success": True, "path": "/tmp/x", "content": "ok", "truncated": False}),
+            new=AsyncMock(
+                return_value={
+                    "success": True,
+                    "path": "/tmp/x",
+                    "content": "ok",
+                    "truncated": False,
+                }
+            ),
         ) as m_file:
-            r = self.client.get(f"/api/labs/{lab}/file-content?path=/tmp/x&container=web")
+            r = self.client.get(
+                f"/api/labs/{lab}/file-content?path=/tmp/x&container=web"
+            )
             self.assertEqual(r.status_code, 200)
             self.assertEqual(r.json()["content"], "ok")
             m_file.assert_awaited_once_with(lab, "/tmp/x", container="web")
@@ -378,7 +400,17 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "get_lab_topology",
-            new=AsyncMock(return_value={"success": True, "lab": lab, "running": False, "ports": [], "containers": [], "networks": [], "attached_tools": []}),
+            new=AsyncMock(
+                return_value={
+                    "success": True,
+                    "lab": lab,
+                    "running": False,
+                    "ports": [],
+                    "containers": [],
+                    "networks": [],
+                    "attached_tools": [],
+                }
+            ),
         ) as m_topo:
             r = self.client.get(f"/api/labs/{lab}/topology")
             self.assertEqual(r.status_code, 200)
@@ -388,7 +420,9 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "diagnose_lab_failure",
-            new=AsyncMock(return_value={"success": True, "lab": lab, "issues": [], "log_tail": ""}),
+            new=AsyncMock(
+                return_value={"success": True, "lab": lab, "issues": [], "log_tail": ""}
+            ),
         ) as m_diag:
             r = self.client.get(f"/api/labs/{lab}/diagnose")
             self.assertEqual(r.status_code, 200)
@@ -398,9 +432,17 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "verify_lab_flag",
-            new=AsyncMock(return_value={"success": True, "valid": True, "message": "Flag verified!"}),
+            new=AsyncMock(
+                return_value={
+                    "success": True,
+                    "valid": True,
+                    "message": "Flag verified!",
+                }
+            ),
         ) as m_flag:
-            r = self.client.post(f"/api/labs/{lab}/verify-flag", json={"flag": "FLAG{test}"})
+            r = self.client.post(
+                f"/api/labs/{lab}/verify-flag", json={"flag": "FLAG{test}"}
+            )
             self.assertEqual(r.status_code, 200)
             self.assertTrue(r.json()["valid"])
             m_flag.assert_awaited_once_with(lab, "FLAG{test}")
@@ -408,7 +450,16 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
         with patch.object(
             docker_manager,
             "check_host_guardrails",
-            new=AsyncMock(return_value={"success": True, "mem_free_mb": 4096, "mem_total_mb": 8192, "disk_free_gb": 20.0, "warnings": [], "ok": True}),
+            new=AsyncMock(
+                return_value={
+                    "success": True,
+                    "mem_free_mb": 4096,
+                    "mem_total_mb": 8192,
+                    "disk_free_gb": 20.0,
+                    "warnings": [],
+                    "ok": True,
+                }
+            ),
         ) as m_guard:
             r = self.client.get(f"/api/labs/{lab}/guardrails")
             self.assertEqual(r.status_code, 200)
@@ -424,7 +475,9 @@ class TestPocAndFeatureRoutes(unittest.TestCase):
             "apply_memory_limit",
             new=AsyncMock(return_value={"success": True, "mem_mb": 512}),
         ) as m_mem:
-            ok_mem = self.client.post(f"/api/labs/{lab}/memory-limit", json={"mem_mb": 512})
+            ok_mem = self.client.post(
+                f"/api/labs/{lab}/memory-limit", json={"mem_mb": 512}
+            )
             self.assertEqual(ok_mem.status_code, 200)
             self.assertTrue(ok_mem.json()["success"])
             m_mem.assert_awaited_once_with(lab, 512)
@@ -436,20 +489,68 @@ class TestLocalOriginGuard(unittest.TestCase):
 
         ok = TestClient(app, base_url="http://localhost")
         self.assertNotEqual(ok.get("/api/labs").status_code, 403)
-        self.assertNotEqual(TestClient(app, base_url="http://172.17.0.1:8800").get("/api/labs").status_code, 403)
+        self.assertNotEqual(
+            TestClient(app, base_url="http://172.17.0.1:8800")
+            .get("/api/labs")
+            .status_code,
+            403,
+        )
         # DNS rebinding: attacker domain resolving to us
-        self.assertEqual(TestClient(app, base_url="http://evil.example").get("/api/labs").status_code, 403)
+        self.assertEqual(
+            TestClient(app, base_url="http://evil.example")
+            .get("/api/labs")
+            .status_code,
+            403,
+        )
         # cross-site fetch from a page the user visits
-        self.assertEqual(ok.get("/api/labs", headers={"Origin": "https://evil.example"}).status_code, 403)
-        self.assertNotEqual(ok.get("/api/labs", headers={"Origin": "http://localhost"}).status_code, 403)
+        self.assertEqual(
+            ok.get("/api/labs", headers={"Origin": "https://evil.example"}).status_code,
+            403,
+        )
+        self.assertNotEqual(
+            ok.get("/api/labs", headers={"Origin": "http://localhost"}).status_code, 403
+        )
         # cross-site WebSocket to the terminal
         with self.assertRaises(WebSocketDisconnect):
-            with ok.websocket_connect("/ws/terminal/x", headers={"Origin": "https://evil.example"}):
+            with ok.websocket_connect(
+                "/ws/terminal/x", headers={"Origin": "https://evil.example"}
+            ):
                 pass
         # OAST callbacks come from anywhere
         self.assertNotEqual(
-            TestClient(app, base_url="http://evil.example").get("/oast/abc", headers={"Origin": "https://x"}).status_code, 403
+            TestClient(app, base_url="http://evil.example")
+            .get("/oast/abc", headers={"Origin": "https://x"})
+            .status_code,
+            403,
         )
+
+
+class TestDiscovery(unittest.TestCase):
+    def test_nested_compose_gets_unique_project(self):
+        from unittest import mock
+
+        from backend import catalog as c
+
+        with tempfile.TemporaryDirectory() as root:
+            for d in ("Classes/01_x/one/lab", "Classes/01_x/two/lab", "website"):
+                os.makedirs(os.path.join(root, d))
+                with open(os.path.join(root, d, "compose.yml"), "w") as f:
+                    f.write("services: {}\n")
+            with mock.patch.object(c, "REPO_ROOT", root):
+                found = c.catalog._build_discovered_labs({})
+        self.assertEqual(sorted(found), ["one-lab", "two-lab"])
+        self.assertEqual(found["one-lab"]["project"], "one-lab")
+
+
+class TestBuildkitLines(unittest.TestCase):
+    def test_steps_and_output(self):
+        from backend.main import buildkit_lines
+
+        event = {
+            "vertexes": [{"name": "a", "completed": "t"}, {"name": "b"}],
+            "logs": [{"data": "aGkK"}],
+        }
+        self.assertEqual(buildkit_lines(event), ["a: done", "hi"])
 
 
 if __name__ == "__main__":

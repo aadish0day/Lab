@@ -5,6 +5,7 @@ FastAPI application serving REST API, live WebSockets, and frontend assets.
 """
 
 import asyncio
+import base64
 import ipaddress
 import json
 import os
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 from starlette.websockets import WebSocketClose
 
 from .catalog import catalog
-from .docker_manager import docker_manager
+from .docker_manager import compose_cmd, docker_manager
 from .extra_routes import extra_router
 from .terminal import TerminalSession
 
@@ -54,6 +55,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 def _request_allowed(path: str, headers: dict[str, str]) -> bool:
     """Block drive-by browser attacks on this root-equivalent API.
 
@@ -81,12 +83,17 @@ class LocalOriginGuard:
 
     async def __call__(self, scope, receive, send):
         if scope["type"] in ("http", "websocket"):
-            headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
+            headers = {
+                k.decode("latin-1").lower(): v.decode("latin-1")
+                for k, v in scope["headers"]
+            }
             if not _request_allowed(scope.get("path", ""), headers):
                 if scope["type"] == "websocket":
                     await WebSocketClose(code=1008)(scope, receive, send)
                 else:
-                    await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+                    await PlainTextResponse("Forbidden", status_code=403)(
+                        scope, receive, send
+                    )
                 return
         await self.inner(scope, receive, send)
 
@@ -94,6 +101,16 @@ class LocalOriginGuard:
 # No CORS: the UI is served from this same origin.
 app.add_middleware(LocalOriginGuard)
 app.include_router(extra_router)
+
+
+@app.middleware("http")
+async def revalidate_ui(request, call_next):
+    """Without this, browsers keep running the old app.js after a rebuild."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 STATIC_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static"
@@ -277,7 +294,11 @@ async def get_lab_asset(name: str, path: str):
     full = os.path.realpath(os.path.join(base, path))
     if not full.startswith(base + os.sep) or not os.path.isfile(full):
         raise HTTPException(status_code=404, detail="Not found")
-    headers = {"Content-Security-Policy": "sandbox"} if full.lower().endswith(".svg") else None
+    headers = (
+        {"Content-Security-Policy": "sandbox"}
+        if full.lower().endswith(".svg")
+        else None
+    )
     return FileResponse(full, headers=headers)
 
 
@@ -411,8 +432,7 @@ async def websocket_logs(
             )
         else:
             proc = await asyncio.create_subprocess_exec(
-                "docker",
-                "compose",
+                *compose_cmd(lab),
                 "logs",
                 "-f",
                 "--tail",
@@ -442,6 +462,23 @@ async def websocket_logs(
             await websocket.close()
         except Exception:
             pass
+
+
+def buildkit_lines(event: dict) -> list[str]:
+    """Readable lines from a BuildKit JSON event: step results and build output."""
+    lines = [
+        f"{v.get('name', '')}: {v['error']}"
+        if v.get("error")
+        else f"{v.get('name', '')}: done"
+        for v in event.get("vertexes") or []
+        if v.get("error") or v.get("completed")
+    ]
+    for entry in event.get("logs") or []:
+        data = base64.b64decode(entry.get("data") or "").decode(
+            "utf-8", errors="replace"
+        )
+        lines += [s for s in data.splitlines() if s.strip()]
+    return lines
 
 
 @app.websocket("/ws/task/{name}/{action}")
@@ -488,7 +525,7 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
         "pull": ["pull", "--policy", "always", "--ignore-buildable"],
         "reset": ["up", "-d", "--remove-orphans"],
     }
-    cmd = ["docker", "compose", "--progress=json", *subcmds[action]]
+    cmd = [*compose_cmd(lab), "--progress=json", *subcmds[action]]
 
     start_ts = time.time()
     await websocket.send_json(
@@ -519,7 +556,7 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
                 }
             )
             code_d, out_d, err_d = await docker_manager.run_command(
-                ["docker", "compose", "down", "-v", "--remove-orphans"],
+                [*compose_cmd(lab), "down", "-v", "--remove-orphans"],
                 cwd=dir_path,
                 timeout=60,
             )
@@ -565,6 +602,7 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
         t2 = asyncio.create_task(pump_stream(proc.stderr, "stderr"))
 
         finished_streams = 0
+        sent_steps: set[str] = set()  # BuildKit repeats finished steps
         last_layer_sent: dict[str, tuple[str, str, float]] = {}
         while finished_streams < 2:
             _, text = await queue.get()
@@ -575,6 +613,21 @@ async def websocket_task(websocket: WebSocket, name: str, action: str):
             now_ts = time.time()
             try:
                 parsed = json.loads(text)
+                if isinstance(parsed, dict) and parsed.keys() & {
+                    "vertexes",
+                    "statuses",
+                    "logs",
+                    "warnings",
+                }:
+                    for line in buildkit_lines(parsed):
+                        if line.endswith(": done"):
+                            if line in sent_steps:
+                                continue
+                            sent_steps.add(line)
+                        await websocket.send_json(
+                            {"type": "log", "line": line, "ts": now_ts}
+                        )
+                    continue
                 if isinstance(parsed, dict) and (
                     "id" in parsed or "status" in parsed or "text" in parsed
                 ):

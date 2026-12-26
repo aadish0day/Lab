@@ -102,6 +102,18 @@ class TerminalSession:
             "Attaching interactive PTY shell to container: %s", target_container
         )
 
+        # Distroless images ship no shell; say so instead of leaking the OCI error.
+        code, out, err = await docker_manager.run_command(
+            ["docker", "exec", target_container, "/bin/sh", "-c", ":"], timeout=10
+        )
+        if code != 0 and "no such file" in (out + err).lower():
+            await self.ws.send_text(
+                "\r\n[!] This container has no shell (distroless image). "
+                "Use 'Attach & Shell' in the lab details to reach it from a tools container.\r\n"
+            )
+            await self.ws.close()
+            return
+
         # Open pseudo-terminal
         master_fd, slave_fd = pty.openpty()
         self.master_fd = master_fd

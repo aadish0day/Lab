@@ -2,19 +2,30 @@
 
 Browser-based control center for the CyberLab Docker ecosystem (801 labs across 10 categories), running 24/7 inside Docker via `docker compose`.
 
-## Quick Start
+## Quick Start (Debian VM)
+
+Run this inside a Debian VM, not on your main machine: the controller holds the
+Docker socket, so anyone who can open port 8800 has root on that machine.
+
+Network: use a NAT or host-only network so only the VM's host can reach it
+(libvirt/virt-manager `default` works as is; VirtualBox needs a host-only
+adapter). Do not use bridged networking, which exposes it to your whole LAN.
 
 ```bash
-cd website
+sudo apt update && sudo apt install -y git git-lfs curl
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER" && newgrp docker
+
+git clone https://github.com/aadish0day/Lab.git
+cd Lab/cyber_lab/website
 docker compose up -d --build
 ```
 
-Open your browser:
-- **Local**: `http://localhost:8800`
-- **Remote / VM**: `ssh -L 8800:127.0.0.1:8800 <vm>` then `http://localhost:8800`
+On the host, open `http://<vm-ip>:8800` (`ip -4 addr` in the VM shows the IP).
+Use the IP address: hostnames other than `localhost` are rejected.
 
-The controller holds the Docker socket (root on the host), so it only listens on
-127.0.0.1 and the docker0 bridge (for OAST callbacks), never on the LAN.
+Some labs publish only on the VM's `127.0.0.1`. Reach those with a tunnel from
+the host, for example `ssh -L 8000:127.0.0.1:8000 <user>@<vm-ip>`.
 
 ## Managing the Container
 

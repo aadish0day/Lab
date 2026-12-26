@@ -57,7 +57,10 @@
   function difficultyBadgeHtml(diff) {
     const level = difficultyLevel(diff);
     const bars = [1, 2, 3]
-      .map((i) => `<span class="difficulty-bar${i <= level ? " is-on" : ""}" style="height:${3 + i * 2}px"></span>`)
+      .map(
+        (i) =>
+          `<span class="difficulty-bar${i <= level ? " is-on" : ""}" style="height:${3 + i * 2}px"></span>`,
+      )
       .join("");
     return `<span class="difficulty-badge inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-semibold" title="Difficulty: ${escapeHtml(diff)}">${level ? `<span class="inline-flex items-end gap-[2px]" aria-hidden="true">${bars}</span>` : ""}${escapeHtml(diff)}</span>`;
   }
@@ -167,6 +170,26 @@
     return result;
   };
 
+  // Lets app.js show and clear the tag/path filters with its own chips and resets.
+  window.__cyberlabAddonFilters = {
+    chips() {
+      const chips = [];
+      if (addonState.selectedTag)
+        chips.push({ type: "tag", label: `Tag: ${addonState.selectedTag}` });
+      if (addonState.activePathId)
+        chips.push({ type: "path", label: `Path: ${addonState.activePathId}` });
+      return chips;
+    },
+    clear(type) {
+      if (type !== "path") {
+        addonState.selectedTag = "";
+        const sel = el("tagFilterSelect");
+        if (sel) sel.value = "";
+      }
+      if (type !== "tag") addonState.activePathId = "";
+    },
+  };
+
   // ============================================================================
   // Lab Card Pills Enhancement (Difficulty + Tags)
   // ============================================================================
@@ -203,9 +226,7 @@
 
       const pills = [];
       if (difficulty) {
-        pills.push(
-          difficultyBadgeHtml(difficulty),
-        );
+        pills.push(difficultyBadgeHtml(difficulty));
       }
       for (const tag of tags.slice(0, 3)) {
         const isActive = addonState.selectedTag === tag;
@@ -375,11 +396,7 @@
                     <h4 class="font-semibold text-theme-primary text-[15px]">
                       ${escapeHtml(path.title || path.name || pid)}
                     </h4>
-                    ${
-                      diff
-                        ? difficultyBadgeHtml(diff)
-                        : ""
-                    }
+                    ${diff ? difficultyBadgeHtml(diff) : ""}
                   </div>
                   <p class="text-xs text-theme-secondary mt-1 leading-relaxed">
                     ${escapeHtml(path.description || "")}
@@ -493,6 +510,7 @@
     }
 
     if (saveBtn) saveBtn.disabled = true;
+    bridge.showToast("Saving lab and reloading the catalog…", "info", 6000);
     try {
       const res = await bridge.apiPost("/api/catalog/custom-lab", {
         slug,
@@ -577,19 +595,6 @@
         if (e.target.closest("[data-folder-path], .tree-node-row")) {
           closePathsView();
         }
-      });
-    }
-
-    // Reset tag/path filters when "Clear all" in activeFilterChips is clicked
-    const activeChips = el("activeFilterChips");
-    if (activeChips) {
-      activeChips.addEventListener("click", (e) => {
-        const btn = e.target.closest('[data-remove-chip="all"]');
-        if (!btn) return;
-        addonState.selectedTag = "";
-        addonState.activePathId = "";
-        const sel = el("tagFilterSelect");
-        if (sel) sel.value = "";
       });
     }
 

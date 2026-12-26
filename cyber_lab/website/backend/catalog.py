@@ -10,6 +10,8 @@ import logging
 import os
 import posixpath
 import re
+import subprocess
+import shutil
 from typing import Any
 
 logger = logging.getLogger("cyberlab.catalog")
@@ -658,6 +660,8 @@ class Catalog:
                     abs_path = os.path.normpath(os.path.join(REPO_ROOT, rel_path))
                     ports = self.parse_ports(port_info)
                     folder_path = self.extract_folder_path(rel_path)
+                    if not os.path.isdir(abs_path):
+                        continue  # listed in `lab` but deleted from disk
                     cves = self.extract_cves(key, desc, rel_path)
                     images = self.extract_compose_images(abs_path)
                     walkthrough_url, walkthrough_title = self.extract_walkthrough(abs_path)
@@ -687,6 +691,7 @@ class Catalog:
                     }
 
         labs.update(self._build_custom_labs(labs))
+        labs.update(self._build_discovered_labs(labs))
         self.labs = labs
         logger.info("Indexed %d labs from master script and Custom_Labs.", len(self.labs))
 
@@ -786,6 +791,18 @@ class Catalog:
         if not target_dir.startswith(custom_root + os.sep):
             return {"success": False, "error": "Invalid target directory."}
 
+        if shutil.which("docker"):
+            check = subprocess.run(
+                ["docker", "compose", "-p", clean_slug, "--project-directory", custom_root, "-f", "-", "config", "-q"],
+                input=compose_yaml,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            # A missing env file is fine here: it can be added after saving.
+            if check.returncode != 0 and "env file" not in check.stderr:
+                return {"success": False, "error": f"Invalid compose file: {check.stderr.strip()[-300:]}"}
+
         os.makedirs(target_dir, exist_ok=True)
         with open(os.path.join(target_dir, "docker-compose.yml"), "w", encoding="utf-8") as f:
             f.write(compose_yaml.rstrip() + "\n")
@@ -810,6 +827,56 @@ class Catalog:
 
         self.reload()
         return {"success": True, "slug": clean_slug, "lab": self.get_lab(clean_slug)}
+
+    def _build_discovered_labs(self, existing: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """Add every compose folder under REPO_ROOT that the `lab` script doesn't list."""
+        names = {"docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"}
+        known = {os.path.normpath(v["abs_path"]) for v in existing.values()}
+        # "website" is this controller: stopping it from its own UI would kill it.
+        skip = {"website", "Custom_Labs", "node_modules"}
+        by_prefix: dict[tuple[str, ...], str] = {}
+        for v in existing.values():
+            listed = v["rel_path"].split("/")
+            for i in range(len(listed)):
+                by_prefix.setdefault(tuple(listed[: i + 1]), v.get("category", "10_vulhub_skf"))
+        found: dict[str, dict[str, Any]] = {}
+        for root, dirs, files in os.walk(REPO_ROOT):
+            dirs[:] = sorted(d for d in dirs if d not in skip and not d.startswith("."))
+            if root == REPO_ROOT or root in known or not names & set(files):
+                continue
+            rel_path = os.path.relpath(root, REPO_ROOT)
+            parts = rel_path.split(os.sep)
+            compose = next(os.path.join(root, n) for n in sorted(names) if n in files)
+            with open(compose, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            if not re.search(r"^(services|include)\s*:", text, re.M):
+                continue
+            short = [p for p in parts[1:] if not re.match(r"\d\d_", p)] or parts
+            slug = re.sub(r"[^a-z0-9_]+", "-", "-".join(short).lower()).strip("-_")
+            key, i = slug, 2
+            while key in existing or key in found:
+                key, i = f"{slug}-{i}", i + 1
+            # Same category as the listed labs sharing the longest path prefix.
+            cat = next(
+                (by_prefix[p] for i in range(len(parts), 0, -1) if (p := tuple(parts[:i])) in by_prefix),
+                "10_vulhub_skf",
+            )
+            lab = {
+                "name": key,
+                "rel_path": rel_path,
+                "description": "/".join(short),
+                "category": cat,
+                "category_title": CATEGORY_TITLES.get(cat, cat),
+                "discovered": True,
+            }
+            self._enrich_lab_metadata(lab)
+            lab["ports"], lab["port_info"] = self._extract_compose_ports(compose)
+            # Folders like "lab" or "docker" repeat, and compose names projects after the
+            # folder, so `up --remove-orphans` would delete another lab's containers.
+            if not re.search(r"^name\s*:", text, re.M):
+                lab["project"] = key
+            found[key] = lab
+        return found
 
     def get_lab(self, name: str) -> dict[str, Any] | None:
         return self.labs.get(name)

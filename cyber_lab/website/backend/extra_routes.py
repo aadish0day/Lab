@@ -231,11 +231,14 @@ async def http_probe_lab(name: str, req: HttpProbeRequest):
         if joined_net:
             # Stay attached and `docker compose down` cannot remove the lab network.
             await docker_manager.run_command(
-                ["docker", "network", "disconnect", joined_net, socket.gethostname()], timeout=10
+                ["docker", "network", "disconnect", joined_net, socket.gethostname()],
+                timeout=10,
             )
 
 
-async def _container_probe_target(name: str, host_port: int) -> tuple[str, int, str] | None:
+async def _container_probe_target(
+    name: str, host_port: int
+) -> tuple[str, int, str] | None:
     """(container_ip, container_port, network) for the lab container publishing host_port."""
     info = await docker_manager.inspect_lab_containers(name)
     containers = info.get("containers") or []
@@ -243,13 +246,24 @@ async def _container_probe_target(name: str, host_port: int) -> tuple[str, int, 
     container = match or (containers[0] if containers else None)
     if not container:
         return None
-    nets = [n for n in container["networks"] if n["name"] not in ("host", "none", "bridge") and n["ip"]]
+    nets = [
+        n
+        for n in container["networks"]
+        if n["name"] not in ("host", "none", "bridge") and n["ip"]
+    ]
     if not nets:
         return None
     net = nets[0]
     # ponytail: concurrent probes on one lab share the attach; the first to finish detaches.
     code, out, err = await docker_manager.run_command(
-        ["docker", "network", "connect", net["name"], socket.gethostname()], timeout=10
+        [
+            "docker", "network", "connect",
+            # Never let the lab network take over the default route: Docker would
+            # move our published port 8800 to it and reset every open connection.
+            "--gw-priority", "-1",
+            net["name"], socket.gethostname(),
+        ],
+        timeout=10
     )
     if code != 0 and "already exists" not in (out + err).lower():
         return None
@@ -359,7 +373,7 @@ async def get_tags():
 
 
 @extra_router.post("/api/catalog/reload")
-async def reload_catalog():
+def reload_catalog():
     res = catalog.reload()
     if isinstance(res, dict):
         return {"success": True, **res}
@@ -367,7 +381,7 @@ async def reload_catalog():
 
 
 @extra_router.post("/api/catalog/custom-lab")
-async def create_custom_lab(req: CustomLabRequest):
+def create_custom_lab(req: CustomLabRequest):
     res = catalog.save_custom_lab(
         req.slug,
         req.compose_yaml,

@@ -55,6 +55,12 @@ def _parse_size_to_bytes(size_str: str) -> int:
     return int(val * mult)
 
 
+def compose_cmd(lab: dict[str, Any]) -> list[str]:
+    """`docker compose` for this lab; discovered labs carry a unique project name."""
+    project = ["-p", lab["project"]] if lab.get("project") else []
+    return ["docker", "compose", *project]
+
+
 class DockerManager:
     def __init__(self, repo_root: str = REPO_ROOT):
         self.repo_root = repo_root
@@ -264,7 +270,7 @@ class DockerManager:
                 "error": "No docker-compose file found in lab directory.",
             }
 
-        cmd = ["docker", "compose", *subcmd]
+        cmd = [*compose_cmd(lab), *subcmd]
         code, out, err = await self.run_command(cmd, cwd=dir_path, timeout=timeout)
         self._images_cache_ts = 0.0
         return {
@@ -292,13 +298,21 @@ class DockerManager:
         }
         for net in nets:
             code, out, _ = await self.run_command(
-                ["docker", "network", "inspect", net, "--format", "{{range .Containers}}{{.Name}} {{end}}"],
+                [
+                    "docker",
+                    "network",
+                    "inspect",
+                    net,
+                    "--format",
+                    "{{range .Containers}}{{.Name}} {{end}}",
+                ],
                 timeout=10,
             )
             for cname in out.split() if code == 0 else []:
                 if cname not in own:
                     await self.run_command(
-                        ["docker", "network", "disconnect", "-f", net, cname], timeout=10
+                        ["docker", "network", "disconnect", "-f", net, cname],
+                        timeout=10,
                     )
 
     async def stop_lab(self, name: str) -> dict[str, Any]:
@@ -311,7 +325,9 @@ class DockerManager:
 
     async def pull_lab(self, name: str) -> dict[str, Any]:
         # Compose files set pull_policy: missing (fast starts); an explicit Pull should still refresh.
-        return await self._run_compose(name, ["pull", "--policy", "always", "--ignore-buildable"], timeout=300)
+        return await self._run_compose(
+            name, ["pull", "--policy", "always", "--ignore-buildable"], timeout=300
+        )
 
     async def reset_lab(self, name: str) -> dict[str, Any]:
         """Factory reset lab: wipe volumes via down -v, then bring back fresh containers."""
@@ -376,7 +392,7 @@ class DockerManager:
                 }
 
         dir_path = lab["abs_path"]
-        cmd = ["docker", "compose", "logs", "--tail", str(lines)]
+        cmd = [*compose_cmd(lab), "logs", "--tail", str(lines)]
         code, out, err = await self.run_command(cmd, cwd=dir_path, timeout=15)
         combined = (out + "\n" + err).strip()
         if not combined:
@@ -1166,7 +1182,7 @@ class DockerManager:
             }
 
         code_ps, out_ps, err_ps = await self.run_command(
-            ["docker", "compose", "ps", "-a", "--format", "json"],
+            [*compose_cmd(lab), "ps", "-a", "--format", "json"],
             cwd=dir_path,
             timeout=15,
         )
@@ -1612,7 +1628,7 @@ class DockerManager:
             torn_down_paths.add(norm_path)
             log(f"Compose project '{key}' found — tearing down with volumes")
             code_d, _, err_d = await self.run_command(
-                ["docker", "compose", "down", "-v", "--remove-orphans"],
+                [*compose_cmd(lab), "down", "-v", "--remove-orphans"],
                 cwd=lab["abs_path"],
                 timeout=60,
             )

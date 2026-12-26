@@ -31,7 +31,9 @@ try:
     import fastapi
     import httpx
 except ImportError:
-    venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "bin", "python")
+    venv_py = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), ".venv", "bin", "python"
+    )
     if os.path.isfile(venv_py) and sys.executable != venv_py:
         if sys.argv and "unittest" in sys.argv[0]:
             args = [venv_py, "-m", "unittest"] + sys.argv[1:]
@@ -48,10 +50,10 @@ WEBSITE_DIR = os.path.dirname(os.path.abspath(__file__))
 if WEBSITE_DIR not in sys.path:
     sys.path.insert(0, WEBSITE_DIR)
 
-from fastapi.testclient import TestClient
-from backend.catalog import Catalog, CATEGORIES, CATEGORY_TITLES, catalog
+from backend.catalog import CATEGORIES, CATEGORY_TITLES, catalog
 from backend.main import app
 from backend.terminal import TerminalSession
+from fastapi.testclient import TestClient
 
 
 class TestCatalogParsing(unittest.TestCase):
@@ -216,7 +218,9 @@ class TestCatalogParsing(unittest.TestCase):
         self.assertGreaterEqual(len(tree), 3)
 
         top_names = [node["name"] for node in tree]
-        self.assertEqual(top_names[:3], ["Classes", "Real_World_Industry_Labs", "tools"])
+        self.assertEqual(
+            top_names[:3], ["Classes", "Real_World_Industry_Labs", "tools"]
+        )
 
         def validate_node(node):
             self.assertIn("name", node)
@@ -277,7 +281,9 @@ class TestCategoryDistribution(unittest.TestCase):
 
         cat_counts = {item["id"]: item["count"] for item in summary}
         for cat_id in self.expected_categories:
-            self.assertIn(cat_id, cat_counts, f"Category '{cat_id}' missing in summary.")
+            self.assertIn(
+                cat_id, cat_counts, f"Category '{cat_id}' missing in summary."
+            )
             count = cat_counts[cat_id]
             self.assertGreater(
                 count,
@@ -527,7 +533,9 @@ class TestFastAPIEndpoints(unittest.TestCase):
         res_action = self.client.post("/api/labs/juice-shop/invalid_action_foo")
         self.assertEqual(res_action.status_code, 400)
 
-        res_bulk = self.client.post("/api/bulk/invalid_bulk_action", json={"labs": ["juice-shop"]})
+        res_bulk = self.client.post(
+            "/api/bulk/invalid_bulk_action", json={"labs": ["juice-shop"]}
+        )
         self.assertEqual(res_bulk.status_code, 400)
 
 
@@ -538,6 +546,7 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
         """TerminalSession initializes with container=None by default."""
         # We can't easily instantiate a full WebSocket here, so verify the class signature
         import inspect
+
         sig = inspect.signature(TerminalSession.__init__)
         params = list(sig.parameters.keys())
         self.assertIn("websocket", params)
@@ -550,7 +559,8 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
 
     def test_terminal_session_container_param_accepted(self):
         """TerminalSession stores the container parameter."""
-        import unittest.mock as mock
+        from unittest import mock
+
         ws_mock = mock.MagicMock()
 
         # With no container
@@ -559,7 +569,9 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
         self.assertEqual(sess_default.lab_name, "test-lab")
 
         # With explicit container
-        sess_with_container = TerminalSession(ws_mock, "test-lab", container="myservice")
+        sess_with_container = TerminalSession(
+            ws_mock, "test-lab", container="myservice"
+        )
         self.assertEqual(sess_with_container.container, "myservice")
         self.assertEqual(sess_with_container.lab_name, "test-lab")
 
@@ -569,7 +581,8 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
 
     def test_terminal_session_none_container_uses_first(self):
         """TerminalSession with container=None falls back to first container_id."""
-        import unittest.mock as mock
+        from unittest import mock
+
         ws_mock = mock.MagicMock()
         sess = TerminalSession(ws_mock, "some-lab", container=None)
         # The session should not error on creation; container resolution happens in run()
@@ -584,17 +597,25 @@ class TestTerminalSessionMultiContainer(unittest.TestCase):
         # so we expect the connection to close cleanly (not an application error).
         # We use with_connect=False to verify route routing is correct.
         try:
-            with client.websocket_connect("/ws/terminal/juice-shop?container=web") as ws:
+            with client.websocket_connect(
+                "/ws/terminal/juice-shop?container=web"
+            ) as ws:
                 # If lab is not running, server sends an error message and closes
                 data = ws.receive_text()
-                self.assertIn("stopped", data.lower() if data else "", 
-                              "Expected stopped/not found message from server")
+                self.assertIn(
+                    "stopped",
+                    data.lower() if data else "",
+                    "Expected stopped/not found message from server",
+                )
         except Exception as e:
             # Connection closed by server (lab not running) is acceptable
             err_str = str(e).lower()
             # Should not be a routing error (500 or unknown route)
-            self.assertNotIn("not found", err_str.replace("lab", "").replace("container", ""),
-                             f"Unexpected routing error: {e}")
+            self.assertNotIn(
+                "not found",
+                err_str.replace("lab", "").replace("container", ""),
+                f"Unexpected routing error: {e}",
+            )
 
 
 class TestAdvancedFeaturesBackend(unittest.TestCase):
@@ -619,11 +640,15 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
         self.assertTrue(pre["success"])
         self.assertIsInstance(pre["conflicts"], list)
 
-        res_ttl_set = self.client.post("/api/labs/airflow-cookie-bypass/ttl", json={"minutes": 60})
+        res_ttl_set = self.client.post(
+            "/api/labs/airflow-cookie-bypass/ttl", json={"minutes": 60}
+        )
         self.assertEqual(res_ttl_set.status_code, 200)
         self.assertGreater(res_ttl_set.json().get("ttl_remaining_sec", 0), 3000)
 
-        res_ttl_clr = self.client.post("/api/labs/airflow-cookie-bypass/ttl", json={"minutes": 0})
+        res_ttl_clr = self.client.post(
+            "/api/labs/airflow-cookie-bypass/ttl", json={"minutes": 0}
+        )
         self.assertEqual(res_ttl_clr.status_code, 200)
         self.assertIsNone(res_ttl_clr.json().get("ttl_remaining_sec"))
 
@@ -635,13 +660,20 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
         self.assertEqual(res_imgs.status_code, 200)
         self.assertIn("images", res_imgs.json())
 
-        res_prot = self.client.post("/api/system/images/remove", json={"image": "website-cyberlab-web:latest"})
+        res_prot = self.client.post(
+            "/api/system/images/remove", json={"image": "website-cyberlab-web:latest"}
+        )
         self.assertEqual(res_prot.status_code, 400)
 
-        res_bulk_empty = self.client.post("/api/system/images/remove-bulk", json={"images": []})
+        res_bulk_empty = self.client.post(
+            "/api/system/images/remove-bulk", json={"images": []}
+        )
         self.assertEqual(res_bulk_empty.status_code, 400)
 
-        res_bulk_prot = self.client.post("/api/system/images/remove-bulk", json={"images": ["website-cyberlab-web:latest"]})
+        res_bulk_prot = self.client.post(
+            "/api/system/images/remove-bulk",
+            json={"images": ["website-cyberlab-web:latest"]},
+        )
         self.assertEqual(res_bulk_prot.status_code, 200)
         self.assertFalse(res_bulk_prot.json().get("success"))
         self.assertEqual(len(res_bulk_prot.json().get("failed", [])), 1)
@@ -670,6 +702,7 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
     def test_system_reset_endpoint_validation_and_execution(self):
         import asyncio
         from unittest.mock import AsyncMock, patch
+
         from backend.docker_manager import docker_manager
 
         # Rejects missing or wrong confirmation string
@@ -693,7 +726,9 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
             "summary": "Reset complete",
         }
         with patch.object(
-            docker_manager, "reset_docker_environment", new=AsyncMock(return_value=mock_result)
+            docker_manager,
+            "reset_docker_environment",
+            new=AsyncMock(return_value=mock_result),
         ) as mock_reset:
             res_ok = self.client.post("/api/system/reset", json={"confirm": "YES"})
             self.assertEqual(res_ok.status_code, 200)
@@ -733,12 +768,22 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
             "is_containerized": True,
         }
         sample_lab = next(iter(catalog.labs.values()))
-        running_map = {os.path.normpath(sample_lab["abs_path"]): [{"ID": "lab1111111111111"}]}
+        running_map = {
+            os.path.normpath(sample_lab["abs_path"]): [{"ID": "lab1111111111111"}]
+        }
 
         with (
             patch.object(docker_manager, "run_command", side_effect=fake_run),
-            patch.object(docker_manager, "_get_controller_runtime_ids", new=AsyncMock(return_value=guard)),
-            patch.object(docker_manager, "get_all_running_containers", new=AsyncMock(return_value=running_map)),
+            patch.object(
+                docker_manager,
+                "_get_controller_runtime_ids",
+                new=AsyncMock(return_value=guard),
+            ),
+            patch.object(
+                docker_manager,
+                "get_all_running_containers",
+                new=AsyncMock(return_value=running_map),
+            ),
         ):
             out = asyncio.run(docker_manager.reset_docker_environment())
 
@@ -749,7 +794,9 @@ class TestAdvancedFeaturesBackend(unittest.TestCase):
         self.assertEqual(out["volumes_removed"], 1)
         self.assertEqual(out["networks_removed"], 1)
         self.assertEqual(out["reclaimed_space"], "42MB")
-        self.assertIn(["docker", "compose", "down", "-v", "--remove-orphans"], commands_seen)
+        self.assertIn(
+            ["docker", "compose", "down", "-v", "--remove-orphans"], commands_seen
+        )
         self.assertIn(["docker", "rm", "-f", "lab1111111111111"], commands_seen)
         self.assertIn(["docker", "rmi", "-f", "sha256:labimg1"], commands_seen)
         self.assertIn(["docker", "image", "prune", "-af"], commands_seen)

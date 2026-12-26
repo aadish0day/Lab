@@ -6,9 +6,10 @@ services:
     # Default docker0 bridge so the OAST bridge IP labs call back to is 172.17.0.1.
     network_mode: bridge
     ports:
-      # This UI holds the Docker socket (= root on the host): never publish it on the LAN.
-      # Remote access: ssh -L 8800:127.0.0.1:8800 <vm>
-      - "8800:8800"
+      # This UI holds the Docker socket (= root on the machine running it). It is meant to
+      # run inside a lab VM, reached from the VM's host. Never run it like this on a LAN.
+      # On a real machine: WEB_BIND=127.0.0.1 (OAST callbacks from labs then stop working).
+      - "${WEB_BIND:-0.0.0.0}:8800:8800"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PWD}/..:${PWD}/..

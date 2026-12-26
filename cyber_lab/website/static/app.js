@@ -1345,6 +1345,14 @@
     }
   }
 
+  // The task drawer is fixed to the bottom; pad <main> so it never hides card buttons.
+  if (DOM.taskDrawer) {
+    new ResizeObserver(() => {
+      const h = DOM.taskDrawer.offsetHeight;
+      document.querySelector("main").style.paddingBottom = h ? `${h}px` : "";
+    }).observe(DOM.taskDrawer);
+  }
+
   // Container logs carry terminal colour codes the <pre> viewer cannot render.
   const ANSI_ESCAPE_RE = /\x1b\[[0-9;?]*[ -\/]*[@-~]/g;
 
@@ -2043,6 +2051,8 @@
       });
     }
 
+    chips.push(...(window.__cyberlabAddonFilters?.chips() || []));
+
     if (chips.length === 0) {
       DOM.activeFilterChips.classList.add("hidden");
       DOM.activeFilterChips.innerHTML = "";
@@ -2071,6 +2081,8 @@
       if (!btn) return;
       const type = btn.dataset.removeChip;
       if (type === "filter") state.currentFilter = "all";
+      else if (type === "tag" || type === "path")
+        window.__cyberlabAddonFilters.clear(type);
       else if (type === "folder") state.currentFolder = "";
       else if (type === "cve") state.filterHasCve = false;
       else if (type === "cached") state.filterCachedOnly = false;
@@ -2096,6 +2108,7 @@
     state.filterHasCve = false;
     state.filterCachedOnly = false;
     state.filterUnsolvedOnly = false;
+    window.__cyberlabAddonFilters?.clear();
     state.currentPage = 1;
     if (DOM.searchInput) DOM.searchInput.value = "";
     if (DOM.clearSearch) DOM.clearSearch.classList.add("hidden");
@@ -4965,11 +4978,16 @@
       const showAttach = isRunning && !isToolsLab;
       DOM.inspectorAttachBox.classList.toggle("hidden", !showAttach);
       if (showAttach && DOM.inspectorToolSelect && DOM.btnAttachTool) {
-        const toolLabs = state.allLabs.filter(
-          (l) =>
-            l.category === "09_tools" ||
-            (l.folder_path || "").startsWith("tools"),
-        );
+        // Host-network tools cannot join a lab network; list offensive ones first.
+        const offensive = (l) => Number((l.folder_path || "").includes("offensive"));
+        const toolLabs = state.allLabs
+          .filter(
+            (l) =>
+              (l.category === "09_tools" ||
+                (l.folder_path || "").startsWith("tools")) &&
+              !/host mode/i.test(l.port_info || ""),
+          )
+          .sort((a, b) => offensive(b) - offensive(a));
         const options =
           toolLabs.length > 0 ? toolLabs : [{ name: "attackbox-kali" }];
         DOM.inspectorToolSelect.innerHTML = options
@@ -5049,8 +5067,12 @@
     }
 
     // CLI quick-copy commands
-    const startCmd = `./lab start ${labName}`;
-    const shellCmd = `./lab shell ${labName}`;
+    // `./lab` only knows the labs listed in its script.
+    const compose = lab.discovered
+      ? `cd ${lab.rel_path} && docker compose ${lab.project ? `-p ${lab.project} ` : ""}`
+      : "";
+    const startCmd = lab.discovered ? `${compose}up -d` : `./lab start ${labName}`;
+    const shellCmd = lab.discovered ? `${compose}exec SERVICE sh` : `./lab shell ${labName}`;
     if (DOM.inspectorStartCmdLabel)
       DOM.inspectorStartCmdLabel.textContent = startCmd;
     if (DOM.inspectorShellCmdLabel)
